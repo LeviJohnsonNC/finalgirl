@@ -220,6 +220,48 @@ test("illustrated shelf covers the catalog and opens truthful character details"
   expect(archive.calls).toEqual([]);
 });
 
+test("The Green Terror dossiers show both paragraphs of each supplied backstory", async ({
+  page,
+  archive,
+}) => {
+  await archive.install(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Collection", exact: true }).click();
+  const film = page.locator('[data-film-id="s4-green-terror"]');
+  const backstories = [
+    {
+      name: "Dakota",
+      opening: "Jaguares de la Libertad",
+      ending: "a boring life back in Oklahoma.",
+    },
+    {
+      name: "Alois",
+      opening: "Major Alois Ryder",
+      ending: "some backwater dive bar.",
+    },
+  ];
+
+  for (const { name, opening, ending } of backstories) {
+    await film
+      .getByRole("button", { name: `View ${name} info`, exact: true })
+      .click();
+    const dialog = page.getByRole("dialog");
+    const bio = dialog.getByRole("region", {
+      name: `${name} backstory`,
+      exact: true,
+    });
+    const paragraphs = bio.locator("p");
+    await expect(paragraphs).toHaveCount(2);
+    await expect(paragraphs.first()).toContainText(opening);
+    await expect(paragraphs.last()).toContainText(ending);
+    await expect(bio.getByText("App original", { exact: true })).toHaveCount(0);
+    await bio.press("End");
+    await expect(bio).not.toHaveAttribute("data-more-below", "true");
+    await expect(paragraphs.last()).toBeInViewport();
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  }
+});
+
 test("cover and portrait failures leave cards usable and reload restores artwork", async ({
   page,
   archive,

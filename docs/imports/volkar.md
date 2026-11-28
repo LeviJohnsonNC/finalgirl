@@ -39,6 +39,7 @@ For a concealed attack, zero potential damage leaves the Path alone. Positive po
 | IMG_9662.jpeg | Both starting character faces, the two identical Track cards, Attack Resolution, four Dark Powers and four Finales including the two Epic cards. |
 | IMG_9663.jpeg | Both Ultimate faces and all 16 killer Terror cards including the three Minors. Ordinary copies comprise Psy Ops, Bait ’n Switch, Savage Upgrade, Twisting Shadows, Shifting Shadows and Stealth Blitz once each, Out of the Shadows four times, and Sneak three times. |
 | IMG_9664.jpeg | All 22 Movement faces. Preserve each card’s movement instruction, tie-break, optional attack line and separate printed Ambush Penalty. Similar movements can have different consequences. |
+| IMG_9677.PNG, IMG_9678.PNG, IMG_9679.PNG | Dakota’s two backstory paragraphs across two overlapping screenshots and Alois’s two backstory paragraphs before the gameplay tips. |
 
 Searchable Rules should answer the questions a player actually stops for. Include how to use Track and the protected Origin, which actions trigger a reveal, when the sixth-card trigger waits, how location restrictions affect movement, when Final Health flips, and how a concealed attack is resolved. A face-up draw and the purple Reveal symbol are different. A sixth card can lead to a longer Path while the current card finishes. Include the concealed Panic-phase exception alongside specific Terror cards that order panic. Make the Movement mix available as a static reference. The hidden route, target space, remaining deck, discard history, individual die results, victim positions and nearest-space ties all belong to the physical game. [Publisher rules](https://cdn.shopify.com/s/files/1/0593/6984/8897/files/FG_FF19_Volkar_Rules.pdf?v=1773091214)
 
@@ -86,7 +87,8 @@ The film’s jungle belongs in its Collection artwork. For killer controls share
 
 The working branch is `codex/volkar`. The application baseline was `f7b19c9`.
 
-- Catalog and artwork. The existing film ID now supplies the Volk’ar, Dakota, Alois and the basic Pesadilla Verde location. The shared rules and card records use the supplied photographs. The cast includes the supplied illustrations and separate photographic portraits. Both short dossier vignettes are labeled app-original. The actual front cover was checked against the publisher listing. [Publisher cover](https://cdn.shopify.com/s/files/1/0593/6984/8897/files/ff19-front_b7063d66-3682-4024-9d6e-c8956e3ecae2.png)
+- Catalog and artwork. The existing film ID now supplies the Volk’ar, Dakota, Alois and the basic Pesadilla Verde location. The shared rules and card records use the supplied photographs. The cast includes the supplied illustrations and separate photographic portraits. Dakota’s and Alois’s dossiers use the supplied biographical text. The same biographies supply context for opening and ending prose. The actual front cover was checked against the publisher listing. [Publisher cover](https://cdn.shopify.com/s/files/1/0593/6984/8897/files/ff19-front_b7063d66-3682-4024-9d6e-c8956e3ecae2.png)
+- Portrait correction. The default photographic Volk’ar portrait now depicts two arms with a clear shoulder-to-hand silhouette. The ImageGen source is `exec-808d7864-cf78-46c1-b50e-0aeea5751018.png`, guided by the Volk’ar’s established costume and the approved Inkanyamba photograph. The casting identity, small derivative and staged opening JPEG use this same image. The official illustration and separate hunt-state photographs retain their existing mapping.
 - Play and persistence. The hunt, both reveal entry points, growing Energy Shield, Self-Destruct, Ultimate faces, archive outcomes and historical death context are implemented. Fresh games initialize on their first durable Play write. An old game without a visibility record keeps that uncertainty.
 
 ## Verification results
@@ -101,6 +103,8 @@ The working branch is `codex/volkar`. The application baseline was `f7b19c9`.
 
 The screenshots were captured from the local production build. [Phone hunt](volkar-evidence/hunt-phone.jpg) · [Laptop hunt](volkar-evidence/hunt-laptop.jpg) · [Powers and Finales](volkar-evidence/finales-and-powers.jpg) · [Minor Powers](volkar-evidence/minor-powers.jpg) · [Hit](volkar-evidence/hit.jpg) · [Ambush](volkar-evidence/ambush.jpg) · [Dakota’s Ultimate](volkar-evidence/dakota-ultimate.jpg) · [Alois’s Ultimate](volkar-evidence/alois-ultimate.jpg)
 
+The backstory and portrait follow-up passed the production build, asset validation, 1,173 application tests, 160 edge tests and all 32 Collection and Volk’ar browser journeys. Laptop and phone screenshots confirmed both biographies reach their final lines and the new photographic portrait fits its casting and detail crops.
+
 ## Release status
 
 The production reference loader accepted each selected pair from the staged JPEG bytes. A mismatched portrait failed its digest check. The committed sources match the following private `opening-references` keys byte for byte. The complete digests are in the [manifest](../../supabase/functions/_shared/openingReferenceManifest.ts).
@@ -109,8 +113,8 @@ The production reference loader accepted each selected pair from the staged JPEG
 | --- | --- |
 | [Alois](../../supabase/reference-assets/alois.jpg) | `alois-a963f0a3cbe3ce7d.jpg` |
 | [Dakota](../../supabase/reference-assets/dakota.jpg) | `dakota-6951ca1609737f13.jpg` |
-| [The Volk’ar](../../supabase/reference-assets/the-volk-ar.jpg) | `the-volk-ar-6af75fe7774486d9.jpg` |
+| [The Volk’ar](../../supabase/reference-assets/the-volk-ar.jpg) | `the-volk-ar-df671d64ca445ab5.jpg` |
 
-Private upload and readback, backend/frontend deployment and a signed-in live smoke test remain pending. This checkout has no configured deployment credentials. The affected function bundles are `generate-story`, `generate-ending`, `generate-visual-bible`, `generate-scene-image`, `generate-death-scene` and `narrate-story`. Verify the private objects before activating the manifest. Deploy compatible functions before the frontend. The change requires no SQL migration. The separate PostgreSQL integration suite was not run because this workspace has no disposable database or PostgreSQL client.
+Private upload and readback, backend/frontend deployment and a signed-in live smoke test remain pending. This checkout has no configured deployment credentials. The affected function bundles are `generate-story`, `generate-ending`, `generate-visual-bible`, `generate-scene-image`, `generate-death-scene` and `narrate-story`. Verify the private objects before activating the manifest. Keep `the-volk-ar-6af75fe7774486d9.jpg` available for consumers of the previous manifest. Deploy compatible functions before the frontend. The change requires no SQL migration. The separate PostgreSQL integration suite was not run because this workspace has no disposable database or PostgreSQL client.
 
 The tabletop walkthrough used an emulated phone. A hands-on game with a physical phone and cards remains unverified. Pesadilla Verde supports basic casting and generic play. Its Soldiers, Orders, Items, Events and dedicated location mechanics are outside this import.
