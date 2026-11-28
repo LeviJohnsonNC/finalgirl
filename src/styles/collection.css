@@ -409,7 +409,7 @@
   color: var(--shelf-paper);
   font: 500 12px/1.4 var(--shelf-ui);
 }
-.collection-upcoming .collection-feature {
+.collection-film[data-coming-soon="true"] .collection-feature {
   min-height: 210px;
 }
 @media (max-width: 639px) {

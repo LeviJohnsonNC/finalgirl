@@ -276,6 +276,38 @@ test("cover and portrait failures leave cards usable and reload restores artwork
   await expect(card.locator(".collection-portrait-fallback")).toHaveCount(0);
 });
 
+test("The Green Terror can be added to and removed from the collection", async ({
+  page,
+  archive,
+}) => {
+  const filmId = "s4-green-terror";
+  await archive.install(page);
+  await page.goto("/");
+  const openCollection = () =>
+    page.getByRole("button", { name: "Collection", exact: true }).click();
+  await openCollection();
+  const card = page.locator(`[data-film-id="${filmId}"]`);
+  const toggle = card.getByRole("switch", { name: "Own The Green Terror" });
+
+  await expect(toggle).toBeEnabled();
+  await expect(toggle).not.toBeChecked();
+  await card.getByText("Unowned", { exact: true }).click();
+  await expect(toggle).toBeChecked();
+  await expect.poll(() => archive.films).toContain(filmId);
+
+  await page.reload();
+  await openCollection();
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await expect.poll(() => archive.films).not.toContain(filmId);
+
+  await page.reload();
+  await openCollection();
+  await expect(toggle).toBeEnabled();
+  await expect(toggle).not.toBeChecked();
+});
+
 test("ownership survives a rejected write and collection load errors keep editing disabled", async ({
   page,
   archive,

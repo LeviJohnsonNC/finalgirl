@@ -92,7 +92,7 @@ export const FilmToggle = React.forwardRef<HTMLDivElement, FilmToggleProps>(
             aria-label={`Own ${film.name}`}
             checked={isOwned}
             onCheckedChange={() => onToggle(film.id)}
-            disabled={disabled}
+            disabled={disabled || comingSoon}
           />
           <span>{comingSoon ? "Soon" : isOwned ? "Owned" : "Unowned"}</span>
         </label>
