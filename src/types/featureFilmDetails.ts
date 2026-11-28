@@ -53,8 +53,18 @@ export const FEATURE_FILM_DETAILS: Record<string, FeatureFilmDetail> = {
   's4-green-terror': {
     filmId:'s4-green-terror',
     finalGirls:[
-      {name:'Dakota',backstorySource:'app-original',backstory:'Dakota stops when the insects fall silent. Somewhere above the trail a branch bends under a weight she cannot see. She watches the next branch.'},
-      {name:'Alois',backstorySource:'app-original',backstory:'Alois counts the people coming out of the brush. One short. She shoulders her pack and goes back in before anyone can tell her to wait.'},
+      {
+        name: 'Dakota',
+        backstory: `Disillusioned with her life in Oklahoma, Dakota joined the ranks of the Jaguares de la Libertad in search of purpose. She had excelled in Spanish in high school, and after watching a documentary on the Jaguars and their fight against a tyrannical government, she sold what little she had, bought a ticket flying south of the border, and connected with a JL recruiter she had found on the dark web.
+
+Her disillusionment with her old life, however, couldn’t hold a candle to her disillusionment in the JL. Petty, violent, and obsessed with their own ‘divine mission,’ the Jaguares de la Libertad were just as bad as the tyrannical government they sought to overthrow. All Dakota had to show for six months in the oppressive jungle was a talent for knife-combat and a mountain of cynicism. If something didn’t change soon, she’d settle for a boring life back in Oklahoma.`,
+      },
+      {
+        name: 'Alois',
+        backstory: `When the mission was high-risk, complicated, and almost certain to fail, that’s when Major Alois Ryder was called in. A decorated special forces operative, her and her team of military misfits were routinely deployed to the most dangerous combat zones in the world. Where others would fail, they succeeded.
+
+Alois has two loves in this world: Purple Piggy, her M134 mini-gun, and Dutch, her industrial death metal band. When she’s not firing her first love in some godforsaken warzone, she’s shredding a guitar for her second in some backwater dive bar.`,
+      },
     ],
     location:{name:'Pesadilla Verde',description:'Dense jungle surrounds the supply depot. Bravo Company entered expecting a routine assignment and began losing soldiers in the sudden quiet.',setupCards:PESADILLA_SETUPS.map(name=>({name,description:'Use the matching physical Setup card.'})),events:PESADILLA_EVENTS.map(card=>({name:card.name,description:card.effect}))},
     killer:{name:"The Volk'ar",description:'A cloaked extraterrestrial hunter stalks her prey and keeps trophies. Her refractive armor can leave little more than a ripple in the air.'},
