@@ -49,36 +49,6 @@ const Archive = () => {
   // Seasons that are in development (show "In Development" badge)
   const inDevelopmentSeasons = [4];
 
-  // Films that have been fully configured and are available despite being in development seasons
-  const availableFilmIds = [
-    // Season 1 - all available (including vignette)
-    "s1-camp-happy-trails",
-    "s1-creech-manor",
-    "s1-sacred-groves",
-    "s1-carnival-of-blood",
-    "s1-maple-lane",
-    "s1-terror-from-above",
-    // Season 2 - all available (including vignette)
-    "s2-into-the-void",
-    "s2-madness-in-dark",
-    "s2-panic-station-2891",
-    "s2-once-upon-full-moon",
-    "s2-knock-at-door",
-    "s2-terror-from-grave",
-    // Season 3 - all available (including vignette)
-    "s3-killer-from-tomorrow",
-    "s3-falconwood-files",
-    "s3-hell-to-pay",
-    "s3-marrek-murders",
-    "s3-dont-make-sound",
-    "s3-terror-from-destiny",
-    // Season 4
-    "s4-rotten-harvest",
-    "s4-shriek",
-    "s4-buddyland",
-    "s4-terror-from-beyond",
-  ];
-
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Header */}
@@ -137,22 +107,16 @@ const Archive = () => {
             </div>
 
             <div className="collection-grid">
-              {films.map((film) => {
-                const isAvailable = availableFilmIds.includes(film.id);
-                return (
-                  <div
-                    key={film.id}
-                    className={!isAvailable ? "collection-upcoming" : ""}
-                  >
-                    <FilmToggle
-                      film={film}
-                      isOwned={ownedFilms.includes(film.id)}
-                      onToggle={handleToggleFilm}
-                      disabled={!isAvailable || isLoading || Boolean(loadError)}
-                    />
-                  </div>
-                );
-              })}
+              {films.map((film) => (
+                <div key={film.id}>
+                  <FilmToggle
+                    film={film}
+                    isOwned={ownedFilms.includes(film.id)}
+                    onToggle={handleToggleFilm}
+                    disabled={isLoading || Boolean(loadError)}
+                  />
+                </div>
+              ))}
             </div>
           </div>
         );
