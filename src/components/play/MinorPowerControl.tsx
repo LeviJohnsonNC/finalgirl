@@ -93,13 +93,11 @@ export function MinorPowerControl(props: MinorPowerProps) {
               {!presence && props.observation ? `${props.observation} · ${status}` : status}
             </p>
             {!presence && health !== undefined && (
-              props.growing ? <div className="minor-count-buttons">
-                <button type="button" aria-label={'Remove one Health from '+name} disabled={disabled||health===0} onClick={()=>props.onChange(health-1)}>−</button>
-                <button type="button" aria-label={'Add one Health to '+name} disabled={disabled} onClick={()=>props.onChange(health+1)}>+</button>
-              </div> : <HealthTokens
+              <HealthTokens
                 name={name}
                 health={health}
                 maxHealth={maxHealth}
+                growing={props.growing}
                 disabled={disabled}
                 onChange={props.onChange}
               />

@@ -1,7 +1,7 @@
 import { ORGANISM } from '../../../supabase/functions/_shared/play/organism';
 import { razorfaceState } from '../../../supabase/functions/_shared/play/razorface';
 import { OrganismMinorCards } from './OrganismControls';
-import { useId, useState } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import { newPlayEvent, summarizePlay } from '@/lib/play/events';
 import { moduleState } from '@/lib/play/modules';
 import {
@@ -16,7 +16,7 @@ import { MinorPowerControl } from './MinorPowerControl';
 import { MinorPowerGroup } from './MinorPowerGroup';
 import { ModuleArtwork } from './ModuleArtwork';
 import { MortLocationMinor } from './MortControls';
-import { pesadillaArt } from './pesadillaArt';
+import { pesadillaArt, pesadillaPatrolScenes } from './pesadillaArt';
 import { useModuleRecord } from './useModuleRecord';
 import type { ControlsProps } from './moduleDefinitions';
 import '@/styles/play-pesadilla.css';
@@ -26,6 +26,8 @@ const personStates = [
   {value:'killed',label:'Killed'}, {value:'left',label:'Left play'},
 ] as const;
 const outcomes = ['saved','killed','left'] as const;
+const photoBackdrop = (src: string) =>
+  ({ '--play-photo-backdrop': `url("${src}")` }) as CSSProperties;
 
 export function PesadillaControls(props: ControlsProps) {
   const { killer, events, onEvent, blocked, pesadillaFresh, startingEvent } = props;
@@ -58,8 +60,9 @@ export function PesadillaControls(props: ControlsProps) {
   const hueyStatus = state.huey === undefined ? 'Exit status unrecorded'
     : state.huey ? state.choppa ? 'Clearing is an Exit · Choppa rewards active' : 'Clearing is an Exit'
     : 'Away · Clearing is closed as an Exit';
+  const hueyArt = pesadillaArt(state.huey === false ? 'huey-away' : state.huey === undefined ? 'header' : 'huey-grounded');
   const friendly = state['upgrade.friendly'];
-  const patrol = state.twitchy ? 'patrol-twitchy' : friendly ? 'patrol-trained' : 'patrol';
+  const patrol = pesadillaPatrolScenes(state);
   const river = PESADILLA_REACHES.find(reach => reach === state.piranhas);
   const piranhasActive = !!river || state.piranhas === 'unrecorded';
   const horrorOverflow = summary.finalHorrorLevel === undefined || summary.finalHorrorLevel > 5;
@@ -101,7 +104,7 @@ export function PesadillaControls(props: ControlsProps) {
   };
   return <div className="pesadilla-play">
     <section aria-label="Huey">
-      <IllustratedTile className="module-control-tile pesadilla-hero" title="The Huey" art={pesadillaArt(state.huey === false ? 'huey-away' : state.huey === undefined ? 'header' : 'huey-grounded')}
+      <IllustratedTile className="module-control-tile pesadilla-hero play-ambient-photo" title="The Huey" art={hueyArt} style={photoBackdrop(hueyArt.src)}
         status={hueyStatus} aria-expanded={evacuation}
         onClick={()=>setEvacuation(!evacuation)} />
       {evacuation && <form className="pesadilla-actions" onSubmit={event=>{
@@ -127,9 +130,11 @@ export function PesadillaControls(props: ControlsProps) {
       <p className="pesadilla-exits">Northwest Exit · {state.cave === true ? 'Cave Exit closed' : state.cave === false ? 'Cave Exit open' : 'Cave Exit unrecorded'}</p>
     </section>
     <section aria-label="Soldiers">
-      <div className="pesadilla-patrol">
-        <ModuleArtwork art={pesadillaArt(patrol)} />
-        <div className="play-tile-caption">
+      <div className="pesadilla-patrol play-ambient-photo" style={photoBackdrop(pesadillaArt(patrol[0]).src)}>
+        <div className="pesadilla-patrol-frames" data-count={patrol.length} aria-hidden="true">
+          {patrol.map(scene => <ModuleArtwork key={scene} art={pesadillaArt(scene)} />)}
+        </div>
+        <div className="pesadilla-patrol-caption">
           <strong>Soldiers</strong>
           <small className="play-tile-state">{state.twitchy ? 'Twitchy Soldiers · Friendly fire 1–3' :
             friendly === true ? 'No friendly fire' : friendly === false ? 'Friendly fire 1–2' : 'Training unrecorded'}</small>

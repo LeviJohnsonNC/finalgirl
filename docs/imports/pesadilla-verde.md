@@ -115,3 +115,11 @@ The implementation lives on `codex/pesadilla-verde`, based on the local Volk’a
 | Art and controls | `npm run check:assets` verified all 24 independent photos, their dimensions and digests. Inspected the photo set and real panel at 320×568, 390×844, 1280×640, 1366×768 and 1440×900. Corrected clipped captions, portrait dimming and the Heavy Rains height. [Laptop](pesadilla-evidence/play-laptop.jpg) · [Phone](pesadilla-evidence/play-phone.jpg) · [Huey departure](pesadilla-evidence/huey-away.jpg) · [Death tile](pesadilla-evidence/piranhas-death.jpg) |
 
 GitHub CI, production publication and a signed-in live smoke test remain pending. The working checkout has no configured remote. The browser and Node edge harness use test services. Setup positions are read from the physical cards.
+
+### Play art follow-up
+
+The updated Huey and patrol frames protect the identifiable subject on wide screens while keeping the existing controls. Per-image focal positions keep faces, landmarks and river features in the visible crop. The Soldiers view assembles the recorded optional training from five new scenes and the existing No Friendly Fire photograph. Extra Move and Attack Range appear together when both are unlocked. Locking one removes only its frame. The baseline and Twitchy patrols have their own photographs. The art uses the same saved upgrade state as the buttons and adds no Play observations.
+
+The follow-up requires frontend publication. The upgrade, Event, historical narrative and location ownership contracts are unchanged. [Photograph inventory](../../src/assets/play/photos/pesadilla/README.md)
+
+The local crop audit rendered the Huey states, each upgrade-photo layout through six optional upgrades, all river reaches, the cave and temple states, the idol, weather, Rivermaster and all three named people in their present, saved and killed states at 320, 390, 1366 and 2029 pixels. The browser regression also verifies that Extra Move and Attack Range both survive reload and relocking one leaves the other in view.

@@ -281,6 +281,22 @@
   width: 61px;
   height: 61px;
 }
+.play-health-tokens--growing > button {
+  position: relative;
+}
+.play-health-tokens--growing > button > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 3px;
+  bottom: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #201a16;
+  color: #f4e1bf;
+  font: 700 15px/1 system-ui, sans-serif;
+}
 .play-module-content .module-cinematic-minor .module-correction {
   padding: 0 20px 8px;
   border-top: 1px solid #bca58226;
