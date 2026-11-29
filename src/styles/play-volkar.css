@@ -32,26 +32,20 @@
   margin: 0.4rem 0 0.65rem;
 }
 .volkar-controls > .play-illustrated-tile {
-  --hunt-photo-height: clamp(10rem, 23vw, 16rem);
   position: relative;
   isolation: isolate;
   display: block;
   overflow: hidden;
   width: 100%;
-  height: var(--hunt-photo-height);
+  min-height: 10rem;
+  aspect-ratio: 3.25 / 1;
   border-radius: 0.45rem;
   text-align: left;
   background: #101413;
 }
 .volkar-controls > .play-illustrated-tile > img {
-  width: min(100%, calc(var(--hunt-photo-height) * 2.4));
-  height: 100%;
-  margin-inline: auto;
-}
-@media (min-width: 680px) {
-  .volkar-controls > .play-illustrated-tile > img {
-    mask-image: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent);
-  }
+  position: absolute;
+  inset: 0;
 }
 .volkar-controls > .play-illustrated-tile::after {
   content: "";
@@ -59,9 +53,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, #080c0bed, transparent min(35%, 15rem)),
-    linear-gradient(0deg, #050a0ad1, transparent 40%);
+  background: linear-gradient(0deg, #050a0ad6, transparent 36%);
 }
 .volkar-controls > .play-illustrated-tile .play-tile-caption {
   z-index: 1;

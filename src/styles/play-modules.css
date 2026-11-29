@@ -9,34 +9,13 @@
 .play-module-panel > summary::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(90deg, hsl(var(--background) / .94), hsl(var(--background) / .5) 55%, transparent), linear-gradient(0deg, hsl(var(--background) / .65), transparent 65%); }
 .play-module-art { width: 100%; height: 100%; object-fit: cover; display: block; }
-@media (min-width: 680px) {
-  .play-ambient-photo { position: relative; isolation: isolate; }
-  .play-ambient-photo::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -3;
-    background: var(--play-photo-backdrop) center / cover;
-    filter: blur(24px) brightness(.37) saturate(.75);
-    transform: scale(1.07);
-    pointer-events: none;
-  }
-}
 .play-module-panel > summary > .play-module-art { position: absolute; inset: 0; z-index: -2; }
-.play-module-panel:is([data-module="volkar"], [data-module="pesadilla-verde"]) > summary > .play-module-art {
-  left: auto;
-  width: min(100%, 24rem);
-  mask-image: linear-gradient(90deg, transparent, #000 29%);
-}
-.play-module-panel[data-module="pesadilla-verde"] > summary > .play-module-art {
-  width: min(100%, 36rem);
-}
 @media (min-width: 701px) {
   [data-volkar-cards] .module-revealed-art,
   [data-module="volkar"] .module-cinematic-minor:not([data-state="removed"]) .module-minor-scene > .module-minor-art,
   [data-module="pesadilla-verde"] .module-cinematic-minor:not([data-state="removed"]) .module-minor-scene > .module-minor-art {
-    left: auto;
-    width: min(68%, 48rem);
+    inset-inline: 0;
+    width: 100%;
   }
 }
 .play-module-heading { display: grid; gap: 6px; min-width: 0; }

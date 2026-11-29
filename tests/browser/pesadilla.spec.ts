@@ -81,6 +81,17 @@ test('the complete physical companion supports training, concurrent conditions a
   await range.click();
   await expect(movementPhoto).toBeVisible();
   await expect(rangePhoto).toBeVisible();
+  // Check the outer panel edges so a centered, capped gallery fails.
+  const originalViewport = page.viewportSize()!;
+  for (const width of [390, 1650]) {
+    await page.setViewportSize({width,height:844});
+    const frame = (await panel.locator('.pesadilla-patrol').boundingBox())!;
+    const first = (await movementPhoto.boundingBox())!;
+    const last = (await rangePhoto.boundingBox())!;
+    expect(Math.abs(first.x - frame.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(last.x + last.width - frame.x - frame.width)).toBeLessThanOrEqual(2);
+  }
+  await page.setViewportSize(originalViewport);
   await page.reload();
   const resume = page.getByRole('button',{name:'RESUME GAME',exact:true});
   if (await resume.isVisible()) await resume.click();
@@ -107,7 +118,10 @@ test('the complete physical companion supports training, concurrent conditions a
   await panel.getByRole('button',{name:/No Friendly Fire/}).click();
   await panel.getByText('Soldier Event',{exact:true}).click();
   await panel.getByRole('button',{name:/Twitchy Soldiers Record/}).click();
-  await expect(panel.getByText('Twitchy Soldiers · Friendly fire 1–3')).toBeVisible();
+  const soldierEvent = panel.locator('.pesadilla-upgrades + details');
+  await expect(soldierEvent.getByRole('button',{name:/Twitchy Soldiers Active/})).toBeVisible();
+  await expect(patrol.locator('img[src*="twitchy"]')).toHaveCount(0);
+  await expect(panel.getByText('Friendly fire 1–3',{exact:true})).toBeVisible();
   await panel.getByRole('button',{name:/No Friendly Fire/}).click();
   await expect(panel.getByText('No friendly fire',{exact:true})).toBeVisible();
   await setTracker(page,'Horror',3);

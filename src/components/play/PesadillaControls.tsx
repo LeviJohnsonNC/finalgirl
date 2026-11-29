@@ -1,7 +1,7 @@
 import { ORGANISM } from '../../../supabase/functions/_shared/play/organism';
 import { razorfaceState } from '../../../supabase/functions/_shared/play/razorface';
 import { OrganismMinorCards } from './OrganismControls';
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useState } from 'react';
 import { newPlayEvent, summarizePlay } from '@/lib/play/events';
 import { moduleState } from '@/lib/play/modules';
 import {
@@ -26,9 +26,6 @@ const personStates = [
   {value:'killed',label:'Killed'}, {value:'left',label:'Left play'},
 ] as const;
 const outcomes = ['saved','killed','left'] as const;
-const photoBackdrop = (src: string) =>
-  ({ '--play-photo-backdrop': `url("${src}")` }) as CSSProperties;
-
 export function PesadillaControls(props: ControlsProps) {
   const { killer, events, onEvent, blocked, pesadillaFresh, startingEvent } = props;
   const summary = summarizePlay(events);
@@ -104,7 +101,7 @@ export function PesadillaControls(props: ControlsProps) {
   };
   return <div className="pesadilla-play">
     <section aria-label="Huey">
-      <IllustratedTile className="module-control-tile pesadilla-hero play-ambient-photo" title="The Huey" art={hueyArt} style={photoBackdrop(hueyArt.src)}
+      <IllustratedTile className="module-control-tile pesadilla-hero" title="The Huey" art={hueyArt}
         status={hueyStatus} aria-expanded={evacuation}
         onClick={()=>setEvacuation(!evacuation)} />
       {evacuation && <form className="pesadilla-actions" onSubmit={event=>{
@@ -130,13 +127,13 @@ export function PesadillaControls(props: ControlsProps) {
       <p className="pesadilla-exits">Northwest Exit · {state.cave === true ? 'Cave Exit closed' : state.cave === false ? 'Cave Exit open' : 'Cave Exit unrecorded'}</p>
     </section>
     <section aria-label="Soldiers">
-      <div className="pesadilla-patrol play-ambient-photo" style={photoBackdrop(pesadillaArt(patrol[0]).src)}>
+      <div className="pesadilla-patrol">
         <div className="pesadilla-patrol-frames" data-count={patrol.length} aria-hidden="true">
           {patrol.map(scene => <ModuleArtwork key={scene} art={pesadillaArt(scene)} />)}
         </div>
         <div className="pesadilla-patrol-caption">
           <strong>Soldiers</strong>
-          <small className="play-tile-state">{state.twitchy ? 'Twitchy Soldiers · Friendly fire 1–3' :
+          <small className="play-tile-state">{state.twitchy ? 'Friendly fire 1–3' :
             friendly === true ? 'No friendly fire' : friendly === false ? 'Friendly fire 1–2' : 'Training unrecorded'}</small>
         </div>
       </div>
@@ -160,11 +157,11 @@ export function PesadillaControls(props: ControlsProps) {
           </button>;
         })}
       </div>
-      {!state.twitchy && <details className="pesadilla-extra" data-module-control="event">
+      <details className="pesadilla-extra pesadilla-soldier-event" data-module-control="event" open={state.twitchy === true || undefined}>
         <summary>Soldier Event</summary>
-        <IllustratedTile className="module-control-tile" art={pesadillaArt('patrol-twitchy')} title="Twitchy Soldiers" status="Record Event"
-          disabled={blocked} onClick={()=>write({command:'effect',id:'twitchy',active:true})} />
-      </details>}
+        <IllustratedTile className="module-control-tile" art={pesadillaArt('patrol-twitchy')} title="Twitchy Soldiers" status={state.twitchy ? "Active · Friendly fire 1–3" : "Record Event"}
+          disabled={blocked || state.twitchy === true} onClick={()=>write({command:'effect',id:'twitchy',active:true})} />
+      </details>
     </section>
     <div className="pesadilla-grid" aria-label="Recorded jungle conditions">
       {(piranhasActive || riverChoice) && <article data-module-control="event">

@@ -123,3 +123,9 @@ The updated Huey and patrol frames protect the identifiable subject on wide scre
 The follow-up requires frontend publication. The upgrade, Event, historical narrative and location ownership contracts are unchanged. [Photograph inventory](../../src/assets/play/photos/pesadilla/README.md)
 
 The local crop audit rendered the Huey states, each upgrade-photo layout through six optional upgrades, all river reaches, the cave and temple states, the idol, weather, Rivermaster and all three named people in their present, saved and killed states at 320, 390, 1366 and 2029 pixels. The browser regression also verifies that Extra Move and Attack Range both survive reload and relocking one leaves the other in view.
+
+### Full-width panel revision
+
+The Huey, Soldier gallery and active Rivermaster art extend across their panels. Each optional upgrade has a distinct field photograph. The Soldier Event keeps its slot after the training buttons and the gallery reflects only training. The active Event still changes the displayed friendly-fire range and ends when No Friendly Fire is unlocked.
+
+The local browser audit checked photo bounds across all 64 upgrade sets on desktop and phone, including partial final rows. It also rendered the location states at 320, 390, 1366, 1650 and 2029 pixels. The module regression suite exercised relocking, reload, concurrent conditions, Undo and the active Event. All derivatives fit the existing 160 KiB budget. Frontend publication is required. [Departed Huey](pesadilla-evidence/huey-away.jpg) · [Six unlocked upgrades](pesadilla-evidence/soldier-upgrades.jpg)

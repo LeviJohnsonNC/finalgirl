@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import {
   VOLKAR,
   VOLKAR_MINORS,
@@ -11,7 +11,7 @@ import { KillerCards } from "./KillerCards";
 import { MinorPowerControl } from "./MinorPowerControl";
 import { MinorPowerGroup } from "./MinorPowerGroup";
 import { useModuleRecord } from "./useModuleRecord";
-import { huntArt, volkarArt } from "./volkarArt";
+import { huntPanorama, volkarArt } from "./volkarArt";
 import type { ControlsProps } from "./moduleDefinitions";
 import "@/styles/play-volkar.css";
 
@@ -28,7 +28,7 @@ export function VolkarControls({
   const hunt =
     state.hunt ?? (volkarFresh && !events.length ? "concealed" : undefined);
   const concealed = hunt === "concealed";
-  const photo = huntArt(hunt);
+  const photo = huntPanorama(hunt);
   const send = (key: string, value: string | number | null) =>
     record(
       newPlayEvent({
@@ -43,8 +43,6 @@ export function VolkarControls({
     <div className="volkar-controls">
       <IllustratedTile
         art={photo}
-        className="play-ambient-photo"
-        style={{ "--play-photo-backdrop": `url("${photo.src}")` } as CSSProperties}
         title={huntLabel(hunt)}
         status={concealed ? "Reveal the Volk’ar" : "Record Concealed"}
         disabled={blocked}
