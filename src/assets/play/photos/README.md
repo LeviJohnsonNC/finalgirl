@@ -52,3 +52,5 @@ The Saved portraits show the same actors relieved after escape. Hellscape keeps 
 ## The Green Terror
 
 The `volkar` folder holds four hunt states, a neutral banner, eleven named card scenes and two Ultimate portraits. The paired cloak and reveal photographs share a composition. These ImageGen derivatives use the supplied illustrated faces and killer artwork as identity references. The original drawings remain available in the cast-art setting. The countdown, card titles and Epic labels are rendered by the interface.
+
+The Merciless Ambush follow-up uses `exec-10ef7243-c480-45d2-a219-c9d70b831ed3.png` as its source. The 900×600 derivative preserves the corrected two-armed costume in the card’s red-lit doorway. In Play, the hunt and header keep the eyes and horns in frame, and each card has its own focal position for the chooser and named reveal.

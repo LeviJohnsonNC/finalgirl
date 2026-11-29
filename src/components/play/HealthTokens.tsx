@@ -15,13 +15,43 @@ export function HealthTokens({
   onChange,
   maxHealth = 2,
   disabled = false,
+  growing = false,
 }: {
   name: string;
   health: number;
   maxHealth?: number;
   disabled?: boolean;
+  growing?: boolean;
   onChange: (health: number) => void;
 }) {
+  if (growing)
+    return (
+      <div
+        className="play-health-tokens play-health-tokens--growing"
+        role="group"
+        aria-label={`${name} health`}
+      >
+        <button
+          type="button"
+          disabled={disabled || health === 0}
+          aria-label={`Remove one Health from ${name}`}
+          onClick={() => onChange(health - 1)}
+        >
+          <ModuleArtwork art={heartArt(health > 0)} />
+          <span aria-hidden="true">−</span>
+        </button>
+        <button
+          type="button"
+          disabled={disabled}
+          aria-label={`Add one Health to ${name}`}
+          onClick={() => onChange(health + 1)}
+        >
+          <ModuleArtwork art={heartArt(false)} />
+          <span aria-hidden="true">+</span>
+        </button>
+      </div>
+    );
+
   return (
     <div
       className="play-health-tokens"

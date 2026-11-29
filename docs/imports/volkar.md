@@ -105,6 +105,10 @@ The screenshots were captured from the local production build. [Phone hunt](volk
 
 The backstory and portrait follow-up passed the production build, asset validation, 1,173 application tests, 160 edge tests and all 32 Collection and Volk’ar browser journeys. Laptop and phone screenshots confirmed both biographies reach their final lines and the new photographic portrait fits its casting and detail crops.
 
+The Play art follow-up keeps the four hunt states and unrecorded portrait in a bounded photo frame. Individual card focal points serve the chooser and reveal layouts. Merciless Ambush had an extra pair of arms in its photograph. Its replacement retains the doorway and red light with the corrected two-armed costume. Energy Shield uses the common live and spent heart artwork with one remove and one add control, preserving the recorded count and removal at zero. Collector and Evasion use their existing fixed heart rows. This follow-up requires frontend publication only.
+
+The local crop audit rendered all hunt states, header and tracker examples, the eleven card choices and their selected scenes at 320, 390, 1366 and 2029 pixels. The Energy Shield browser journey checks the shared image files, growth above its starting Health, removal at zero and Undo.
+
 ## Release status
 
 The production reference loader accepted each selected pair from the staged JPEG bytes. A mismatched portrait failed its digest check. The committed sources match the following private `opening-references` keys byte for byte. The complete digests are in the [manifest](../../supabase/functions/_shared/openingReferenceManifest.ts).

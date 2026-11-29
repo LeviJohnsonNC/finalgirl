@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   VOLKAR,
   VOLKAR_MINORS,
@@ -28,6 +28,7 @@ export function VolkarControls({
   const hunt =
     state.hunt ?? (volkarFresh && !events.length ? "concealed" : undefined);
   const concealed = hunt === "concealed";
+  const photo = huntArt(hunt);
   const send = (key: string, value: string | number | null) =>
     record(
       newPlayEvent({
@@ -41,7 +42,9 @@ export function VolkarControls({
   return (
     <div className="volkar-controls">
       <IllustratedTile
-        art={huntArt(hunt)}
+        art={photo}
+        className="play-ambient-photo"
+        style={{ "--play-photo-backdrop": `url("${photo.src}")` } as CSSProperties}
         title={huntLabel(hunt)}
         status={concealed ? "Reveal the Volk’ar" : "Record Concealed"}
         disabled={blocked}

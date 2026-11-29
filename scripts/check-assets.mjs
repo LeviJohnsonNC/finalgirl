@@ -646,15 +646,19 @@ const pesadillaDirectory = 'src/assets/play/photos/pesadilla';
 const pesadillaPhotos = JSON.parse(readFileSync(join(pesadillaDirectory, 'manifest.json'), 'utf8'));
 const pesadillaFiles = readdirSync(pesadillaDirectory).filter(file => file.endsWith('.webp'));
 const pesadillaHashes = new Set();
-if (pesadillaFiles.length !== 24 || Object.keys(pesadillaPhotos).length !== pesadillaFiles.length)
+const patrolUpgrades = ['move-extra', 'attack-extra', 'saving', 'range', 'damage'];
+if (pesadillaFiles.length !== 29 || Object.keys(pesadillaPhotos).length !== pesadillaFiles.length ||
+    patrolUpgrades.some(id => !pesadillaFiles.includes('patrol-' + id + '.webp')))
   throw new Error('Pesadilla Verde is missing required Play photographs.');
 for (const file of pesadillaFiles) {
   const photo = pesadillaPhotos[file.replace(/\.webp$/, '')];
   const data = readFileSync(join(pesadillaDirectory, file));
   const hash = createHash('sha256').update(data).digest('hex');
-  const dimensions = konradWebpDimensions(data).join('x');
-  if (photo?.size !== dimensions || !photo?.source || photo.bytes !== data.length || photo.sha256 !== hash || pesadillaHashes.has(hash))
+  const [width, height] = konradWebpDimensions(data);
+  if (photo?.size !== `${width}x${height}` || !photo?.source || photo.bytes !== data.length ||
+      width > 960 || height > 640 || data.length > 160 * 1024 ||
+      photo.sha256 !== hash || pesadillaHashes.has(hash))
     throw new Error('Invalid Pesadilla Verde photograph manifest entry: ' + file);
   pesadillaHashes.add(hash);
 }
-console.log('Verified all 24 independent Pesadilla Verde Play photographs.');
+console.log('Verified all ' + pesadillaFiles.length + ' independent Pesadilla Verde Play photographs.');

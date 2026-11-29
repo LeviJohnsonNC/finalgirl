@@ -92,6 +92,9 @@ test("a concealed hunt, blind attack and Self-Destruct survive correction and re
     .screenshot({ path: info.outputPath("hit.jpg") });
   await openMinorPowers(panel);
   await panel.getByRole("button", { name: "Reveal Energy Shield" }).click();
+  const shieldHearts = panel.getByRole("group", { name: "Energy Shield health" });
+  await expect(shieldHearts.locator('img[src*="heart-live"]')).toHaveCount(1);
+  await expect(shieldHearts.locator('img[src*="heart-spent"]')).toHaveCount(1);
   await panel
     .getByRole("button", { name: "Add one Health to Energy Shield" })
     .click();
@@ -110,6 +113,8 @@ test("a concealed hunt, blind attack and Self-Destruct survive correction and re
   await expect(
     panel.getByRole("article", { name: "Energy Shield" }),
   ).toContainText("Removed · 0 health");
+  await expect(shieldHearts.getByRole("button", { name: "Remove one Health from Energy Shield" })).toBeDisabled();
+  await expect(shieldHearts.getByRole("button", { name: "Add one Health to Energy Shield" })).toBeEnabled();
   await undoLatestObservation(page);
   await expect(
     panel.getByRole("article", { name: "Energy Shield" }),
