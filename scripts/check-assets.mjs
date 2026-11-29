@@ -631,6 +631,7 @@ const volkarPhotoIds = [
   'concealed', 'visible', 'hit', 'ambush', 'banner', 'blades', 'chameleon', 'stress',
   'merciless', 'shield', 'collector', 'evasion', 'rampage', 'guerilla', 'self-destruct',
   'regenerative', 'alois-ultimate', 'dakota-ultimate',
+  'hunt-visible', 'hunt-concealed', 'hunt-ambush', 'hunt-hit',
 ];
 const volkarHashes = new Set();
 for (const id of volkarPhotoIds) {
@@ -638,9 +639,11 @@ for (const id of volkarPhotoIds) {
   const [width, height] = konradWebpDimensions(bytes);
   const hash = createHash('sha256').update(bytes).digest('hex');
   if (width < 470 || height < 250 || volkarHashes.has(hash)) throw Error('Invalid or duplicate Volk’ar photograph: ' + id);
+  if (id.startsWith('hunt-') && (width < 1440 || width / height < 2.8))
+    throw Error('Invalid Volk’ar hunt panorama: ' + id);
   volkarHashes.add(hash);
 }
-console.log('Verified all 18 Volk’ar Play photographs, including both Ultimate faces.');
+console.log('Verified ' + volkarHashes.size + ' Volk’ar Play photographs, including the hunt panoramas.');
 
 const pesadillaDirectory = 'src/assets/play/photos/pesadilla';
 const pesadillaPhotos = JSON.parse(readFileSync(join(pesadillaDirectory, 'manifest.json'), 'utf8'));
@@ -655,8 +658,10 @@ for (const file of pesadillaFiles) {
   const data = readFileSync(join(pesadillaDirectory, file));
   const hash = createHash('sha256').update(data).digest('hex');
   const [width, height] = konradWebpDimensions(data);
+  const wide = file.startsWith('patrol') || file.startsWith('huey-');
+  if (wide && (width < 1440 || width / height < 2.4)) throw Error('Expected a banner composition: ' + file);
   if (photo?.size !== `${width}x${height}` || !photo?.source || photo.bytes !== data.length ||
-      width > 960 || height > 640 || data.length > 160 * 1024 ||
+      width > (wide ? 1600 : 960) || height > 640 || data.length > 160 * 1024 ||
       photo.sha256 !== hash || pesadillaHashes.has(hash))
     throw new Error('Invalid Pesadilla Verde photograph manifest entry: ' + file);
   pesadillaHashes.add(hash);

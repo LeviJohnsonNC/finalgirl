@@ -54,3 +54,12 @@ The Saved portraits show the same actors relieved after escape. Hellscape keeps 
 The `volkar` folder holds four hunt states, a neutral banner, eleven named card scenes and two Ultimate portraits. The paired cloak and reveal photographs share a composition. These ImageGen derivatives use the supplied illustrated faces and killer artwork as identity references. The original drawings remain available in the cast-art setting. The countdown, card titles and Epic labels are rendered by the interface.
 
 The Merciless Ambush follow-up uses `exec-10ef7243-c480-45d2-a219-c9d70b831ed3.png` as its source. The 900×600 derivative preserves the corrected two-armed costume in the card’s red-lit doorway. In Play, the hunt and header keep the eyes and horns in frame, and each card has its own focal position for the chooser and named reveal.
+
+The four dedicated hunt panoramas use the original state photographs as identity and pose references. The built-in ImageGen brief pulled the camera back into a continuous field hangar, retaining the cloak, recoil or ambush pose and detailed surroundings at both edges. The controls use 1600 × 533 WebPs. The tighter photos remain available for the health tracker.
+
+| Hunt panorama | Generated negative |
+| --- | --- |
+| hunt-visible | `exec-10070264-1240-46fe-87e9-b81e008da195.png` |
+| hunt-ambush | `exec-b7e874fd-f5e8-4aec-8b0d-7642db82deac.png` |
+| hunt-hit | `exec-b6fa7a42-4f85-4821-82d0-e2be656294fb.png` |
+| hunt-concealed | `exec-5944fbfc-3159-4831-84f0-dad28694b802.png` |

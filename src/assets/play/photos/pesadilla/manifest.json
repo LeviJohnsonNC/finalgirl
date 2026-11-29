@@ -36,17 +36,17 @@
   },
   "huey-away": {
     "source": "exec-f346ef22-5ce5-490d-9cab-207608dcf624.png",
-    "size": "960x540",
-    "bytes": 124392,
-    "sha256": "8691e321e2c1777871a2c850f3156afe6904065013fadb2b9db2f4cf4c74c8f0",
-    "position": "56% 42%"
+    "size": "1599x630",
+    "bytes": 162566,
+    "sha256": "b8bd2f7385bf3c0a1cfd51d957c0f6a4d8be516b5951e638ec454dd04ecda075",
+    "position": "56% 49%"
   },
   "huey-grounded": {
     "source": "exec-f13da8e1-7a14-4c76-aab5-27d1be9bdf5b.png",
-    "size": "960x540",
-    "bytes": 116318,
-    "sha256": "ca2706aea19a3181fcfa7ba813234125254e031cd9cee772fcdb9c166a7a8c52",
-    "position": "56% 42%"
+    "size": "1599x630",
+    "bytes": 151576,
+    "sha256": "52e8a5e95dd3c223fec5a34231ac350db56b545aa67bf2bdceeba3056d3f6967",
+    "position": "56% 49%"
   },
   "idol": {
     "source": "exec-fe2ecf2a-b569-4ca3-a710-b91c18ec656a.png",
@@ -56,60 +56,60 @@
     "position": "46% 48%"
   },
   "patrol": {
-    "source": "exec-1068835e-e5b5-4bf7-a39e-fb877e8e57c7.png",
-    "size": "960x540",
-    "bytes": 103740,
-    "sha256": "debd4fbab06e82badda073ecee63e4afb07bb856c1b5f408df8a1b027775dd62",
-    "position": "50% 5%"
+    "source": "exec-54a8432a-5e02-44b8-8d6b-850355f117de.png",
+    "size": "1600x533",
+    "bytes": 151748,
+    "sha256": "8814f70fb831da2cdaa85377e034881c2aeff685f1521745b6844dc28277f3c8",
+    "position": "50% 50%"
   },
   "patrol-attack-extra": {
-    "source": "exec-21c6c72f-773f-4df9-9702-5b5056063f1c.png",
-    "size": "960x640",
-    "bytes": 137122,
-    "sha256": "4dfd6f699d398d1412bad2a2db6e7713494ee4e956591828be0503af8fe7216e",
-    "position": "50% 42%"
+    "source": "exec-a092ce41-6234-44bf-ad91-22e9e813ce03.png",
+    "size": "1600x533",
+    "bytes": 131164,
+    "sha256": "0c048d83dddfd3783faf957b2350029d65e32c6ccc044d3e08171764f1bcf16f",
+    "position": "50% 50%"
   },
   "patrol-damage": {
-    "source": "exec-f6cf1a5a-73f8-411f-a18a-26009a17a2ca.png",
-    "size": "960x640",
-    "bytes": 131036,
-    "sha256": "39a7fdaa9c75c22ac7ff9b7709406386c0f3d3e331289114311a04e870bfd473",
-    "position": "50% 42%"
+    "source": "exec-b3b62d29-bb88-42ad-bc1f-54ff6f430c4d.png",
+    "size": "1600x533",
+    "bytes": 153994,
+    "sha256": "ea97f8a4298b579f8157fa8f4b8695f7b532d584f50bcbc1b17783f00916e53e",
+    "position": "50% 50%"
   },
   "patrol-move-extra": {
-    "source": "exec-333f477a-bcaa-408d-bc36-c0b446f69ed7.png",
-    "size": "960x640",
-    "bytes": 146344,
-    "sha256": "070a19baf9f5a4031c7da17d86bfd114a13cdc13dcc110eeb24afa5340d06c9d",
-    "position": "50% 42%"
+    "source": "exec-e4c95616-50dc-4807-96c0-db0f775dc343.png",
+    "size": "1600x533",
+    "bytes": 141418,
+    "sha256": "013223f23f68d34c71d2c67c804fa15f5949f5cd8e8886bac18206b109d5dfbf",
+    "position": "50% 50%"
   },
   "patrol-range": {
-    "source": "exec-f49e6330-e536-46c2-b84d-aaf159a11108.png",
-    "size": "960x640",
-    "bytes": 155962,
-    "sha256": "d81164977a0c24ed66ea4fd72d78cc11ecaa6108eb5c7a2ae268c076ab005a34",
-    "position": "50% 42%"
+    "source": "exec-5084f901-7d9a-4474-a8e8-324625d2159b.png",
+    "size": "1600x533",
+    "bytes": 128980,
+    "sha256": "f04b23182c2197d269fc01141de273b2726d7afa142ce3bb29def6b33ba89b5e",
+    "position": "28% 50%"
   },
   "patrol-saving": {
-    "source": "exec-bfffd97f-5e89-4363-8d6c-5a4ba990d098.png",
-    "size": "960x640",
-    "bytes": 154952,
-    "sha256": "9d03930f84376802cc3016e4711b6ebbf492e282bfb6826af0fd10380d2bca01",
-    "position": "50% 42%"
+    "source": "exec-9dc8f640-0d93-4bf5-bdbd-12d9c23ce1cb.png",
+    "size": "1600x533",
+    "bytes": 125296,
+    "sha256": "17367d31fe7d8030c08e8a18a2d56d535e609f72491815c613f9a93fa0d06be5",
+    "position": "50% 50%"
   },
   "patrol-trained": {
-    "source": "exec-504ca5f4-2fc6-496a-b5e7-1be04a4c4cf4.png",
-    "size": "960x540",
-    "bytes": 103582,
-    "sha256": "eb110cd47efe030bbb21d13cd07b06a75c554593a1d474af46711d86017ad557",
-    "position": "50% 5%"
+    "source": "exec-6b063dc6-a111-48ac-bb29-4e0590c95a17.png",
+    "size": "1600x533",
+    "bytes": 129340,
+    "sha256": "0cc554e14496be4ab9321262eede8bd6830d15408d38cad26cd283fc834b9dfd",
+    "position": "46% 50%"
   },
   "patrol-twitchy": {
-    "source": "exec-d5a4ada7-1799-4ba8-8d65-681fe8b4ba0d.png",
-    "size": "960x540",
-    "bytes": 105866,
-    "sha256": "3b3b7e2b4a01b1ddc3b8589b5b55a3d1cd7f14e58fe158178c21e44caad5cfac",
-    "position": "50% 5%"
+    "source": "exec-38399bdf-079d-411f-bc01-d9e16b52594c.png",
+    "size": "1600x533",
+    "bytes": 112524,
+    "sha256": "15a42afd714845f80378a2228e9b5befac852e2a41e65c35c49a5f2309e615e1",
+    "position": "50% 50%"
   },
   "piranhas-central": {
     "source": "exec-a98fea18-8394-4b1c-a854-8bea75e9f165.png",

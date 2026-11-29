@@ -122,3 +122,7 @@ The production reference loader accepted each selected pair from the staged JPEG
 Private upload and readback, backend/frontend deployment and a signed-in live smoke test remain pending. This checkout has no configured deployment credentials. The affected function bundles are `generate-story`, `generate-ending`, `generate-visual-bible`, `generate-scene-image`, `generate-death-scene` and `narrate-story`. Verify the private objects before activating the manifest. Keep `the-volk-ar-6af75fe7774486d9.jpg` available for consumers of the previous manifest. Deploy compatible functions before the frontend. The change requires no SQL migration. The separate PostgreSQL integration suite was not run because this workspace has no disposable database or PostgreSQL client.
 
 The tabletop walkthrough used an emulated phone. A hands-on game with a physical phone and cards remains unverified. Pesadilla Verde supports basic casting and generic play. Its Soldiers, Orders, Items, Events and dedicated location mechanics are outside this import.
+
+### Hunt panorama revision
+
+The hunt control and module heading use four dedicated environmental panoramas. The health tracker retains the closer state portraits. The inspection covered the unknown, visible, concealed, hit and ambush controls, module headers, selected Power/Finale photographs and Minor Power scenes at 320, 390, 1366, 1650 and 2029 pixels. The asset check verifies the four additional panoramic compositions and the existing byte budget. Frontend publication is required. [Ambush in Play](volkar-evidence/ambush.jpg)
