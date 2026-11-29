@@ -28,7 +28,7 @@ describe('SessionDetail', () => {
     const { container } = render(<SessionDetail stats={stats({ horrorBins: bins, horrorRecorded: recorded })} />);
 
     expect(container.querySelectorAll('.horror-col')).toHaveLength(8);
-    expect(screen.getByText('2 of 4 sessions recorded')).toBeInTheDocument();
+    expect(screen.getByText('Most common finish: Horror 3 · 2 of 2 recorded games')).toBeInTheDocument();
     expect(screen.getByText('2 games ended at horror level 3')).toBeInTheDocument();
   });
 
@@ -36,8 +36,8 @@ describe('SessionDetail', () => {
     render(<SessionDetail stats={stats({ weapons: [{ name: 'Machete', uses: 3, wins: 2 }] })} />);
 
     expect(screen.getByText('Machete')).toBeInTheDocument();
-    expect(screen.getByText('2 won')).toBeInTheDocument();
-    expect(screen.getByText(/3 uses/)).toBeInTheDocument();
+    expect(screen.getByText('2 wins')).toBeInTheDocument();
+    expect(screen.getByText(/3 games/)).toBeInTheDocument();
   });
 
   it('shows recent sessions with their cast and outcome', () => {
@@ -62,7 +62,7 @@ describe('SessionDetail', () => {
     expect(screen.getByText('Won')).toBeInTheDocument();
     expect(screen.getByText('Alice')).toBeInTheDocument();
     expect(screen.getByText('The Organism')).toBeInTheDocument();
-    expect(screen.getByText('H5')).toBeInTheDocument();
+    expect(screen.getByText('Horror 5')).toBeInTheDocument();
   });
 
   it('opens a session in its scrapbook when there is somewhere to go', () => {

@@ -1,6 +1,6 @@
 # The recovered-footage archive
 
-Stats uses a moonlit lakeside cabin environment, four photographic totals, a scenic glass win/loss meter, an activity panel, eight case highlights, and a compact evidence log beside the player profile. Titles, counts, chart marks, and percentages are rendered by the app; the new artwork contains no baked-in interface text or data.
+Stats uses a moonlit lakeside cabin environment, photographic totals, a win/loss meter, trends and case highlights. The featured game and career profile sit above the full-width Tape Log. The recent-versus-earlier comparison follows the trends chart.
 
 ## Artwork and geometry
 
@@ -14,7 +14,7 @@ The chart keeps honest stacked bars, its existing windows and views, tooltips, a
 
 - Final Girls, Killers, and Locations have one keyboard-focusable scroll region with sticky column headings. Small archives shrink naturally; large archives remain bounded.
 - The weapon tally includes every recorded weapon, retaining the existing ranking and counts. Its list scrolls after the visible rows. The latest eight sessions remain available in a bounded list, and each row opens its exact saved case.
-- Your Style shows a career archetype (or a blend when two readings are close) with its supporting facts. The expanded methodology gives all four dimensions and their individual coverage. Recent findings show up to three patterns with a direct link to an example case and an expandable list of supporting cases and beats.
+- The career profile shows an archetype or a blend, with evidence beside each name and the four scoring dimensions in a disclosure. The featured game links directly to the saved scrapbook case that supports the headline. Its cast and location use existing artwork. Supporting games and other recent findings are available in disclosures.
 - The basic record is visible from the first completed game. Sparse highlights use compact locked cards. Missing rounds and horror remain unrecorded rather than becoming zeroes. Entirely unrecorded victim totals show an em dash; the activity panel explains missing victim data and flags partial coverage without changing any calculations.
 - Existing navigation actions move above the archive. The ticker is suppressed only while Stats is mounted; other pages keep their existing layout. The full fan-app attribution remains below Stats in every state.
 
@@ -22,7 +22,9 @@ The chart keeps honest stacked bars, its existing windows and views, tooltips, a
 
 Stats separately reads the Play logs for up to 40 known game IDs from the owner’s archive. The first 20 form the recent window and the next 20 are reserved for comparisons. This uses the existing history row policy and leaves the compact summary request unchanged. The report is derived in memory from effective Play observations. Setup alone does not count toward coverage. Missing tracker readings, unknown round numbers and reviewed ending values cannot fill gaps in a timeline.
 
-A rescue signature needs four games with timed rescues and a reveal, plus a direction seen in at least three games and 60% of the sample. An observed 1 HP report needs at least three drops. When rescue timing is sparse, four round-tracked wins can supply a median pace. Horror change compares paired wins with recorded recoveries and identical killers, locations and Final Girls. It requires at least four pairs, a mean difference of one level, and agreement in at least three quarters of the pairs. The career pressure dimension uses comparable ending Horror readings from the same cast and breaks the sequence at a missing reading.
+A rescue signature needs four games with timed rescues and a reveal, plus a direction seen in at least three games and 60% of the sample. A recorded 1 HP win can be featured on its own. A 1 HP finding without a win needs at least three observed drops. When rescue timing is sparse, four round-tracked wins can supply a median pace. Horror change compares paired wins with recorded recoveries and identical killers, locations and Final Girls. It requires at least four pairs, a mean difference of one level, and agreement in at least three quarters of the pairs. The career pressure dimension uses comparable ending Horror readings from the same cast and breaks the sequence at a missing reading.
+
+Featured-game selection and copy are deterministic. A 1 HP win takes priority over Horror change, rescues around a Dark Power, Horror recovery, a 1 HP loss and recorded win pace. When several games qualify, the newest relevant case is chosen. Coverage and error states appear when the archive has yet to supply a featured moment.
 
 ## Review
 

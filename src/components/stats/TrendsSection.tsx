@@ -5,12 +5,14 @@ import { useActiveImages } from '@/hooks/useActiveImages';
 import { NarrativeBadgeModal } from './NarrativeBadgeModal';
 import { TrendsChart } from './TrendsChart';
 import { RecordPanel } from './RecordPanel';
+import { PerformanceTrend } from './PerformanceTrend';
 import forestPhoto from '@/assets/stats/recovered-forest.webp';
 
 interface TrendsSectionProps {
   stats: ComputedStats;
   /** Raw sessions — the chart buckets these itself against its own window. */
   games: GameResult[];
+  onOpenSession?: (gameId: string) => void;
 }
 
 interface NarrativeBadgeProps {
@@ -81,7 +83,7 @@ const NarrativeBadge = ({ label, value, subtext, image, type = 'killer', variant
   );
 };
 
-export const TrendsSection = ({ stats, games }: TrendsSectionProps) => {
+export const TrendsSection = ({ stats, games, onOpenSession }: TrendsSectionProps) => {
   const { characterImages, locationImages } = useActiveImages();
   return (
     <div className="trends-section">
@@ -100,6 +102,7 @@ export const TrendsSection = ({ stats, games }: TrendsSectionProps) => {
         </figure>
       </div>
       {games.length > 0 && <TrendsChart games={games} />}
+      <PerformanceTrend games={games} onOpenSession={onOpenSession} />
       <section className={`stats-highlights ${stats.gamesPlayed < 3 ? 'stats-highlights-sparse' : ''}`} aria-label="Highlights from the files">
         <h2 className="section-title">Highlights from the files</h2>
       {/* Narrative Badges */}

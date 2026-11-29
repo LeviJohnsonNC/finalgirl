@@ -19,7 +19,7 @@ export interface StyleCase {
 }
 
 export interface StyleFinding {
-  id: string;
+  id: 'rescue' | 'pace' | 'health' | 'change' | 'pressure';
   label: string;
   title: string;
   detail: string;
@@ -151,21 +151,21 @@ function paceFinding(recent: Observation[]): StyleFinding | undefined {
   return {
     id: 'pace', label: 'Your signature',
     title: `A typical tracked win takes ${plural(median, 'round')}`,
-    detail: `Median across ${plural(wins.length, 'win')} with a round counter tracked from round 1 and a matching saved total.`,
+    detail: `Median across ${plural(wins.length, 'win')} tracked from round 1 with a verified final round count.`,
     cases: wins.map(x => caseFor(x, `Won in round ${x.pace}`, [])),
   };
 }
 
 function healthFinding(recent: Observation[]): StyleFinding | undefined {
   const lows = recent.filter(x => x.health);
-  if (lows.length < 3) return;
   const wins = lows.filter(x => x.game.outcome === 'won').length;
+  if (lows.length < 3 && wins === 0) return;
   const recoveries = lows.filter(x => x.health!.recovery).length;
   return {
     id: 'health', label: 'Under pressure',
     title: wins > 0 ? `${wins} of ${lows.length} games won after dropping to 1 HP` : `1 HP in ${plural(lows.length, 'game')}`,
     detail: recoveries
-      ? `You later recorded a rise above 1 HP in ${plural(recoveries, 'game')}. The final result alone misses those close calls.`
+      ? `Health later rose above 1 HP in ${plural(recoveries, 'game')}.`
       : `Across ${plural(lows.length, 'game')} with a recorded drop to 1 HP, ${wins} ended in a win.`,
     cases: lows.map(x => {
       const { low, recovery } = x.health!;
@@ -223,6 +223,26 @@ function pressureFinding(recent: Observation[]): StyleFinding | undefined {
     detail: `In ${hits.length} of ${eligible.length} recent games with a recorded recovery from Horror 4 or higher, it fell at least 3 levels.`,
     cases: hits.map(x => horrorCase(x)),
   };
+}
+
+export function selectFeaturedGame(findings: readonly StyleFinding[]) {
+  const health = findings.find(finding => finding.id === 'health');
+  const win = health?.cases.find(game => game.outcome === 'won');
+  if (health && win) {
+    return { finding: health, game: win, title: 'A win after dropping to 1 HP', action: 'Open the winning game' };
+  }
+
+  // Give a documented turning point priority over routine pace.
+  const priority = ['change', 'rescue', 'pressure', 'health', 'pace'] as const;
+  for (const id of priority) {
+    const finding = findings.find(item => item.id === id);
+    const game = finding?.cases[0];
+    if (!finding || !game) continue;
+    const title = id === 'health' ? 'Down to 1 HP'
+      : id === 'rescue' ? finding.title
+      : game.note.replace(/^Recent · /, '');
+    return { finding, game, title, action: 'Open featured game' };
+  }
 }
 
 /** Games are the bounded archive selection, newest first. */

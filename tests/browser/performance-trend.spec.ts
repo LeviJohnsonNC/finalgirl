@@ -40,7 +40,7 @@ test('changed casting and sparse histories show insufficient evidence instead of
   }));
   await archive.install(page); await page.goto('/'); await page.getByRole('button', { name: 'Stats', exact: true }).click();
   const report = page.getByRole('region', { name: 'Recent versus earlier results' });
-  await expect(report).toContainText('0 matched pairs across these periods');
+  await expect(report).toContainText('No games shared the same Final Girl, killer and location');
   await expect(report).not.toContainText('percentage points');
   await report.scrollIntoViewIfNeeded();
   await report.screenshot({ path: info.outputPath('performance-insufficient.png') });
