@@ -52,5 +52,5 @@ test('Evomorph controls and photographic states at all target sizes',async({page
  await panel.getByRole('button',{name:'Remove one Sideswipe health, heart 1',exact:true}).click();
  await panel.getByRole('button',{name:'Remove one Sideswipe health, heart 1',exact:true}).click();
  await panel.getByRole('button',{name:'Remove one Sideswipe health, heart 1',exact:true}).click();
- await expect(panel.getByText('Removed · 0/3 health',{exact:true})).toBeVisible();
+ await expect(panel.getByText('Removed',{exact:true})).toBeVisible();
 });

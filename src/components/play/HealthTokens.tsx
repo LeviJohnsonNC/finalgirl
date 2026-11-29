@@ -1,11 +1,8 @@
 import { ModuleArtwork } from "./ModuleArtwork";
 import liveHeart from "@/assets/play/geppetto/heart-live.webp";
 import spentHeart from "@/assets/play/geppetto/heart-spent.webp";
-
-const heartArt = (filled: boolean) => ({
-  src: filled ? liveHeart : spentHeart,
-  fit: "meet" as const,
-});
+import minorLiveHeart from "@/assets/play/minor-health/minor-heart-live.webp";
+import minorSpentHeart from "@/assets/play/minor-health/minor-heart-spent.webp";
 
 /** Slots visualize one numeric health value. Clicking any filled/empty token
  * removes/restores exactly one health, never jumps to a slot's index. */
@@ -16,14 +13,24 @@ export function HealthTokens({
   maxHealth = 2,
   disabled = false,
   growing = false,
+  variant = "standard",
 }: {
   name: string;
   health: number;
   maxHealth?: number;
   disabled?: boolean;
   growing?: boolean;
+  variant?: "standard" | "minor";
   onChange: (health: number) => void;
 }) {
+  const [live, spent] = variant === "minor"
+    ? [minorLiveHeart, minorSpentHeart]
+    : [liveHeart, spentHeart];
+  const heartArt = (filled: boolean) => ({
+    src: filled ? live : spent,
+    fit: "meet" as const,
+  });
+
   if (growing)
     return (
       <div
@@ -38,7 +45,8 @@ export function HealthTokens({
           onClick={() => onChange(health - 1)}
         >
           <ModuleArtwork art={heartArt(health > 0)} />
-          <span aria-hidden="true">−</span>
+          {health > 0 && <span className="play-health-count" aria-hidden="true">{health}</span>}
+          <span className="play-health-step" aria-hidden="true">−</span>
         </button>
         <button
           type="button"
@@ -47,7 +55,7 @@ export function HealthTokens({
           onClick={() => onChange(health + 1)}
         >
           <ModuleArtwork art={heartArt(false)} />
-          <span aria-hidden="true">+</span>
+          <span className="play-health-step" aria-hidden="true">+</span>
         </button>
       </div>
     );

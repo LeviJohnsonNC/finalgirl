@@ -89,7 +89,7 @@ export function PesadillaControls(props: ControlsProps) {
       const status = current === undefined ? 'Unrecorded' : id === 'cave'
         ? current ? 'Collapsed · Exit closed' : 'Exit open'
         : id === 'idol' ? current ? 'Faceup · Search unavailable' : 'Search unaffected' : current ? 'Curse active' : 'No curse in play';
-      return <article key={id} data-module-control="event">
+      return <article key={id} data-module-control="event" data-state={current === true ? 'active' : 'inactive'}>
         <IllustratedTile className="module-control-tile" title={name} art={art} status={status} aria-pressed={current === true}
           disabled={blocked} onClick={()=>write({command:'effect',id,active:current !== true})} />
       </article>;
@@ -164,7 +164,7 @@ export function PesadillaControls(props: ControlsProps) {
       </details>
     </section>
     <div className="pesadilla-grid" aria-label="Recorded jungle conditions">
-      {(piranhasActive || riverChoice) && <article data-module-control="event">
+      {(piranhasActive || riverChoice) && <article data-module-control="event" data-state={piranhasActive ? 'active' : 'inactive'}>
         <IllustratedTile className="module-control-tile" art={pesadillaArt(river === 'Upper River' ? 'piranhas-upper' : river === 'Central River' ? 'piranhas-central' : 'river')}
           title="Piranhas!" status={river ?? 'River reach unrecorded'} aria-expanded={riverChoice} onClick={()=>setRiverChoice(!riverChoice)} />
         {riverChoice && <div className="pesadilla-actions" aria-label="Choose piranha reach">
@@ -195,7 +195,7 @@ export function PesadillaControls(props: ControlsProps) {
     <details className="pesadilla-extra">
       <summary>Events, people and landmarks</summary>
       <div className="pesadilla-grid">
-        {!piranhasActive && !riverChoice && <article data-module-control="event">
+        {!piranhasActive && !riverChoice && <article data-module-control="event" data-state="inactive">
           <IllustratedTile className="module-control-tile" art={pesadillaArt('river')} title="Piranhas!" status="Choose river reach"
             aria-expanded={false} onClick={()=>setRiverChoice(true)}/>
         </article>}

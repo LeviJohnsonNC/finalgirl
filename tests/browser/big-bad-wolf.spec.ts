@@ -83,7 +83,7 @@ test("Wolf setup, linked reveals, Minor health and loaded photographs", async ({
   await panel.getByRole("button", { name: "Reveal What Big Teeth You Have!", exact: true }).click();
   await panel.getByRole("button", { name: "Remove one What Big Teeth You Have! health, heart 1", exact: true }).click();
   await panel.getByRole("button", { name: "Remove one What Big Teeth You Have! health, heart 1", exact: true }).click();
-  await expect(panel.getByText("Removed · 0/2 health")).toBeVisible();
+  await expect(panel.getByText("Removed", { exact: true })).toBeVisible();
   await panel.getByRole("article", { name: "What Big Teeth You Have!" }).screenshot({
     path:info.outputPath("teeth-removed.jpg"),type:"jpeg",animations:"disabled",style:".app-footer{visibility:hidden}",
   });

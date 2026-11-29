@@ -248,16 +248,14 @@ describe("shared player interaction contracts", () => {
         name: "Remove one Nightfall health, heart 2",
       }),
     );
-    expect(
-      screen.getByText("1/2 health", { selector: ".module-health-status" }),
-    ).toBeVisible();
+    expect(screen.getByText("1/2 health")).toHaveClass("sr-only");
     fireEvent.click(
       screen.getByRole("button", {
         name: "Remove one Nightfall health, heart 1",
       }),
     );
     expect(
-      screen.getByText("Removed · 0/2 health", {
+      screen.getByText("Removed", {
         selector: ".module-health-status",
       }),
     ).toBeVisible();
@@ -266,9 +264,7 @@ describe("shared player interaction contracts", () => {
         name: "Restore one Nightfall health, heart 2",
       }),
     );
-    expect(
-      screen.getByText("1/2 health", { selector: ".module-health-status" }),
-    ).toBeVisible();
+    expect(screen.getByText("1/2 health")).toHaveClass("sr-only");
   });
   it("legacy reveal evidence does not imply two remaining health", () => {
     const changed = vi.fn();
@@ -338,11 +334,11 @@ it('one-Health Minor Powers reveal at one, show one heart, remove and restore ex
   const view=render(<OneHeart/>);
   expect(screen.getByRole('article',{name:'Endless Sleep'})).toHaveAttribute('data-state','unrecorded');
   fireEvent.click(screen.getByRole('button',{name:'Reveal Endless Sleep'}));
-  expect(screen.getByText('1/1 health')).toBeVisible();
+  expect(screen.getByText('1/1 health')).toHaveClass('sr-only');
   expect(view.container.querySelector('[data-state="full"]')).not.toBeNull();
   expect(screen.getByRole('group',{name:'Endless Sleep health'}).querySelectorAll('button')).toHaveLength(1);
   fireEvent.click(screen.getByRole('button',{name:'Remove one Endless Sleep health, heart 1'}));
-  expect(screen.getByText('Removed · 0/1 health',{selector:'p'})).toBeVisible();
+  expect(screen.getByText('Removed',{selector:'p'})).toBeVisible();
   expect(screen.getByRole('article',{name:'Endless Sleep'})).toHaveAttribute('data-state','removed');
   fireEvent.click(screen.getByRole('button',{name:'Restore one Endless Sleep health, heart 1'}));
   fireEvent.click(screen.getByRole('button',{name:'Clear record: Endless Sleep'}));

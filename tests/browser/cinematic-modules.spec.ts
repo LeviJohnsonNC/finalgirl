@@ -61,7 +61,7 @@ test("Minor powers expand independently and depleted health stays editable throu
       .first()
       .click();
   await expect(active).toHaveAttribute("data-state", "removed");
-  await expect(active).toContainText("Removed · 0/3 health");
+  await expect(active).toContainText("Removed");
   await undoLatestObservation(page);
   await expect(active).toHaveAttribute("data-active", "true");
   await expect(active).toContainText("1/3 health");

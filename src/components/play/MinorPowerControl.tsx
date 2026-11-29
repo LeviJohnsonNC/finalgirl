@@ -36,11 +36,8 @@ export function MinorPowerControl(props: MinorPowerProps) {
   const previouslyRevealed = !presence && props.previouslyRevealed;
   const active = presence ? props.active : health !== undefined && health > 0;
   const showScene = active || health !== undefined;
-  const status = active && presence ? "Active"
-    : health === undefined ? (previouslyRevealed ? "Revealed earlier · health not recorded" : "Not recorded")
-    : !presence && props.growing ? (health===0 ? 'Removed · 0 health' : health+' health')
-    : health === 0 ? `Removed · 0/${maxHealth} health`
-    : `${health}/${maxHealth} health`;
+  const unrecorded = previouslyRevealed ? "Revealed earlier · health not recorded" : "Not recorded";
+  const growing = !presence && props.growing;
   const recordLabel = presence ? "Discard" : "Clear record";
   const reveal = () => presence ? props.onChange(true) : props.onChange(maxHealth);
   const clear = () => presence ? props.onChange(false) : props.onChange(null);
@@ -77,7 +74,7 @@ export function MinorPowerControl(props: MinorPowerProps) {
           <span className="module-minor-choice-copy">
             <span className="cinematic-eyebrow">Minor Dark Power</span>
             <strong>{name}</strong>
-            <span className="module-health-status">{status}</span>
+            <span className="module-health-status">{unrecorded}</span>
             <span className="module-minor-action">
               {previouslyRevealed ? "Record health" : "Reveal power"} →
             </span>
@@ -89,18 +86,26 @@ export function MinorPowerControl(props: MinorPowerProps) {
           <div className="module-minor-body">
             <span className="cinematic-eyebrow">Minor Dark Power</span>
             <h3>{name}</h3>
-            <p className="module-health-status" aria-live="polite">
-              {!presence && props.observation ? `${props.observation} · ${status}` : status}
-            </p>
+            {!presence && props.observation && (
+              <p className="module-health-status">{props.observation}</p>
+            )}
+            {presence && <p className="module-health-status">Active</p>}
+            {health === 0 && <p className="module-health-status">Removed</p>}
             {!presence && health !== undefined && (
-              <HealthTokens
-                name={name}
-                health={health}
-                maxHealth={maxHealth}
-                growing={props.growing}
-                disabled={disabled}
-                onChange={props.onChange}
-              />
+              <>
+                <p className="sr-only" aria-live="polite">
+                  {growing ? `${health} health` : `${health}/${maxHealth} health`}
+                </p>
+                <HealthTokens
+                  name={name}
+                  health={health}
+                  maxHealth={maxHealth}
+                  growing={growing}
+                  variant="minor"
+                  disabled={disabled}
+                  onChange={props.onChange}
+                />
+              </>
             )}
           </div>
         </div>

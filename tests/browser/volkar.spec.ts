@@ -93,8 +93,8 @@ test("a concealed hunt, blind attack and Self-Destruct survive correction and re
   await openMinorPowers(panel);
   await panel.getByRole("button", { name: "Reveal Energy Shield" }).click();
   const shieldHearts = panel.getByRole("group", { name: "Energy Shield health" });
-  await expect(shieldHearts.locator('img[src*="heart-live"]')).toHaveCount(1);
-  await expect(shieldHearts.locator('img[src*="heart-spent"]')).toHaveCount(1);
+  await expect(shieldHearts.locator('img[src*="minor-heart-live"]')).toHaveCount(1);
+  await expect(shieldHearts.locator('img[src*="minor-heart-spent"]')).toHaveCount(1);
   await panel
     .getByRole("button", { name: "Add one Health to Energy Shield" })
     .click();
@@ -106,13 +106,16 @@ test("a concealed hunt, blind attack and Self-Destruct survive correction and re
   await expect(
     panel.getByRole("article", { name: "Energy Shield" }),
   ).toContainText("3 health");
+  await expect(shieldHearts.locator(".play-health-count")).toHaveText("3");
+  await expect(panel.getByText("3 health", { exact: true })).toHaveClass("sr-only");
+  await shieldHearts.screenshot({ path: info.outputPath("energy-shield-hearts.png") });
   for (let i = 0; i < 3; i++)
     await panel
       .getByRole("button", { name: "Remove one Health from Energy Shield" })
       .click();
   await expect(
     panel.getByRole("article", { name: "Energy Shield" }),
-  ).toContainText("Removed · 0 health");
+  ).toContainText("Removed");
   await expect(shieldHearts.getByRole("button", { name: "Remove one Health from Energy Shield" })).toBeDisabled();
   await expect(shieldHearts.getByRole("button", { name: "Add one Health to Energy Shield" })).toBeEnabled();
   await undoLatestObservation(page);
@@ -132,7 +135,7 @@ test("a concealed hunt, blind attack and Self-Destruct survive correction and re
   await timeline.click();
   await expect(
     panel.getByRole("article", { name: "Energy Shield" }),
-  ).toContainText("Removed · 0 health");
+  ).toContainText("Removed");
   await panel.locator(".module-card-section > summary").click();
   await chooseKillerCard(panel, "Dark Power", "Merciless Ambush");
   await chooseKillerCard(panel, "Finale", "Self-Destruct");

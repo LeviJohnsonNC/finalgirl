@@ -73,7 +73,7 @@ test('Hunter forced transition, failed-write retry, both reveal entry points, Al
  await openMinorPowers(panel);
  await panel.getByRole('button',{name:'Reveal Titanium Shield',exact:true}).click();
  for(let i=0;i<4;i++)await panel.getByRole('button',{name:'Remove one Titanium Shield health, heart 1',exact:true}).click();
- await expect(panel.getByRole('article',{name:'Titanium Shield',exact:true})).toContainText('Removed · 0/4 health');
+ await expect(panel.getByRole('article',{name:'Titanium Shield',exact:true})).toContainText('Removed');
  await panel.getByRole('button',{name:'Add another Minor Power',exact:true}).click();await panel.getByRole('button',{name:'Reveal Advanced A.I.',exact:true}).click();
  archive.failWrites=true;
  await panel.getByRole('button',{name:'Counter-Measures Not recorded in play',exact:true}).click();
