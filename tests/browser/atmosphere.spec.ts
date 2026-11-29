@@ -8,21 +8,24 @@ test('Stats has one outer scroll and hands wheel input back from compact lists',
   await page.getByRole('button', { name: 'Stats', exact: true }).click();
   const records = page.getByRole('region', { name: 'Scroll all records' });
   await expect(records).toBeVisible();
-  await records.scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => [document.body, document.querySelector('.app-shell')!, document.querySelector('main')!].map(el => getComputedStyle(el).overflowY))).toEqual(['visible', 'visible', 'visible']);
-  await records.evaluate(el => { el.scrollTop = el.scrollHeight; });
-  const box = (await records.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  const before = await page.evaluate(() => scrollY);
-  await page.mouse.wheel(0, 450);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 100);
-  await records.scrollIntoViewIfNeeded();
-  await records.evaluate(el => { el.scrollTop = 0; });
-  const newBox = (await records.boundingBox())!;
-  await page.mouse.move(newBox.x + newBox.width / 2, newBox.y + newBox.height / 2);
-  const below = await page.evaluate(() => scrollY);
-  await page.mouse.wheel(0, -450);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(below - 100);
+  for (const direction of [1, -1]) {
+    await records.hover();
+    const maxScroll = await records.evaluate(el => el.scrollHeight - el.clientHeight);
+    expect(maxScroll).toBeGreaterThan(0);
+    const boundary = direction === 1 ? maxScroll : 0;
+    await records.evaluate((el, target) => { el.scrollTop = target; }, boundary);
+    await expect.poll(() => records.evaluate(el => el.scrollTop)).toBe(boundary);
+    const start = await page.evaluate(() => scrollY);
+
+    // Chromium can consume the first wheel tick at a nested scroll boundary.
+    // Send a short burst and measure movement on the document itself.
+    await expect.poll(async () => {
+      await page.mouse.wheel(0, direction * 220);
+      return direction * ((await page.evaluate(() => scrollY)) - start);
+    }, { timeout: 3000 }).toBeGreaterThan(100);
+    expect(await records.evaluate(el => el.scrollTop)).toBe(boundary);
+  }
   expect(await page.evaluate(() => document.body.scrollTop)).toBe(0);
 });
 
