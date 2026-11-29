@@ -29,7 +29,7 @@ The app is a cinematic companion to the physical game. Play foregrounds useful c
 | Empty versus unknown          | Known empty can omit a redundant caption, as Sacred spaces do. Unknown stays explicit; it must not silently become zero, absent, depleted or unrevealed.                                                                                |
 | Always-visible core trackers | Health, Killer Health, Bloodlust and Horror stay visible, with clear artwork above a dark distressed bottom strip containing title/status and − / editable value / +. No opt-in, Stop tracking or × controls. New sessions initialize their existing starting values once; resumed unknown values remain editable as ?. Poltergeist has no Killer Health card. |
 
-Minor Power health uses the transparent versions of the original jeweled live/spent heart pair through `HealthTokens`. Every health-bearing Minor shares these graphics; never substitute the Power photograph or an owner-specific token. Healthless Minor effects stay healthless.
+Minor Power health uses the shared anatomical live and spent hearts supplied by Levi. The heart slots show remaining health. The growing Energy Shield shows its count in a badge, and health totals are announced to screen readers. Zero shows **Removed** and keeps the spent hearts available for restoration. Healthless Minor effects stay healthless.
 
 Use [shared controls](module-controls.md) rather than reimplementing these patterns. Clearing an observation/card name is not deletion of immutable history. Preserve existing safeguards for genuinely destructive session/case deletion.
 

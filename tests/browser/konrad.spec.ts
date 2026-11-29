@@ -143,7 +143,7 @@ test('Konrad legacy unknowns remain explicit and Slippery still has shared live 
  await page.setViewportSize({width:320,height:568});await capture(panel.getByRole('region',{name:'Maintenance systems',exact:true}),info,'unknown-320');
  await panel.getByRole('button',{name:'Reveal Slippery',exact:true}).click();
  for(let i=0;i<2;i++)await panel.getByRole('button',{name:'Remove one Slippery health, heart 1',exact:true}).click();
- await expect(panel.getByText('Removed · 0/2 health',{exact:true})).toBeVisible();await capture(panel.getByRole('article',{name:'Slippery',exact:true}),info,'removed-320');
+ await expect(panel.getByText('Removed',{exact:true})).toBeVisible();await capture(panel.getByRole('article',{name:'Slippery',exact:true}),info,'removed-320');
  await panel.getByRole('button',{name:'Clear record: Slippery',exact:true}).click();await expect(panel.getByText('Revealed earlier · health not recorded',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

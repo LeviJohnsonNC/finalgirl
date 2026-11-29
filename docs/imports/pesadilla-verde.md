@@ -129,3 +129,7 @@ The local crop audit rendered the Huey states, each upgrade-photo layout through
 The Huey, Soldier gallery and active Rivermaster art extend across their panels. Each optional upgrade has a distinct field photograph. The Soldier Event keeps its slot after the training buttons and the gallery reflects only training. The active Event still changes the displayed friendly-fire range and ends when No Friendly Fire is unlocked.
 
 The local browser audit checked photo bounds across all 64 upgrade sets on desktop and phone, including partial final rows. It also rendered the location states at 320, 390, 1366, 1650 and 2029 pixels. The module regression suite exercised relocking, reload, concurrent conditions, Undo and the active Event. All derivatives fit the existing 160 KiB budget. Frontend publication is required. [Departed Huey](pesadilla-evidence/huey-away.jpg) · [Six unlocked upgrades](pesadilla-evidence/soldier-upgrades.jpg)
+
+### Events, people and landmark artwork
+
+Inactive conditions and people outside play now use dimmed photographs. Active conditions and present people use full color. Piranhas with unrecorded reach still count as active. The river-reach picker itself does not activate the hazard. Saved, killed and left portraits retain their own status labels and artwork.

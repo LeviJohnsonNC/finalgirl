@@ -102,15 +102,51 @@ test('the complete physical companion supports training, concurrent conditions a
   await expect(movementPhoto).toHaveCount(0);
   await expect(rangePhoto).toBeVisible();
   await expect(panel.getByRole('button',{name:/Piranhas!/})).toContainText('River reach unrecorded');
-  await panel.getByRole('button',{name:/Piranhas!/}).click();
+  const piranhas = panel.getByRole('button',{name:/Piranhas!/});
+  await expect(piranhas.locator('img')).toHaveCSS('filter','none');
+  await piranhas.click();
   await panel.getByRole('button',{name:'Central River',exact:true}).click();
-  await panel.getByText('Events, people and landmarks',{exact:true}).click();
-  await panel.getByRole('button',{name:'Activate Heavy Rains',exact:true}).click();
-  await panel.getByRole('button',{name:/Cave Exit open/}).click();
-  await panel.getByRole('button',{name:/Cursed Temple No curse/}).click();
-  await panel.getByRole('button',{name:/Cursed Idol/}).click();
-  for (const name of ['Sgt. Weathers','Archeologist','Rebel Leader'])
-    await panel.getByRole('button',{name:'Add '+name,exact:true}).click();
+  await piranhas.click();
+  await panel.getByRole('button',{name:'Clear placement',exact:true}).click();
+  const landscape = panel.locator('details').filter({has:page.getByText('Events, people and landmarks',{exact:true})});
+  await landscape.locator('summary').click();
+  const events = [
+    ['Activate Heavy Rains','End effect: Heavy Rains'],
+    [/Cave Exit open/,/Cave Collapsed/],
+    [/Cursed Temple No curse/,/Cursed Temple Curse active/],
+    [/Cursed Idol (Unrecorded|Search unaffected)/,/Cursed Idol Faceup/],
+  ] as const;
+  const portraits = ['Sgt. Weathers','Archeologist','Rebel Leader'];
+  const dimmed = 'grayscale(1) brightness(0.5)';
+  const card = (name: string | RegExp) => panel.getByRole('button',{name,exact:true});
+  await expect(piranhas.locator('img')).toHaveCSS('filter',dimmed);
+  for (const [inactive] of events)
+    await expect(card(inactive).locator('img')).toHaveCSS('filter',dimmed);
+  for (const name of portraits)
+    await expect(card('Add '+name).locator('img')).toHaveCSS('filter',dimmed);
+  await landscape.locator('.pesadilla-grid img').evaluateAll(async images=>{
+    await Promise.all(images.map(async element=>{
+      const image=element as HTMLImageElement;
+      image.loading='eager';
+      await image.decode();
+    }));
+  });
+  await landscape.screenshot({path:info.outputPath('inactive-landmarks.jpg'),style:'.app-footer { visibility: hidden; }'});
+  await piranhas.click();
+  await expect(piranhas.locator('img')).toHaveCSS('filter',dimmed);
+  await panel.getByRole('button',{name:'Central River',exact:true}).click();
+  await expect(piranhas.locator('img')).toHaveCSS('filter','none');
+  for (const [inactive,active] of events) {
+    await card(inactive).click();
+    await expect(card(active).locator('img')).toHaveCSS('filter','none');
+  }
+  for (const name of portraits) {
+    await card('Add '+name).click();
+    await expect(card(name).locator('img')).toHaveCSS('filter','none');
+  }
+  await card('End effect: Heavy Rains').click();
+  await expect(card('Activate Heavy Rains').locator('img')).toHaveCSS('filter',dimmed);
+  await card('Activate Heavy Rains').click();
   await expect(panel.getByRole('button',{name:/Piranhas!/})).toContainText('Central River');
   await expect(panel.getByRole('button',{name:'End effect: Heavy Rains',exact:true})).toBeVisible();
   await panel.getByRole('button',{name:/Saving Soldiers/}).click();
@@ -129,6 +165,9 @@ test('the complete physical companion supports training, concurrent conditions a
   await panel.getByRole('button',{name:'Confirm Sgt. Weathers killed',exact:true}).click();
   await expect(page.getByRole('button',{name:'Set Horror',exact:true})).toHaveText('5');
   await panel.getByRole('button',{name:'Mark Archeologist saved',exact:true}).click();
+  await expect(card('Archeologist').locator('img')).toHaveCSS('filter',dimmed);
+  await expect(card('Sgt. Weathers').locator('img')).toHaveCSS('filter',dimmed);
+  await expect(card('Rebel Leader').locator('img')).toHaveCSS('filter','none');
   await openMinorPowers(panel);
   await panel.getByRole('button',{name:'Reveal Rivermaster',exact:true}).click();
   await expect(panel.getByRole('article',{name:'Rivermaster'})).toContainText('2/2 health');

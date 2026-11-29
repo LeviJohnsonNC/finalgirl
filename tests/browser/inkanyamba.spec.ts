@@ -262,7 +262,7 @@ test("review loaded artwork, selected Epic, health states and reachable controls
   await expect(
     p
       .locator(".module-health-status")
-      .filter({ hasText: "Removed · 0/3 health" }),
+      .filter({ hasText: "Removed" }),
   ).toHaveCount(2);
 });
 test("contextual death caches, reopens and narrates without later Wrath rewriting its facts", async ({

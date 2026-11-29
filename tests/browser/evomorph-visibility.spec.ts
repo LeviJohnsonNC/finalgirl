@@ -70,11 +70,18 @@ for(const [killer,location,id]of pairs)test(`shared owner headers and Minor Powe
    await panel.locator('.module-minor-choice').first().click();
    const hearts=panel.locator('.play-health-tokens').first();
    const source=(await hearts.locator('img').first().getAttribute('src'))!;
-   expect(source).toMatch(/heart-live.*\.webp/);
+   expect(source).toMatch(/minor-heart-live.*\.webp/);
    await expect(hearts.locator('button').first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
    await expect(hearts.locator('button').first()).toHaveCSS('border-top-width','0px');
    await hearts.locator('button').first().click();
    await expect(hearts.locator('button[aria-pressed="false"]')).toHaveCount(1);
+   const spent = hearts.locator('button[aria-pressed="false"] img');
+   await expect(spent).toHaveAttribute('src', /minor-heart-spent.*\.webp/);
+   await spent.evaluate(async image => {
+     const photo = image as HTMLImageElement;
+     photo.loading = 'eager';
+     await photo.decode();
+   });
    await hearts.screenshot({path:info.outputPath(`hearts-${id}.png`),animations:'disabled',style:'.app-footer{visibility:hidden}'});
   }else await expect(page.locator('[data-module="poltergeist"] .play-health-tokens')).toHaveCount(0);
   // Close without recording; all photographs stay the same.
