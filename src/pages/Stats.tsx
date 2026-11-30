@@ -5,8 +5,8 @@ import { usePlayStyle } from '@/hooks/usePlayStyle';
 import { RecordJacket } from '@/components/stats/RecordJacket';
 import { TrendsSection } from '@/components/stats/TrendsSection';
 import { BreakdownTabs } from '@/components/stats/BreakdownTabs';
+import { FeaturedGame } from '@/components/stats/FeaturedGame';
 import { PlayerArchetypeBadge } from '@/components/stats/PlayerArchetype';
-import { PerformanceTrend } from '@/components/stats/PerformanceTrend';
 import { SessionDetail } from '@/components/stats/SessionDetail';
 import { AlertTriangle, Film, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
@@ -140,7 +140,7 @@ const Stats = ({ onOpenSession }: StatsProps) => {
           <RecordJacket stats={stats} />
 
           {/* Trends - with archival subtitle */}
-          <TrendsSection stats={stats} games={gameHistory} />
+          <TrendsSection stats={stats} games={gameHistory} onOpenSession={onOpenSession} />
 
           {/* Breakdowns */}
           <div className="stats-breakdown-layout">
@@ -151,13 +151,11 @@ const Stats = ({ onOpenSession }: StatsProps) => {
             </figure>
           </div>
 
-          {/* Horror spread, weapons, and the last few sessions */}
           <div className="stats-bottom-grid">
-            <SessionDetail stats={stats} onOpenSession={onOpenSession} />
-
-            {/* The profile follows the recorded evidence in reading order. */}
-            <PlayerArchetypeBadge performance={<PerformanceTrend games={gameHistory} onOpenSession={onOpenSession} />} profile={stats.playerStyle} play={playStyle} onOpenSession={onOpenSession} />
+            <FeaturedGame play={playStyle} onOpenSession={onOpenSession} />
+            <PlayerArchetypeBadge profile={stats.playerStyle} />
           </div>
+          <SessionDetail stats={stats} onOpenSession={onOpenSession} />
         </div>
       )}
       <p className="stats-legal">This is an unofficial fan-made application that is not endorsed by or affiliated with Van Ryder Games, the registered trademark owner of Final Girl and all associated intellectual property rights.</p>

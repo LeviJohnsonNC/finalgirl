@@ -12,16 +12,12 @@ const formatDate = (ts: number) => {
 };
 
 /**
- * The three things the app has always recorded and never shown: how tense the
- * games got, what was in her hands, and what happened lately.
- *
- * All three read off fields already on GameResult — finalHorrorLevel,
- * weaponUsed and the session list — which until now existed only to be fed to
- * the archetype prose.
+ * Rounds, ending Horror, weapons and recent sessions from the saved archive.
  */
 export const SessionDetail = ({ stats, onOpenSession }: SessionDetailProps) => {
   const { horrorBins, horrorRecorded, weapons, recentSessions } = stats;
   const peakHorror = Math.max(...horrorBins.map((b) => b.games), 1);
+  const mostCommonHorror = horrorBins.filter(bin => bin.games === peakHorror);
   const mostUsed = weapons[0]?.uses ?? 1;
 
   if (
@@ -42,10 +38,9 @@ export const SessionDetail = ({ stats, onOpenSession }: SessionDetailProps) => {
             aria-label="Recorded play statistics"
           >
             <header className="session-card-head">
-              <h4 className="session-card-title">How long the night lasted</h4>
+              <h3 className="session-card-title">How long the night lasted</h3>
               <p className="session-card-sub">
-                {stats.playStats.roundsRecorded} of {stats.gamesPlayed} sessions
-                recorded rounds
+                {stats.playStats.roundsRecorded} of {stats.gamesPlayed} games with rounds recorded
               </p>
             </header>
             <p className="font-vhs text-4xl text-secondary">
@@ -56,19 +51,14 @@ export const SessionDetail = ({ stats, onOpenSession }: SessionDetailProps) => {
             </p>
             <dl className="type-body-sm text-muted-foreground mt-3 space-y-2">
               <div className="flex justify-between">
-                <dt>Wins</dt>
+                <dt>Average in wins</dt>
                 <dd>{stats.playStats.wonAverageRounds?.toFixed(1) ?? '—'}</dd>
               </div>
               <div className="flex justify-between">
-                <dt>Losses</dt>
+                <dt>Average in losses</dt>
                 <dd>{stats.playStats.lostAverageRounds?.toFixed(1) ?? '—'}</dd>
               </div>
             </dl>
-            <p className="type-caption text-muted-foreground mt-4">
-              Victim totals recorded: {stats.playStats.savedRecorded} saved /{' '}
-              {stats.playStats.killedRecorded} killed sessions. Missing values
-              are excluded from averages.
-            </p>
           </section>
         )}
 
@@ -78,9 +68,11 @@ export const SessionDetail = ({ stats, onOpenSession }: SessionDetailProps) => {
             aria-label="Horror level at the end of each game"
           >
             <header className="session-card-head">
-              <h4 className="session-card-title">Horror at the end</h4>
+              <h3 className="session-card-title">Horror at the end</h3>
               <p className="session-card-sub">
-                {horrorRecorded} of {stats.gamesPlayed} sessions recorded
+                {mostCommonHorror.length === 1 && horrorRecorded > 1
+                  ? `Most common finish: Horror ${mostCommonHorror[0].level} · ${peakHorror} of ${horrorRecorded} recorded games`
+                  : `${horrorRecorded} of ${stats.gamesPlayed} games with Horror recorded`}
               </p>
             </header>
             {/* Level is on the axis, so the bars are one colour: ramping them
@@ -113,13 +105,13 @@ export const SessionDetail = ({ stats, onOpenSession }: SessionDetailProps) => {
         {weapons.length > 0 && (
           <section className="session-card" aria-label="Weapons used">
             <header className="session-card-head">
-              <h4 className="session-card-title">In her hands</h4>
-              <p className="session-card-sub">Most-used weapons</p>
+              <h3 className="session-card-title">In her hands</h3>
+              <p className="session-card-sub">Weapons reported after each game</p>
             </header>
             <dl className="weapon-list stats-scroll-list" tabIndex={0} aria-label="All recorded weapons">
               {weapons.map((weapon) => (
                 <div key={weapon.name} className="weapon-row">
-                  <dt className="weapon-name" title={weapon.name}>{weapon.name}</dt>
+                  <dt className="weapon-name" title={weapon.name}>{weapon.name.toLowerCase() === 'none' ? 'No weapon' : weapon.name}</dt>
                   <dd className="weapon-meter">
                     <span
                       className="weapon-bar"
@@ -127,11 +119,8 @@ export const SessionDetail = ({ stats, onOpenSession }: SessionDetailProps) => {
                     />
                   </dd>
                   <dd className="weapon-count">
-                    <span aria-hidden="true">{weapon.uses}</span>
-                    <span className="sr-only">
-                      {weapon.uses} {weapon.uses === 1 ? 'use' : 'uses'},
-                    </span>
-                    <span className="weapon-wins">{weapon.wins} won</span>
+                    <span>{weapon.uses} {weapon.uses === 1 ? 'game' : 'games'}</span>
+                    <span className="weapon-wins">{weapon.wins} {weapon.wins === 1 ? 'win' : 'wins'}</span>
                   </dd>
                 </div>
               ))}
@@ -145,8 +134,8 @@ export const SessionDetail = ({ stats, onOpenSession }: SessionDetailProps) => {
             aria-label="Recent sessions"
           >
             <header className="session-card-head">
-              <h4 className="session-card-title">Recent sessions</h4>
-              <p className="session-card-sub">Newest first</p>
+              <h3 className="session-card-title">Recent sessions</h3>
+              <p className="session-card-sub">{onOpenSession ? 'Open a game to revisit its scrapbook' : 'Newest first'}</p>
             </header>
             <ol className="session-list stats-scroll-list" tabIndex={0} aria-label="Latest recorded sessions">
               {recentSessions.map((session) => {
@@ -170,7 +159,7 @@ export const SessionDetail = ({ stats, onOpenSession }: SessionDetailProps) => {
                     <span className="session-meta">
                       {session.horror !== null && (
                         <span className="session-horror">
-                          H{session.horror}
+                          Horror {session.horror}
                         </span>
                       )}
                       <span className="session-date">

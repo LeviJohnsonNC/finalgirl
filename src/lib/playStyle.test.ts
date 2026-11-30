@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameResult } from '@/hooks/useGameHistory';
 import { newPlayEvent, type PlayEvent } from '@/lib/play/events';
-import { buildPlayStyle } from './playStyle';
+import { buildPlayStyle, selectFeaturedGame } from './playStyle';
 
 const start = () => newPlayEvent({ kind: 'start', round: 1, saved: 0, killed: 0 });
 const state = (field: 'finalHorrorLevel' | 'finalGirlHealth', value: number | null) => newPlayEvent({ kind: 'state', field, value });
@@ -90,5 +90,19 @@ describe('Play style evidence', () => {
     const [finding] = buildPlayStyle([...wins, corrected, editedEnding]).findings;
     expect(finding.title).toBe('A typical tracked win takes 5.5 rounds');
     expect(finding.cases.map(item => item.id)).toEqual(wins.map(item => item.id));
+    expect(selectFeaturedGame([finding])).toMatchObject({ title: 'Won in round 3', game: { id: wins[0].id } });
+  });
+
+  it('features a single documented 1 HP win ahead of pace and skips newer losses', () => {
+    const low = () => [start(), state('finalGirlHealth', 5), state('finalGirlHealth', 1)];
+    const lost = game(low(), { outcome: 'lost' });
+    const won = game(low());
+    const pace = repeated(4, () => game([start(), round()], { roundsPlayed: 2 }));
+    const report = buildPlayStyle([lost, won, ...pace]);
+    expect(report.findings.map(finding => finding.id)).toEqual(['pace', 'health']);
+    expect(selectFeaturedGame(report.findings)).toMatchObject({
+      game: { id: won.id }, action: 'Open the winning game',
+    });
+    expect(selectFeaturedGame(buildPlayStyle([lost]).findings)).toBeUndefined();
   });
 });

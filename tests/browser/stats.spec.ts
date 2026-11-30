@@ -91,7 +91,9 @@ test('one-session 0% and 100% records stay honest and fully readable without mis
 test('recent sessions open the exact case and the complete player profile remains available', async ({ page, archive }) => {
   archive.history = statsHistory();
   await archive.install(page); await openStats(page);
-  await expect(page.locator('.archetype-badge')).toContainText('0 of 20 recent games with usable logs');
+  const featured = page.getByRole('region', { name: 'Featured game' });
+  await expect(featured).toContainText('0 of 20 recent games with usable logs');
+  await expect(featured.getByRole('button', { name: /Open .* game/ })).toHaveCount(0);
   const summary = page.locator('.archetype-more summary');
   await expect(summary).toBeVisible(); await summary.click();
   await expect(page.locator('.archetype-more')).toHaveAttribute('open', '');
@@ -105,7 +107,14 @@ test('recent sessions open the exact case and the complete player profile remain
 });
 
 test('missing and failed artwork keep names, numbers and actions readable at small widths', async ({ page, archive }, testInfo) => {
-  archive.history = statsHistory();
+  archive.history = statsHistory().map((row, i) => i > 0 ? row : {
+    ...row,
+    play_events: [
+      newPlayEvent({ kind: 'start', saved: 0, killed: 0, round: 1 }),
+      newPlayEvent({ kind: 'state', field: 'finalGirlHealth', value: 5 }),
+      newPlayEvent({ kind: 'state', field: 'finalGirlHealth', value: 1 }),
+    ],
+  });
   await archive.install(page);
   await page.route(/\.(png|webp|jpe?g)(\?.*)?$/, route => route.abort());
   await openStats(page);
@@ -113,8 +122,9 @@ test('missing and failed artwork keep names, numbers and actions readable at sma
     await page.setViewportSize({ width, height: 900 });
     await expect(page.getByRole('meter')).toBeVisible();
     await expect(page.locator('button.narrative-badge').first()).toContainText('Nemesis');
+    await expect(page.getByRole('button', { name: 'Open the winning game' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    for (const selector of ['.record-jacket', '.footage-plate', '.trends-chart', '.breakdown-section', '.archetype-badge']) {
+    for (const selector of ['.record-jacket', '.footage-plate', '.trends-chart', '.breakdown-section', '.stats-featured', '.archetype-badge']) {
       const box = (await page.locator(selector).boundingBox())!;
       expect(box.x, selector).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, selector).toBeLessThanOrEqual(width + 1);
@@ -181,6 +191,7 @@ test('a fresh archive loads Play evidence in one bounded request and opens its e
   const caseIds = reports.slice(0, 4).map(row => row.id);
   archive.history = reports.map((row, i) => i < 4 ? {
     ...row,
+    outcome: i === 1 || i === 2 ? 'won' : 'lost',
     play_events: [
       newPlayEvent({ kind: 'start', saved: 0, killed: 0, round: 1 }),
       newPlayEvent({ kind: 'state', field: 'finalGirlHealth', value: 5 }),
@@ -199,12 +210,15 @@ test('a fresh archive loads Play evidence in one bounded request and opens its e
   archive.failStyleRead = true;
   await archive.install(page);
   await openStats(page);
-  const card = page.locator('.archetype-badge');
-  await expect(card.getByText('Career profile')).toBeVisible();
+  const card = page.getByRole('region', { name: 'Featured game' });
+  await expect(page.getByRole('region', { name: 'Career profile' })).toBeVisible();
   await expect(card.getByRole('status')).toContainText('temporarily unavailable');
   archive.failStyleRead = false;
   await card.getByRole('button', { name: 'Retry' }).click();
   await expect(card).toContainText('8 of 20 recent games with usable logs');
+  await expect(card.getByRole('heading', { name: 'A win after dropping to 1 HP' })).toBeVisible();
+  await expect(card).toContainText('Uki vs. Poltergeist');
+  await card.getByText('More from recent Play logs', { exact: true }).click();
   await expect(card).toContainText('3 of 4 recent games');
   await expect(card).toContainText('2 of 4 games won after dropping to 1 HP');
   await expect(card).toContainText('Bigger Horror recoveries in recent wins');
@@ -212,19 +226,31 @@ test('a fresh archive loads Play evidence in one bounded request and opens its e
   expect(archive.styleReads[1]).toEqual({ owner: `eq.${userId}`, ids: reports.slice(0, 40).map(row => row.id) });
 
   const rescueFinding = card.locator('.style-finding').filter({ hasText: 'More rescues before the Dark Power' });
-  const disclosure = rescueFinding.getByRole('button', { name: 'See 3 cases' });
+  const disclosure = rescueFinding.getByText('See 3 games', { exact: true });
   await disclosure.focus();
   await page.keyboard.press('Enter');
   await expect(rescueFinding).toContainText('Round 2 · Dark Power revealed');
   await expect(rescueFinding.getByRole('button', { name: /^Open case for/ })).toHaveCount(3);
 
-  for (const width of testInfo.project.name === 'mobile' ? [320, 390] : [1280, 1440]) {
+  await card.getByText('More from recent Play logs', { exact: true }).click();
+  const bottom = page.locator('.stats-bottom-grid');
+  for (const width of testInfo.project.name === 'mobile' ? [320, 390] : [768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await card.screenshot({ path: testInfo.outputPath(`style-${width}.png`), animations: 'disabled', style: '.app-footer{visibility:hidden}' });
+    const featuredBox = (await card.boundingBox())!;
+    const profileBox = (await page.getByRole('region', { name: 'Career profile' }).boundingBox())!;
+    const logBox = (await page.locator('.session-detail').boundingBox())!;
+    expect(logBox.y).toBeGreaterThanOrEqual(profileBox.y + profileBox.height);
+    expect(logBox.width).toBeCloseTo((await bottom.boundingBox())!.width, 0);
+    if (width >= 1100) expect(Math.abs(profileBox.y - featuredBox.y)).toBeLessThan(2);
+    else expect(profileBox.y).toBeGreaterThanOrEqual(featuredBox.y + featuredBox.height);
+    await bottom.screenshot({ path: testInfo.outputPath(`style-${width}.png`), animations: 'disabled', style: '.app-footer{visibility:hidden}' });
+    if (width === 390 || width === 1440) {
+      await page.locator('.session-detail').screenshot({ path: testInfo.outputPath(`tape-log-${width}.png`), animations: 'disabled', style: '.app-footer{visibility:hidden}' });
+    }
   }
-  await rescueFinding.getByRole('button', { name: 'Open example' }).click();
-  await expect(page.locator('.story-page-content')).toContainText('Case 1:');
+  await card.getByRole('button', { name: 'Open the winning game' }).click();
+  await expect(page.locator('.story-page-content')).toContainText('Case 2:');
 
   // A corrected archived log and a removed game must recalculate on a new Stats visit.
   archive.history = archive.history.filter(row => row.id !== caseIds[1]);
@@ -238,5 +264,8 @@ test('a fresh archive loads Play evidence in one bounded request and opens its e
   await expect(card).toContainText('1 of 3 games won after dropping to 1 HP');
   await expect(card.getByText('Bigger Horror recoveries in recent wins')).toHaveCount(0);
   await expect(card.getByText('More rescues before the Dark Power')).toHaveCount(0);
+  await expect(card).toContainText('Alice vs. The Organism');
+  await card.getByRole('button', { name: 'Open the winning game' }).click();
+  await expect(page.locator('.story-page-content')).toContainText('Case 3:');
   expect(archive.calls).toEqual([]);
 });

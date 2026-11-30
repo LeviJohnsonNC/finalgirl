@@ -83,8 +83,14 @@ export function computeArchetype(games: GameResult[]) {
     .sort((a, b) => b.score - a.score || b.support - a.support);
   const [lead, next] = eligible;
   const blend = lead && next && lead.score - next.score <= 5 ? next.archetype : undefined;
+  const headline: Record<StyleDimension, string> = {
+    protector: `${saved} of ${resolved} victims with a recorded fate were saved.`,
+    duelist: `${count(hits(finishes), 'win')} at Horror 3 or lower.`,
+    survivor: `${count(hits(closeWins), 'win')} at a third of maximum health or lower.`,
+    gambler: `${count(hits(swings), 'repeat matchup')} swung by 3 or more ending Horror levels.`,
+  };
   const summary = lead
-    ? [lead.evidence, ...(blend ? [next.evidence] : [])]
+    ? [headline[lead.archetype], ...(blend ? [headline[blend]] : [])]
     : [`${wins} wins in ${count(games.length, 'recorded game')}. Your profile is still taking shape.`];
   return { archetype: lead?.archetype ?? 'newcomer', blend, summary, scores } as const;
 }

@@ -158,7 +158,7 @@
 .breakdown-photo img { height: 230px; object-position: 18% center; }
 .breakdown-photo figcaption { font-size: 26px; margin-block: 16px 10px; transform: rotate(-5deg); }
 
-/* Evidence below: a compact two-by-two log next to the player profile. */
+/* A featured game and career profile sit above the full-width Tape Log. */
 .stats-bottom-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .stats-page .session-detail { padding: 14px; min-width: 0; background: #02090dd9; border: 1px solid var(--archive-line); border-radius: 3px; }
 .stats-page .session-detail > * { margin-block: 0; }
@@ -168,7 +168,7 @@
 .stats-page .session-card-wide { grid-column: auto; }
 .stats-page .session-card > * + * { margin-top: 10px; }
 .stats-page .session-card-title { font: 400 16px/1.2 'Archive Fell', Georgia, serif; letter-spacing: .02em; }
-.stats-page .session-card-sub { font: 11px/1.5 var(--archive-label); letter-spacing: .03em; color: #a7b3b7; }
+.stats-page .session-card-sub { font: 11px/1.5 var(--archive-label); letter-spacing: .02em; color: #a7b3b7; text-transform: none; }
 .stats-page .session-card .text-4xl { font: 26px/1.4 'Archive Fell', Georgia, serif; color: #46c6cf; }
 .stats-page .session-card .type-caption, .stats-page .session-card .type-body-sm { font: 12px/1.55 var(--archive-label); color: #a7b3b7; }
 .stats-page .session-card dl.type-body-sm { font-size: 11px; }
@@ -183,7 +183,7 @@
 .stats-page .weapon-list { max-height: 190px; overflow-y: auto; scrollbar-gutter: stable; padding: 2px 3px 2px 0; grid-template-columns: minmax(0, 1.25fr) minmax(24px, .9fr) auto; row-gap: 13px; }
 .stats-page .weapon-name { font: 12px/1.3 var(--archive-label); white-space: normal; overflow-wrap: anywhere; }
 .stats-page .weapon-count { font: 12px/1.3 var(--archive-label); gap: 4px; }
-.stats-page .weapon-wins { font: 11px var(--archive-label); color: #a1b0b3; }
+.stats-page .weapon-wins { font: 12px var(--archive-label); color: #a1b0b3; text-transform: none; }
 .stats-page .weapon-wins::before { margin-right: 3px; }
 .stats-page .weapon-bar { background: #bcc346b3; }
 .stats-page .session-list { max-height: 245px; overflow-y: auto; scrollbar-gutter: stable; padding-right: 3px; }
@@ -194,7 +194,6 @@
 .stats-page .session-place { grid-column: 2; font: 11px/1.3 var(--archive-label); white-space: normal; overflow-wrap: anywhere; color: #9babb2; }
 .stats-page .session-meta { grid-column: 2; justify-content: space-between; font: 11px/1.3 var(--archive-label); color: #9babb2; }
 .stats-page .archetype-badge { position: relative; padding: 18px; border-radius: 3px; border-color: #a2aa9163; background: linear-gradient(150deg, #8897650a, transparent), #030b0ee8; backdrop-filter: none; min-width: 0; box-shadow: inset 0 0 0 3px #020709; }
-.stats-page .archetype-badge::before { content: ''; position: absolute; width: 22px; height: 72px; left: -10px; top: 30px; background: #bdab7e4d; transform: rotate(4deg); border-block: 1px dotted #d1b78d66; pointer-events: none; }
 .stats-page .archetype-content { gap: 15px; }
 .stats-page .archetype-name { font: 400 29px/1.15 'Archive Fell', Georgia, serif; letter-spacing: .02em; }
 .stats-page .archetype-reason { font: 13px/1.65 var(--archive-label); color: #c5ccca; letter-spacing: 0; }
@@ -218,8 +217,7 @@
   .stats-breakdown-layout { grid-template-columns: minmax(0, 1fr) 125px; gap: 22px; }
   .breakdown-photo img { height: 190px; }
   .breakdown-photo figcaption { font-size: 23px; }
-  .stats-bottom-grid { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; }
-  .stats-page .session-detail-grid { grid-template-columns: 1fr; }
+  .stats-bottom-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .stats-page .session-card-wide { grid-column: auto; }
   .stats-page .session-list { max-height: 230px; }
 }
@@ -344,10 +342,6 @@ body:has(.stats-page) .stats-bg-plate::before { content: ''; position: absolute;
 
 .stats-page .chart-coverage { margin: 0 0 12px; color: #b2c0c2; font: 12px/1.5 var(--archive-label); }
 .stats-page .chart-empty { padding: 38px 18px; color: #b2c0c2; font: 12px/1.6 var(--archive-label); }
-@media (min-width: 768px) and (max-width: 1099px) {
-  .stats-bottom-grid { grid-template-columns: minmax(0, 1fr); }
-  .stats-page .session-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
 /* End at the content edge; decorative layers must never lengthen the page. */
 html:has(.stats-page), body:has(.stats-page) { overscroll-behavior-y: none; }
@@ -363,24 +357,44 @@ body:has(.stats-page) main { padding-bottom: calc(var(--app-footer-h, 64px) + 24
 
 .stats-page .stats-bg-plate { overflow: clip; }
 
-/* Your Style keeps the record-jacket palette with quieter evidence rows. */
-.stats-page .archetype-eyebrow { margin-bottom: 12px; font: 400 18px/1.2 'Archive Fell', Georgia, serif; color: #e5e5da; letter-spacing: .1em; text-transform: uppercase; }
+/* Featured game and career profile */
 .stats-page .archetype-name { margin-top: 4px; overflow-wrap: anywhere; }
 .style-title-divider { color: #889495; }
 .style-kicker { color: #d9c595; font: 700 10px/1.4 var(--archive-label); letter-spacing: .15em; text-transform: uppercase; }
 .style-profile-facts { display: grid; gap: 6px; }
 .style-profile-facts li { border-left: 1px solid #bda77b80; padding-left: 10px; }
-.style-reel { border-block: 1px solid #a2aa913d; padding-block: 13px; display: grid; gap: 12px; }
-.style-reel-head h4 { color: #e5e5da; font: 400 19px/1.2 'Archive Fell', Georgia, serif; }
-.style-reel-head > p { color: #a3b1b1; font: 11px/1.45 var(--archive-label); margin-top: 3px; }
-.style-finding { display: grid; gap: 4px; padding: 12px; border: 1px solid #a2aa913d; background: #b1b8a208; }
-.style-finding > h4 { color: #efede1; font: 600 15px/1.35 var(--archive-label); }
-.style-finding-actions { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.style-finding-actions button, .style-cases button, .style-retry { color: #e3d5ab; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.style-finding-actions button, .style-cases button { display: inline-flex; align-items: center; gap: 4px; width: fit-content; min-height: 32px; padding-block: 7px; font: 12px/1.5 var(--archive-label); }
-.style-finding-actions svg, .style-cases button svg { width: 13px; height: 13px; }
-.style-finding-actions button[aria-expanded="true"] svg { transform: rotate(180deg); }
-.style-finding-actions button:focus-visible, .style-cases button:focus-visible, .style-retry:focus-visible { outline: 2px solid #9ad9d6; outline-offset: 2px; }
+.style-profile-facts strong { display: block; font-weight: 700; }
+.stats-featured { min-width: 0; background: #060e12; border: 1px solid #7a8c865e; border-radius: 4px; }
+.stats-featured-frame { position: relative; isolation: isolate; display: grid; align-items: center; overflow: hidden; }
+.stats-featured-frame:has(.stats-featured-art img:not([hidden])) { min-height: 250px; }
+.stats-featured-art, .stats-featured-scene, .stats-featured-portrait, .stats-featured-art::after { position: absolute; inset: 0; }
+.stats-featured-art { z-index: -1; overflow: hidden; background: #142224; }
+.stats-featured-scene { width: 100%; height: 100%; object-fit: cover; object-position: center 41%; filter: saturate(.78); }
+.stats-featured-portrait { inset-inline-start: auto; width: 44%; height: 100%; object-fit: cover; object-position: center 24%; mask-image: linear-gradient(90deg, transparent, #000 28%); }
+.stats-featured-art::after { content: ''; background: linear-gradient(90deg, #060d11fa 0%, #060d11e8 40%, #060d1150 77%, #060d1108), linear-gradient(0deg, #060d118c, transparent 40%); }
+.stats-featured-copy { display: grid; gap: 6px; padding: clamp(16px, 2.5vw, 32px); color: #d2dcda; overflow-wrap: anywhere; font: 13px/1.55 var(--archive-label); }
+.stats-featured-frame:has(.stats-featured-art img:not([hidden])) .stats-featured-copy { max-width: 70%; }
+.stats-featured-copy h3 { margin-block: 2px; color: #f5ede0; font: 400 clamp(27px, 3.2vw, 45px)/1.04 'Archive Fell', Georgia, serif; text-wrap: balance; }
+.stats-featured-copy .stats-featured-cast { color: #f0ece1; font-weight: 700; }
+.stats-featured-action { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; margin-top: 6px; padding: 8px 12px; border: 1px solid #ded0a3; border-radius: 3px; background: #e5d8ae; color: #111a1b; font-weight: 700; text-align: left; }
+.stats-featured-action:hover { background: #fff1c7; }
+.stats-featured-action svg, .style-cases button svg { flex: none; width: 14px; height: 14px; }
+.stats-featured > .style-cases, .stats-more-findings, .stats-log-coverage { padding-inline: clamp(16px, 2.5vw, 32px); }
+.stats-featured > .style-cases, .stats-more-findings { border-top: 1px solid #a2aa913d; }
+.stats-log-coverage { margin: 0 0 12px; padding-top: 4px; color: #a3b1b1; font: 12px/1.5 var(--archive-label); }
+.style-cases summary, .stats-more-findings > summary { min-height: 44px; padding-block: 11px; cursor: pointer; color: #e3d5ab; font: 13px/1.6 var(--archive-label); }
+.style-finding { display: grid; gap: 4px; padding: 12px 0 0; border-top: 1px solid #a2aa913d; }
+.style-finding h3 { color: #efede1; font: 600 15px/1.35 var(--archive-label); }
+.style-cases button, .style-retry { color: #e3d5ab; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.style-cases button { display: inline-flex; align-items: center; gap: 4px; width: fit-content; min-height: 44px; font: 12px/1.5 var(--archive-label); }
+.stats-featured :focus-visible, .archetype-more summary:focus-visible { outline: 2px solid #9ad9d6; outline-offset: 2px; }
+@media (max-width: 540px) {
+  .stats-featured-frame:has(.stats-featured-art img:not([hidden])) { grid-template-rows: clamp(130px, 42vw, 200px) auto; }
+  .stats-featured-art { bottom: auto; height: clamp(155px, 50vw, 225px); }
+  .stats-featured-art::after { background: linear-gradient(0deg, #060e12 0%, transparent 45%); }
+  .stats-featured-portrait { width: 48%; object-position: center 21%; }
+  .stats-featured-frame:has(.stats-featured-art img:not([hidden])) .stats-featured-copy { grid-row: 2; max-width: none; }
+}
 .style-cases > ul { display: grid; gap: 6px; max-height: 29rem; overflow-y: auto; scrollbar-color: #6e827d transparent; }
 .style-cases > ul > li { border-top: 1px solid #a2aa913d; padding: 8px 6px 0 0; color: #adbbba; font: 12px/1.55 var(--archive-label); overflow-wrap: anywhere; }
 .style-case-cast, .style-case-note { color: #e4e7df; }
@@ -390,17 +404,17 @@ body:has(.stats-page) main { padding-bottom: calc(var(--app-footer-h, 64px) + 24
 .style-dimensions .archetype-score-row { display: block; border-top: 1px solid #a2aa913d; padding-top: 8px; }
 .style-dimensions dt { font: 600 13px/1.45 var(--archive-label); }
 .style-dimensions small { display: block; color: #a3b1b1; }
-@media (pointer: coarse) {
-  .style-finding-actions button, .style-cases button { min-height: 44px; padding-block: 13px; }
-}
 
-/* A small, factual comparison within the existing scouting report. */
-.performance-trend { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid rgba(160,205,204,.2); color: #c4d0ce; }
-.performance-trend h4 { color: #ede5cd; font-size: 1.15rem; line-height: 1.4; margin: .4rem 0 1rem; }
-.performance-periods { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
-.performance-periods strong { display:block; font-family: var(--font-mono, monospace); font-size: 2rem; color: #e5ded0; line-height:1.4; }
-.performance-periods p, .performance-matched p { margin:.25rem 0; }
-.performance-periods small { display:block; color:#9daead; font-size:.8rem; line-height:1.5; }
+/* The comparison follows the trends chart. */
+.performance-trend { padding: clamp(14px, 2vw, 24px); border: 1px solid var(--archive-line); border-radius: 3px; background: #030b0ee8; color: #c4d0ce; }
+.performance-trend h2 { color: #ede5cd; font: 400 21px/1.2 'Archive Fell', Georgia, serif; margin-bottom: 14px; }
+.performance-periods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px clamp(12px, 4vw, 48px); }
+.performance-periods p + p { margin-block: 3px 7px; }
+.performance-periods strong { font-size: 15px; color: #e5ded0; }
+.performance-rate { margin-inline-start: 7px; font-size: 12px; }
+.performance-bar { display: block; height: 5px; border-radius: 3px; overflow: hidden; background: #34474b; }
+.performance-bar > span { display: block; height: 100%; background: #73c3c1; }
+.performance-periods > div:only-child { grid-column: 1 / -1; }
 .performance-note { font-size:.85rem; line-height:1.6; color:#a3b6b4; margin:.8rem 0; }
 .performance-matched { border-left:2px solid #8ccac7; padding:.7rem 1rem; background:rgba(15,46,45,.28); margin:1rem 0; }
 .performance-matched strong { font-size:1.3rem; color:#aee2dd; }

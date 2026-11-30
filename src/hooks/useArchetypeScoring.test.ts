@@ -27,8 +27,8 @@ describe('career style profile', () => {
     const profile = computeArchetype(games(8, () => ({ finalHorrorLevel: 2, victimsSaved: 10, victimsKilled: 0 })));
     expect(profile).toMatchObject({ archetype: 'duelist', blend: 'protector' });
     expect(profile.summary).toEqual([
-      '8 of 8 eligible games ended in a win at Horror 3 or lower.',
-      '80 of 80 resolved victims saved across 8 games with both totals recorded.',
+      '8 wins at Horror 3 or lower.',
+      '80 of 80 victims with a recorded fate were saved.',
     ]);
   });
 
