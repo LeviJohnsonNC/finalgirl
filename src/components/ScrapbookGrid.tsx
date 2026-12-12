@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import type { GameResult } from '@/hooks/useGameHistory';
 import { scrapbookEntry, searchScrapbooks, type BookFilter } from '@/lib/scrapbookSearch';
@@ -37,11 +37,15 @@ export const ScrapbookGrid = ({ games, isMobile, bookmark, onSelectGame, type }:
   const entries = useMemo(() => games.map(scrapbookEntry), [games]);
   const matches = useMemo(() => searchScrapbooks(entries, filter, query), [entries, filter, query]);
 
-  // Only restore when re-entering the grid. An artwork refresh must never move focus.
+  // Restore the row before paint, then focus once any confirmation dialog
+  // has released its focus trap. Artwork refreshes must never move focus.
   useLayoutEffect(() => {
+    if (bookmark && scroll.current) scroll.current.scrollTop = bookmark.top;
+  }, [bookmark]);
+
+  useEffect(() => {
     const list = scroll.current;
     if (!bookmark || !list) return;
-    list.scrollTop = bookmark.top;
     const covers = list.querySelectorAll<HTMLButtonElement>('.scrapbook-thumbnail');
     const cover = Array.from(covers).find(button => button.dataset.gameId === bookmark.id)
       ?? covers[Math.min(bookmark.index, covers.length - 1)];

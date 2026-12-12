@@ -124,3 +124,30 @@ test('both Scrapbooks search summaries and restore the exact cover after reading
   expect(reads).toEqual([50, 50, 56].map(i => 'eq.' + archive.history[i].id));
   expect(archive.generationRequests).toEqual([]);
 });
+
+test('removing the only match returns focus to search in the same book', async ({ page, archive }) => {
+  archive.history = ['Destiny', 'Hans'].map((killer, index) => ({
+    id: '11111111-1111-4111-8111-00000000000' + index, killer, timestamp: Date.now() - index,
+    final_girl: 'Gabrielle', location: 'Camp Happy Trails', outcome: 'lost',
+  }));
+  await archive.install(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.goto('/');
+  await button('Scrapbooks').click();
+  await page.getByRole('button', { name: /Killer Scrapbook/ }).click();
+  await expect(button('Losses')).toHaveAttribute('aria-pressed', 'true');
+  const search = page.getByRole('searchbox');
+  await search.fill('Destiny');
+  await button('Open Gabrielle story').click();
+  await button('Delete').click();
+  const confirm = page.getByRole('alertdialog');
+  await confirm.getByRole('textbox').fill('DELETE');
+  await button('Delete Forever').click();
+  await expect(confirm).toBeHidden();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('Destiny');
+  await expect(page.getByText(/No stories found/)).toBeVisible();
+  await button('Clear search').click();
+  await expect(page.locator('.scrapbook-thumbnail')).toContainText('Hans');
+  expect(archive.calls).toEqual(['discard-game']);
+});
