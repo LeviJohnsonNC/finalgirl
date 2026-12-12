@@ -44,12 +44,15 @@ test('scrapbook recovers missing and broken photographs, saves them, and hides r
   // Playwright can target transparent content while the book is still opening.
   await expect(page.locator('.scrapbook-pages')).toHaveCSS('opacity', '1');
   const missingPoster = page.getByRole('button', { name: 'Generate poster picture' });
+  await expect(missingPoster).toHaveCount(0);
+  await expect(page.locator('.case-cover .case-lead')).toBeVisible();
+  expect(archive.generationRequests).toHaveLength(0);
+  await page.getByRole('button', { name: 'Open Laurie story', exact: true }).click();
   await missingPoster.click();
   await expect.poll(() => archive.generationRequests.length).toBe(1);
   expect(archive.generationRequests[0].body.story).toBe(row.ending_narration);
   archive.releaseImage?.();
   await expect(missingPoster).toHaveCount(0);
-  await page.getByRole('button', { name: 'Open Laurie story', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Generate scene picture' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Generate poster picture' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Generate scene picture' }).click();

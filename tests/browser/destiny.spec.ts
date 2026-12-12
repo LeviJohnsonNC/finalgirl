@@ -1,5 +1,5 @@
 import { activeGame, expect, test, userId } from './fixtures';
-import { chooseKillerCard, searchPick, openHistory, openModule, openMinorPowers } from './play-helpers';
+import { openFromPlay, chooseKillerCard, searchPick, openHistory, openModule, openMinorPowers } from './play-helpers';
 import { newPlayEvent, summarizePlay, type PlayEvent } from '../../src/lib/play/events';
 
 const selection = {
@@ -319,7 +319,7 @@ test('Special Rules and lookup retain all three Orders outside Play', async ({ p
   await dialog.screenshot({ path: info.outputPath('orders.jpg'), scale: 'css', animations: 'disabled' });
   await expect(dialog).toContainText('at least 3 Hands combined');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'RULES', exact: true }).click();
+  await openFromPlay(page, 'RULES');
   await page.getByRole('textbox', { name: 'Search rules', exact: true }).fill('Thwart Destiny');
   await page.getByRole('tab', { name: 'Special Rules', exact: true }).click();
   await expect(page.getByText(/Thwart Destiny costs/).first()).toBeVisible();

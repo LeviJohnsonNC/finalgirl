@@ -100,3 +100,9 @@ export async function setTracker(page: Page, label: string, value: number) {
   await page.getByLabel(`${label} value`, {exact: true}).fill(String(value));
   await page.getByRole('button', {name: 'Set', exact: true}).click();
 }
+
+export async function openFromPlay(page: Page, destination: 'RULES' | 'COLLECTION') {
+  const more = page.getByRole('navigation', { name: 'Play shortcuts' }).getByRole('button', { name: 'More', exact: true });
+  if (await more.isVisible()) await more.click();
+  await page.getByRole('button', { name: destination, exact: true }).click();
+}

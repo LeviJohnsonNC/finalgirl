@@ -66,7 +66,8 @@ test('killer portraits keep the approved art, load each refresh, and agree with 
   for (const [index, name] of portraits.entries()) {
     const image = picker.getByRole('img', { name, exact: true });
     const asset = await inspect(image);
-    expect(asset.src).toMatch(revised.has(name) ? /\.webp$/ : /\.png$/);
+    expect(asset.src).toMatch(/\.webp$/);
+    expect(await image.evaluate(img => (img as HTMLImageElement).naturalHeight)).toBeLessThanOrEqual(480);
     if (revised.has(name)) expect(asset.ratio).toBeCloseTo(2 / 3, 3);
     if (crop.has(name)) expect(asset.position).toBe(crop.get(name));
     expected.set(name, asset.src!);
@@ -83,7 +84,9 @@ test('killer portraits keep the approved art, load each refresh, and agree with 
     await dialog.getByRole('img', { name, exact: true }).click();
     const selected = page.locator('.casting-slot--killer .casting-photo-image');
     const asset = await inspect(selected);
-    expect(asset.src).toBe(expected.get(name));
+    expect(asset.src).not.toBe(expected.get(name));
+    expect(asset.src).toMatch(revised.has(name) ? /\.webp$/ : /\.png$/);
+    expected.set(name, asset.src!);
     if (crop.has(name)) expect(asset.position).toBe(crop.get(name));
     await capture(page.locator('.casting-slot--killer .casting-photo-window'), `slot-${index}.jpg`);
   }

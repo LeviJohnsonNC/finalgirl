@@ -1,0 +1,54 @@
+.play-navigation, #play-shortcuts {
+  display: flex;
+  align-items: stretch;
+}
+.play-navigation {
+  padding: 0 5px;
+  font: 600 12px/1 Arial, sans-serif;
+  color: #dfd9c9;
+}
+#play-shortcuts { flex: 4 1 0; }
+@media (min-width: 768px) {
+  .play-navigation { display: none; }
+}
+.play-navigation button {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 48px;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+.play-navigation button[aria-current], .play-navigation button[data-state=open] {
+  color: #ffd5a1;
+  background: #e7a04b17;
+  box-shadow: inset 0 2px #d49a57;
+}
+.play-navigation button:focus-visible, .play-more button:focus-visible {
+  outline: 2px solid #f5ca96;
+  outline-offset: -2px;
+}
+.play-more {
+  width: min(225px, 94vw);
+  max-height: 72dvh;
+  overflow: auto;
+  background: #151717;
+  border: 1px solid #756552;
+  border-radius: 6px;
+  box-shadow: 0 6px 24px #000b;
+  padding: 6px;
+}
+.play-more button {
+  width: 100%;
+  color: #eae1cd;
+  padding-inline: 14px;
+  gap: 12px;
+}
+.play-more button span { display: inline; }
+.play-more button svg { width: 17px; height: 17px; }
+@media (max-width: 360px) {
+  .play-navigation { font-size: 11px; }
+}

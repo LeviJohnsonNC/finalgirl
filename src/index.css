@@ -4621,7 +4621,7 @@
 .scrapbook-missing-art--scene { min-height: 100px; aspect-ratio: 4 / 3; }
 .scrapbook-missing-art button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 10px; font: 13px/1.3 'Courier New', monospace; text-decoration: underline; text-underline-offset: 3px; }
 .scrapbook-missing-art button:disabled { cursor: default; opacity: .65; }
-.scrapbook-missing-art p, .scrapbook-missing-art > span { max-width: 220px; padding: 0 10px; text-align: center; font: 12px/1.4 Georgia, serif; }
+.scrapbook-missing-art p, .scrapbook-missing-art > span:not(.case-cover) { max-width: 220px; padding: 0 10px; text-align: center; font: 12px/1.4 Georgia, serif; }
 /* A recovery control must stay on top of the page that normally tucks away
    the photograph. Keyboard focus also brings an existing photograph forward. */
 .scrapbook-polaroid:has(.scrapbook-missing-art), .scrapbook-polaroid:focus-within {

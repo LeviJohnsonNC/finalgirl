@@ -1,5 +1,5 @@
 import { test, expect, activeGame, userId } from "./fixtures";
-import { openModule, statusPick, searchPick, undoLatestObservation } from "./play-helpers";
+import { openFromPlay, openModule, statusPick, searchPick, undoLatestObservation } from "./play-helpers";
 import { newPlayEvent, type PlayEvent } from "../../src/lib/play/events";
 const selected = { ...activeGame.selection, killer: "Geppetto" };
 const setup = {
@@ -463,10 +463,7 @@ test("another killer at Carnival has no Gepetto state; searchable owned rules in
   expect(
     (await log(page)).some((e) => e.moduleData?.module === "geppetto"),
   ).toBe(false);
-  await page
-    .locator("footer")
-    .getByRole("button", { name: "RULES", exact: true })
-    .click();
+  await openFromPlay(page, 'RULES');
   await page
     .getByRole("textbox", { name: "Search rules", exact: true })
     .fill("puppet tray");

@@ -16,7 +16,7 @@ export function ModulePanel({ id, title, kind, summary, art, preferenceKey, chil
     try { localStorage.setItem(preferenceKey, JSON.stringify(next)); } catch { /* Display remains usable without storage. */ }
   };
   return <details className={`play-module-panel${id === 'hans' || id === 'camp' ? ' play-camp-panel' : ''}${id === 'hans' ? ' play-hans-panel' : ''}`}
-    data-module={id} open={open}>
+    data-module={id} data-play-section={kind.toLowerCase()} open={open}>
     <summary onClick={event => { event.preventDefault(); toggle(); }}>
       <ModuleArtwork art={art} />
       <span className="play-module-heading"><small className="play-module-kind">{kind}</small><h2>{title}</h2>{summary && <span className="play-module-summary">{summary}</span>}</span>

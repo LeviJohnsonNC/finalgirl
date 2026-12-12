@@ -1,4 +1,5 @@
 import { test, expect, activeGame } from "./fixtures";
+import { openFromPlay } from "./play-helpers";
 
 test("collection Back returns through its real origin, including the theater", async ({
   page,
@@ -72,10 +73,7 @@ test("returning from collection preserves a live game and its recorded count", a
   await expect(
     page.getByRole("button", { name: "Save one victim" }),
   ).toBeVisible();
-  await page
-    .locator("footer")
-    .getByRole("button", { name: "COLLECTION", exact: true })
-    .click();
+  await openFromPlay(page, "COLLECTION");
   await page
     .locator("footer")
     .getByRole("button", { name: "Back", exact: true })

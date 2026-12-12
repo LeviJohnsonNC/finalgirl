@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { ScrapbookCover } from './ScrapbookCover';
 import { Camera, Loader2 } from 'lucide-react';
 import { ImageLightbox } from '@/components/ImageLightbox';
 import { useImageGeneration } from '@/hooks/useImageGeneration';
@@ -16,12 +17,11 @@ interface Props {
   kind: 'scene' | 'poster';
   className?: string;
   loading?: boolean;
-  beforeGenerate?: () => Promise<GameResult | null>;
   onGenerated: (id: string, updates: Partial<GameResult>) => void;
 }
 
 /** Recover only missing artwork. Failed URLs are recoverable too. */
-export function ScrapbookArtwork({ game, kind, className, loading, onGenerated, beforeGenerate }: Props) {
+export function ScrapbookArtwork({ game, kind, className, loading, onGenerated }: Props) {
   const { generateImage, isGeneratingImage, imageError, isAuthenticated } = useImageGeneration();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const busy = useRef(false);
@@ -37,28 +37,26 @@ export function ScrapbookArtwork({ game, kind, className, loading, onGenerated, 
     setRecovering(true);
     setRecoveryError(null);
     try {
-      const source = beforeGenerate ? await beforeGenerate() : game;
-      if (!source) throw new Error('Could not load this case file. Try again.');
-      const module = getModulePromptContext(source.killer, source.location);
+      const module = getModulePromptContext(game.killer, game.location);
       const image = await generateImage({
-        gameId: source.id,
-        story: (kind === 'poster' ? source.endingNarration : source.introStory)
-          || source.gameHighlights || `An archived game with ${source.finalGirl} facing ${source.killer} at ${source.location}.`,
-        killer: source.killer, killerDescription: getKillerDescription(source.killer),
-        finalGirl: source.finalGirl, finalGirlDescription: getFinalGirlDescription(source.finalGirl),
-        location: source.location, locationDescription: getLocationDescription(source.location),
+        gameId: game.id,
+        story: (kind === 'poster' ? game.endingNarration : game.introStory)
+          || game.gameHighlights || `An archived game with ${game.finalGirl} facing ${game.killer} at ${game.location}.`,
+        killer: game.killer, killerDescription: getKillerDescription(game.killer),
+        finalGirl: game.finalGirl, finalGirlDescription: getFinalGirlDescription(game.finalGirl),
+        location: game.location, locationDescription: getLocationDescription(game.location),
         moduleVisualGuidance: module?.visualGuidance,
-        scenarioRules: [getKillerNarrativeRules(source.killer), module?.rulesSummary, module?.narrativeGuidance].filter(Boolean).join('\n'),
-        visualBible: source.visualBible,
+        scenarioRules: [getKillerNarrativeRules(game.killer), module?.rulesSummary, module?.narrativeGuidance].filter(Boolean).join('\n'),
+        visualBible: game.visualBible,
         sceneType: kind === 'poster' ? 'ending' : 'beginning',
-        ...(kind === 'poster' ? { outcome: source.outcome, introStory: source.introStory,
-          finalGirlHealth: source.finalGirlHealth, killerHealth: isKillerUnkillable(source.killer) ? undefined : source.killerHealth,
-          mission: getMissionByName(source.mission),
-          referenceImageUrl: source.sceneImageUrl } : {}),
+        ...(kind === 'poster' ? { outcome: game.outcome, introStory: game.introStory,
+          finalGirlHealth: game.finalGirlHealth, killerHealth: isKillerUnkillable(game.killer) ? undefined : game.killerHealth,
+          mission: getMissionByName(game.mission),
+          referenceImageUrl: game.sceneImageUrl } : {}),
         previousImageUrl: url,
       });
       if (image) {
-        onGenerated(source.id, kind === 'poster' ? { posterImageUrl: image } : { sceneImageUrl: image });
+        onGenerated(game.id, kind === 'poster' ? { posterImageUrl: image } : { sceneImageUrl: image });
       }
     } catch (error) {
       setRecoveryError(error instanceof Error ? error.message : 'Could not recover the picture. Try again.');
@@ -72,10 +70,11 @@ export function ScrapbookArtwork({ game, kind, className, loading, onGenerated, 
   </ImageLightbox>;
 
   return <div className={`scrapbook-missing-art scrapbook-missing-art--${kind}`}>
+    {kind === 'poster' && <ScrapbookCover game={game} />}
     <button type="button" onClick={() => void recover()} disabled={!isAuthenticated || isGeneratingImage || recovering || loading}
       aria-label={`Generate ${kind} picture`} title={!isAuthenticated ? 'Sign in to generate a picture' : undefined}>
       {isGeneratingImage || recovering ? <Loader2 size={15} className="animate-spin" /> : <Camera size={15} />}
-      {isGeneratingImage || recovering ? 'Developing...' : loading ? 'Loading...' : 'Generate pic'}
+      {isGeneratingImage || recovering ? 'Developing...' : loading ? 'Loading...' : kind === 'poster' ? 'Generate poster' : 'Generate scene'}
     </button>
     {(imageError || recoveryError) && <p role="status">{imageError || recoveryError}</p>}
     {!isAuthenticated && <span>Sign in to develop</span>}
