@@ -30,6 +30,12 @@ test('Play rule lookups preserve the open roster, draft, focus and event history
     await reader.getByRole('button', { name: 'Camp Happy Trails' }).click();
     await page.keyboard.press('Escape');
     await expect(destiny).toBeFocused();
+    // The overlay can still be fading out after focus returns. Wait until a
+    // second tap will reach the trigger without Playwright scrolling to retry.
+    await expect.poll(() => destiny.evaluate(button => {
+      const box = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    })).toBe(true);
     await expect(panel).toHaveAttribute('open', '');
     await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(position, 0);
   }
