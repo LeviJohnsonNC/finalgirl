@@ -124,7 +124,7 @@ export function KillerCards({
   const second = secondCards.find((card) => card.name === hans.secondPower);
   const content = (
     <>
-      {(typeOnly ? [typeOnly] : (killer===ORGANISM?["finale"]:["dark-power", "finale"]) as CardType[]).map(
+      {(typeOnly ? [typeOnly] : (killer==='Destiny'?["dark-power"]:killer===ORGANISM?["finale"]:["dark-power", "finale"]) as CardType[]).map(
         (type) => {
           const cards = illustratedKillerCards(killer, type);
           const reveal = entries.find(
@@ -143,7 +143,7 @@ export function KillerCards({
               key={type}
               aria-label={`${label} selection`}
             >
-              <h3>
+              <h3 className={killer==='Destiny' && !typeOnly && (!revealed || selected) ? 'sr-only' : undefined}>
                 {label}
                 {revealed && !selected && <> <span className="module-reveal-state">Revealed</span></>}
               </h3>
@@ -264,7 +264,7 @@ export function KillerCards({
     <div className="module-reveals">{content}</div>
   ) : (
     <details className="module-card-section" data-module-control="reveals" ref={openFinaleDisclosure}>
-      <summary>{killer===ORGANISM?"Finale":"Dark Power & Finale"}</summary>
+      <summary>{killer==='Destiny'?'Dark Power':killer===ORGANISM?"Finale":"Dark Power & Finale"}</summary>
       {content}
     </details>
   );

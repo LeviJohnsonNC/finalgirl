@@ -667,3 +667,21 @@ for (const file of pesadillaFiles) {
   pesadillaHashes.add(hash);
 }
 console.log('Verified all ' + pesadillaFiles.length + ' independent Pesadilla Verde Play photographs.');
+
+const destinyDir = 'src/assets/play/photos/destiny';
+const friends = ['rebel','bangs','glasses','cheerleader','varsity'];
+const fatePhotos = friends.flatMap(id=>['base','limbo','saved','killed'].map(state=>id+'-'+state));
+const destinyChoices = [...fatePhotos,'hourglass','paralysis','double'];
+const destinyPhotos = ['banner','maw','paranoia','coaster','airplane','highway',...destinyChoices,...destinyChoices.map(id=>id+'-thumb')];
+const destinyHashes = new Set();
+for (const name of destinyPhotos) {
+  const bytes = readFileSync(join(destinyDir,name+'.webp'));
+  const [width,height] = konradWebpDimensions(bytes);
+  const thumb = name.endsWith('-thumb');
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  const [w,h]=thumb ? [420,420] : name==='banner' ? [1500,518] : [756,500];
+  if (width!==w || height!==h || bytes.length>(thumb?64:160)*1024 || destinyHashes.has(hash))
+    throw Error('Unexpected Destiny photograph or duplicate '+name);
+  destinyHashes.add(hash);
+}
+console.log('Verified 29 Destiny photographs and 23 derivatives.');

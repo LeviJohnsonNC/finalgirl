@@ -126,7 +126,8 @@ const {characterImages}=useActiveImages();
   const facts = deathFacts(selection, events, eventId);
   const organismAttackers=selection.killer===ORGANISM?organismDeathAttackers(events,eventId):[];
   const gurneyCasualty=events.some(event=>event.id===eventId&&event.kind==='killed'&&event.wolfeAction?.command==='ram');
-  const linkedCasualty=gurneyCasualty||events.some(event=>event.id===eventId&&event.kind==="killed"&&(event.organismAction||event.mortAction));
+  const fatedDeath=events.some(event=>event.id===eventId && event.destinyAction && event.kind==='killed');
+  const linkedCasualty=fatedDeath||gurneyCasualty||events.some(event=>event.id===eventId&&event.kind==="killed"&&(event.organismAction||event.mortAction));
   const hunterDeathPhase=hunterState(hunterModuleState(hunterSummary(events.slice(0,events.findIndex(e=>e.id===eventId)+1)).entries,'hunter')).phase;
   const hunterDeathPhoto={unknown:'header','mark-v':'mark-v',countdown:'mark-v-shutdown','mark-x':'mark-x'}[hunterDeathPhase];
   const initial: PlayDetails = {
@@ -396,7 +397,8 @@ const {characterImages}=useActiveImages();
                   ["hazard", causeHazard],
                   ["other", causeOther],
                 ] as const
-              ).map(([cause, art]) => (
+              ).filter(([cause])=>selection.killer!=='Destiny' || (cause!=='killer' &&
+                (cause!=='minion' || selection.location==='Shady Acres' || selection.location===FALCONWOOD && selection.mission==='Survive the Hunt'))).map(([cause, art]) => (
                 <button
                   key={cause}
                   className={`play-cause-tile play-cause-tile--${cause}`}
@@ -552,7 +554,7 @@ const {characterImages}=useActiveImages();
               </label>
               <label>
                 {facts.quantity > 1 ? "Victims / group" : "Victim"}
-                <PlaySearch
+                {fatedDeath ? <strong className="block mt-1">{facts.victim}</strong> : <PlaySearch
                   label="Victim name or role"
                   value={values.victim || "Regular victim"}
                   onChange={(v) =>
@@ -565,7 +567,7 @@ const {characterImages}=useActiveImages();
                     ).map(v => v.name),
                   ]}
                   placeholder={facts.quantity > 1 ? "Names or a group description" : "Regular victim"}
-                />
+                />}
               </label>
               <label className="play-death-note">
                 Anything else?

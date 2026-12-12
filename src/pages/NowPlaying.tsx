@@ -252,7 +252,10 @@ const NowPlaying = ({
         ...(marrekOpening&&{marrekOpening}),
         killer: {
           name: killer,
-          description: killerDetails?.description || `A terrifying killer known as ${killer}.`,
+          // The box biography names Gabrielle. Mixed casts keep the premonition without adding her.
+          description: killer === 'Destiny' && finalGirl !== 'Gabrielle'
+            ? 'A premonition saved five friends from an accident. Now an unseen force threatens them in a particular order through strange coincidences and everyday mishaps.'
+            : killerDetails?.description || `A terrifying killer known as ${killer}.`,
           ...((killerRules||evomorphGuidance) && { specialRules: [tormentorGuidance,evomorphGuidance,killerRules].filter(Boolean).join('\n') }),
         },
         location: {
@@ -313,7 +316,8 @@ const NowPlaying = ({
 
   const recordPlayEvent = (event:PlayEvent) => {
     if (!onPlayEvent?.(event)) return false;
-    if (event.kind==='killed' && showDeathPanel) setDeathEventId(event.id);
+    // A portrait already has a dialog with the aftermath and an explicit Gruesome Death action.
+    if (event.kind==='killed' && !event.destinyAction && showDeathPanel) setDeathEventId(event.id);
     return true;
   };
   const saveDraft = (id: string, draft: PlayDetails) => {

@@ -29,6 +29,7 @@ export function playStartingValues(
     Geppetto: 8,
     'Dr. Fright': 9,
   };
+  if (killer === 'Destiny') return { finalGirlHealth: getFinalGirlHealth(finalGirl), finalHorrorLevel: 5, bloodlust: 0 };
   if (killer === 'The Podarchs') return { finalGirlHealth: getFinalGirlHealth(finalGirl), finalHorrorLevel: 4, bloodlust: 0 };
   if (killer === MORT) return { finalGirlHealth: getFinalGirlHealth(finalGirl), finalHorrorLevel:3, bloodlust:0 };
   if (killer === RATCHET_LADY) return {finalGirlHealth:getFinalGirlHealth(finalGirl),...RATCHET_SETUP};

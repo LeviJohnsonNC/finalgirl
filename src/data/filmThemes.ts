@@ -106,7 +106,7 @@ export const FILM_THEMES: Record<string, FilmTheme> = {
   's3-terror-from-destiny': {
     primary: '270 50% 35%',      // fate purple
     secondary: '40 60% 50%',     // golden prophecy
-    tagline: "Let the Fated Victims die. Then face Destiny's accounting.",
+    tagline: "Save them in the right order. Survive the reckoning.",
   },
 
   // ── Series 4 ──────────────────────────────────────────────────────────────

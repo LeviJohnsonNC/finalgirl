@@ -1,6 +1,7 @@
 import { freshPesadilla, pesadillaOwnsLog, pesadillaParent, resolvePesadilla } from '../../supabase/functions/_shared/play/pesadilla';
 import { PESADILLA, PESADILLA_MODULE } from '../../supabase/functions/_shared/play/pesadillaCatalog';
 import {volkarOwnsLog} from '../../supabase/functions/_shared/play/volkar';
+import { DESTINY_MAX } from '@/lib/play/destiny';
 import { HELLSCAPE, HELLSCAPE_MODULE } from "../../supabase/functions/_shared/play/hellscape";
 import { MEGABGCON } from "../../supabase/functions/_shared/play/megabgconCatalog";
 import { conOwnsLog } from "../../supabase/functions/_shared/play/megabgcon";
@@ -82,6 +83,13 @@ export function useActiveGame() {
       if (isPermanentMoment(event) && summarizePlay(previous.playEvents).entries.some(entry => entry.kind === 'moment' && entry.momentType === event.momentType)) return previous;
       const log = previous.playEvents ?? [];
       const isBirds = previous.selection.killer === BIRDS;
+      const destiny = previous.selection.killer === 'Destiny';
+      if (event.destinyAction && !destiny) return previous;
+      if (destiny && event.megabgconAction?.kind==='buggy' && event.megabgconAction.target==='killer') return previous;
+      if (destiny && (
+        event.kind==='state' && (event.field==='killerHealth' || event.field==='bloodlust' && Number(event.value)>DESTINY_MAX) ||
+        event.kind==='moment' && (event.momentType==='finale' || event.momentType==='killer-revived')
+      )) return previous;
       const firstPlayWrite = isBirds ? log.every(e => e.birdsAction?.command === 'review') : log.length === 0;
       const isRazorface = previous.selection.killer === RAZORFACE;
       if (event.moduleData?.module === RAZORFACE_MODULE && !isRazorface) return previous;
@@ -112,7 +120,7 @@ export function useActiveGame() {
       if (isMort) {
         const state=mortState(summarizePlay(log).entries);
         if (event.kind==='moment' && (event.momentType==='finale'||event.momentType==='dark-power'||event.momentType==='killer-revived'&&!state.reveal)) return previous;
-        if (event.kind==='state' && (event.field==='killerHealth' && (!state.reveal || Number(event.value)>26) || event.field==='bloodlust' && Number(event.value)>8)) return previous;
+        if (event.kind==='state' && (event.field==='killerHealth' && (!state.reveal || Number(event.value)>26) || event.field==='bloodlust' && Number(event.value)>DESTINY_MAX)) return previous;
         if (event.kind==='reduce' && log.some(e=>e.id===event.target&&e.mortAction)) return previous;
       }
       if(event.kind==='undo'&&!canUndoWingard(log,event.target!))return previous;
@@ -448,7 +456,7 @@ export function useActiveGame() {
       if (previous.selection.location===WOLFE && !validPlayLog([...log,...additions])) return previous;
       if (isStation && !validPlayLog([...log,...additions])) return previous;
       if (isRazorface && !validPlayLog([...log,...additions])) return previous;
-      if (isBirds && !validPlayLog([...log,...additions])) return previous;
+      if ((isBirds || destiny) && !validPlayLog([...log,...additions])) return previous;
       if (isMort && !validPlayLog([...log,...additions])) return previous;
       if (isRatchetLady && !validPlayLog([...log,...additions])) return previous;
       if (isOrganism && !validPlayLog([...log,...additions])) return previous;

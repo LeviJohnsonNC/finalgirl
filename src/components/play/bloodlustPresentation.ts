@@ -1,3 +1,4 @@
+import { DESTINY_MAX } from '@/lib/play/destiny';
 import { RAZORFACE, RAZORFACE_MAX_BLOODLUST } from '../../../supabase/functions/_shared/play/razorface';
 import { BIRDS, BIRDS_MAX_BLOODLUST } from '../../../supabase/functions/_shared/play/birds';
 import { RATCHET_LADY, RATCHET_MAX_BLOODLUST } from '../../../supabase/functions/_shared/play/ratchetLady';
@@ -39,6 +40,7 @@ export const verifiedBloodlustMaximum: Readonly<Record<string, number>> = {
   [RAZORFACE]: RAZORFACE_MAX_BLOODLUST,
   [BIRDS]: BIRDS_MAX_BLOODLUST,
   "The Volk'ar": 10,
+  Destiny: DESTINY_MAX,
   'The Podarchs': 10,
   [RATCHET_LADY]: RATCHET_MAX_BLOODLUST,
   [ORGANISM]: ORGANISM_MAX_BLOODLUST,

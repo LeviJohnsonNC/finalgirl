@@ -1,3 +1,4 @@
+import { DESTINY_MAX } from './destiny.ts';
 import { BOOTHS, BOOTH_EFFECTS, BOOTH_EVENTS, CON_EVENTS, CON_PEOPLE, MEGABGCON, MEGABGCON_MODULE, type Booth } from "./megabgconCatalog.ts";
 import { MORT, mortParent, mortState, mortTrackerChanges } from "./mort.ts";
 import { HUNTER, HUNTER_MODULE, hunterHasReveal, hunterState } from "./hunter.ts";
@@ -21,7 +22,7 @@ export type ConCommand =
   | { kind: "swag-outcome"; slot: number; outcome: Life; killer: string }
   | { kind: "buggy"; status: "active" | "spent" | "clear"; target?: "killer" | "tabletop"; killer?: string };
 
-export type ConAction = ConCommand & { previous: string };
+export type ConAction = ConCommand & { previous: string; destinyTrack?: true };
 type Entry = Pick<PlayEvent, "moduleData" | "mortAction" | "megabgconAction"> & { id?: string; kind: string; momentType?: string; mortTokenPlaced?: boolean };
 type RecordedUpkeep = Extract<ConCommand, { kind: "upkeep" }>;
 type PersonRecord = Extract<ConCommand, { kind: "person" }> & { status: "active" | Life };
@@ -83,6 +84,7 @@ const namedKiller = (value: unknown): value is string => typeof value === "strin
 export function validConAction(value: unknown): value is ConAction {
   if (!value || typeof value !== "object") return false;
   const a = value as ConAction;
+  if (a.destinyTrack!==undefined && (a.destinyTrack!==true || !('killer' in a) || a.killer!=='Destiny')) return false;
   if (typeof a.previous !== "string" || !(a.previous === "root" || /^[a-f\d-]{36}$/i.test(a.previous))) return false;
   switch (a.kind) {
     case "upkeep": return isBooth(a.booth) && namedKiller(a.killer) &&
@@ -108,6 +110,7 @@ export function validConAction(value: unknown): value is ConAction {
 }
 
 export function conFinaleRevealed(killer: string, entries: readonly Entry[]) {
+  if (killer==='Destiny') return false;
   if (killer === MORT) return !!mortState(entries).reveal;
   if (killer === HUNTER) {
     const fields = Object.assign({}, ...entries.filter(e => e.moduleData?.module === HUNTER_MODULE).map(e => e.moduleData!.changes));
@@ -117,11 +120,11 @@ export function conFinaleRevealed(killer: string, entries: readonly Entry[]) {
 }
 
 export function canConDamageKiller(killer: string, progress: Pick<PlaySummary, "entries" | "killerHealth">) {
-  if (!progress.killerHealth || ["Poltergeist", "The Organism", "The Intruders"].includes(killer)) return false;
+  if (killer==='Destiny' || !progress.killerHealth || ["Poltergeist", "The Organism", "The Intruders"].includes(killer)) return false;
   return killer !== MORT || !!mortState(progress.entries).reveal;
 }
 
-export function canRecordCon(a: ConAction, progress: Pick<PlaySummary, "entries" | "killerHealth">) {
+export function canRecordCon(a: ConAction, progress: Pick<PlaySummary, "entries" | "killerHealth">, replay=false) {
   if (!validConAction(a)) return false;
   const con = megabgconState(progress.entries);
   if (con.previous !== a.previous) return false;
@@ -137,7 +140,7 @@ export function canRecordCon(a: ConAction, progress: Pick<PlaySummary, "entries"
     case "buggy":
       if (a.status === "clear") return !!con.buggy;
       if (a.status === "active") return !con.buggy;
-      return con.buggy === "active" && (a.target !== "killer" || canConDamageKiller(a.killer!, progress));
+      return con.buggy === "active" && (a.target !== "killer" || (replay && a.killer==='Destiny' && !a.destinyTrack && !!progress.killerHealth) || canConDamageKiller(a.killer!, progress));
     default: return true;
   }
 }
@@ -193,7 +196,8 @@ export function conTrackerChanges(a: ConAction, progress: Pick<PlaySummary, "ent
       time = next.time;
       terror = next.terror;
     } else {
-      const max = bloodlustCaps[a.killer ?? ""];
+      // Pre-module games had no Destiny cap. Preserve replay of their original observations.
+      const max = a.destinyTrack ? DESTINY_MAX : bloodlustCaps[a.killer ?? ""];
       if (max !== undefined && progress.bloodlust < max) changes.bloodlust = progress.bloodlust + 1;
     }
   }

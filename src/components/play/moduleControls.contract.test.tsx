@@ -56,7 +56,7 @@ describe("registered modules use their declared shared interactions", () => {
       if (module.capabilities.includes("reveals"))
         for (const type of ["dark-power", "finale"] as const) {
           const cards = illustratedKillerCards(module.match, type);
-          if(module.id==="organism"&&type==="dark-power") {
+          if ((module.id==="destiny" && type==="finale") || (module.id==="organism"&&type==="dark-power")) {
             expect(cards).toHaveLength(0);
             continue;
           }

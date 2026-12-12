@@ -284,7 +284,7 @@ const IndexContent = () => {
         game = persistRazorfaceVictory(game);
       if (birdsFinish) game = persistBirdsReview(game,birdsFinish);
       const totals = trackedOutcome(game.playEvents);
-      if (birdsFinish) delete totals.killerHealth;
+      if (birdsFinish || game.selection.killer === 'Destiny') delete totals.killerHealth;
       const result = game.result ?? recordGame({ outcome:resolvedOutcome, ...game.selection, ...totals,
         introStory: story, sceneImageUrl, visualBible: bible, finalGirlMaxHealth: observedFinalGirlMaxHealth(game.selection.finalGirl,game.playEvents,game.selection.finalGirlStartingHealth,game.selection.killer) }, game.id);
       recordedIds.current.add(game.id);

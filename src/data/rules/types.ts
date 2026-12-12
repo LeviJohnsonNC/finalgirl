@@ -1,6 +1,6 @@
 export type RuleBlock =
   | { type: 'link'; text: string; url: string }
-  | { type: 'podarch-photos'; photos: { id:string; label:string }[] }
+  | { type: 'podarch-photos' | 'destiny-photos'; photos: { id:string; label:string }[] }
   | { type: 'wolfe-setups' }
   | { type: 'hellscape-upkeep' }
   | { type: 'groves-setup'; setup: string }

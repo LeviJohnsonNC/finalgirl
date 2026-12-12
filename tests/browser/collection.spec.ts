@@ -199,11 +199,11 @@ test("illustrated shelf covers the catalog and opens truthful character details"
       await expect(dialog.locator(".girl-ability")).toHaveCount(1);
       await dialog.screenshot({ path: info.outputPath(`${name.toLowerCase()}-dossier.png`) });
     }
-    if (name === "Melanie") {
+    if (name === "Gabrielle" || name === "Melanie") {
       await expect(dialog.getByText("5 starting health", { exact: true })).toBeVisible();
       await dialog.locator(".girl-ability > summary").click();
-      await expect(dialog.getByText(/Once per Action phase, you may lose 1 Health/)).toBeVisible();
-      await expect(dialog.locator(".girl-rescue-rewards li")).toHaveCount(6);
+      await expect(dialog.getByText(name === "Gabrielle" ? /top card of any deck/ : /Once per Action phase, you may lose 1 Health/)).toBeVisible();
+      await expect(dialog.locator(".girl-rescue-rewards li")).toHaveCount(name === "Gabrielle" ? 4 : 6);
       await expect(dialog.locator(".girl-personal-item")).toHaveCount(0);
     } else if (name === "Kenzie" || name === "Christie") {
       await expect(dialog.getByText("5 starting health", { exact: true })).toBeVisible();

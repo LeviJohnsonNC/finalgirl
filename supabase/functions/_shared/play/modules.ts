@@ -1,6 +1,7 @@
 import { PESADILLA, PESADILLA_MODULE, PESADILLA_ITEMS } from './pesadillaCatalog.ts';
 import { pesadillaFacts, validPesadillaField } from './pesadilla.ts';
 import { isVolkar, VOLKAR_MINORS, VOLKAR_POWERS, VOLKAR_FINALES, validVolkarField, huntLabel } from './volkar.ts';
+import { DESTINY, DESTINY_GUIDANCE, DESTINY_MODULE, DESTINY_POWERS, destinyFacts, validDestinyField } from './destiny.ts';
 import { HELLSCAPE, HELLSCAPE_MODULE, HELLSCAPE_PEOPLE, hellscapeFacts, hellscapePerson, validHellscapeObservation } from "./hellscape.ts";
 import { podarchFacts, PODARCHS, PODARCH_MODULE, PODARCH_POWERS, PODARCH_FINALES, podarchMinorNames, validPodarchField } from './podarchs.ts';
 import { MEGABGCON, MEGABGCON_MODULE, CON_VISUAL, CON_ITEMS } from "./megabgconCatalog.ts";
@@ -80,7 +81,7 @@ import {
 
 export type ModuleValue = string | number | boolean | null;
 export interface ModuleObservation {
-  module: typeof PESADILLA_MODULE | "volkar" | typeof PODARCH_MODULE | typeof HELLSCAPE_MODULE | typeof RAZORFACE_MODULE | typeof BIRDS_MODULE | typeof MEGABGCON_MODULE | typeof MORT_MODULE | typeof WOLFE_MODULE | typeof RATCHET_MODULE | typeof STATION_MODULE | typeof ORGANISM_MODULE | typeof FALCONWOOD_MODULE | typeof SLAYER_MODULE | typeof MALL_MODULE | "hunter" | typeof WINGARD_MODULE | "intruders" | "storybook-woods" | "big-bad-wolf" | "marrek" | "tormentor" | "shady-acres" | "grimlash" | "konrad" | "evomorph" | "creech" | "poltergeist" | "groves" | "inkanyamba" | "billy" | "buddyland" | "hans" | "camp" | "geppetto" | "carnival" | "fright" | "maple";
+  module: typeof PESADILLA_MODULE | "volkar" | typeof DESTINY_MODULE | typeof PODARCH_MODULE | typeof HELLSCAPE_MODULE | typeof RAZORFACE_MODULE | typeof BIRDS_MODULE | typeof MEGABGCON_MODULE | typeof MORT_MODULE | typeof WOLFE_MODULE | typeof RATCHET_MODULE | typeof STATION_MODULE | typeof ORGANISM_MODULE | typeof FALCONWOOD_MODULE | typeof SLAYER_MODULE | typeof MALL_MODULE | "hunter" | typeof WINGARD_MODULE | "intruders" | "storybook-woods" | "big-bad-wolf" | "marrek" | "tormentor" | "shady-acres" | "grimlash" | "konrad" | "evomorph" | "creech" | "poltergeist" | "groves" | "inkanyamba" | "billy" | "buddyland" | "hans" | "camp" | "geppetto" | "carnival" | "fright" | "maple";
   changes: Record<string, ModuleValue>;
 }
 type ObservedEvent = {
@@ -109,6 +110,7 @@ type ObservedEvent = {
 /** Only owner-verified catalogs. Other killers can still record an unnamed reveal. */
 export function killerMomentCards(killer: string, type: string) {
   if (isVolkar(killer)) return type==='dark-power' ? VOLKAR_POWERS : type==='finale' ? VOLKAR_FINALES : [];
+  if (killer === DESTINY) return type==='dark-power' ? DESTINY_POWERS : [];
   if (killer === PODARCHS) return type === 'dark-power' ? PODARCH_POWERS : type === 'finale' ? PODARCH_FINALES : [];
   if (killer === RATCHET_LADY) return [...(type === "dark-power" ? RATCHET_POWERS : type === "finale" ? RATCHET_FINALES : [])].sort((a,b) => a.name.localeCompare(b.name));
   if (killer === SLAYER) return [...(type === "dark-power" ? SLAYER_POWERS : type === "finale" ? SLAYER_FINALES : [])].sort((a,b) => a.name.localeCompare(b.name));
@@ -209,6 +211,7 @@ function validField(
 ) {
   if (module === WOLFE_MODULE) return validWolfeField(key,value);
   if (module==='volkar') return validVolkarField(key,value);
+  if (module === DESTINY_MODULE) return validDestinyField(key,value);
   if (module === PODARCH_MODULE) return validPodarchField(key,value);
   if (module === RATCHET_MODULE) return validRatchetField(key,value);
   if (module === PESADILLA_MODULE) return validPesadillaField(key, value);
@@ -345,7 +348,7 @@ export function validModuleObservation(
   if (!input || typeof input !== "object" || Array.isArray(input)) return false;
   const m = input as ModuleObservation;
   if (
-    ![PESADILLA_MODULE, "volkar", PODARCH_MODULE, HELLSCAPE_MODULE, RAZORFACE_MODULE, BIRDS_MODULE, MEGABGCON_MODULE, MORT_MODULE, WOLFE_MODULE, RATCHET_MODULE, STATION_MODULE, ORGANISM_MODULE, FALCONWOOD_MODULE, SLAYER_MODULE, MALL_MODULE, HUNTER_MODULE, WINGARD_MODULE, "intruders", "storybook-woods", "big-bad-wolf", "marrek", "tormentor", "shady-acres", "grimlash", "konrad", "evomorph", "creech", "poltergeist", "groves", "inkanyamba", "billy", "buddyland", "hans", "camp", "geppetto", "carnival", "fright", "maple"].includes(
+    ![PESADILLA_MODULE, "volkar", DESTINY_MODULE, PODARCH_MODULE, HELLSCAPE_MODULE, RAZORFACE_MODULE, BIRDS_MODULE, MEGABGCON_MODULE, MORT_MODULE, WOLFE_MODULE, RATCHET_MODULE, STATION_MODULE, ORGANISM_MODULE, FALCONWOOD_MODULE, SLAYER_MODULE, MALL_MODULE, HUNTER_MODULE, WINGARD_MODULE, "intruders", "storybook-woods", "big-bad-wolf", "marrek", "tormentor", "shady-acres", "grimlash", "konrad", "evomorph", "creech", "poltergeist", "groves", "inkanyamba", "billy", "buddyland", "hans", "camp", "geppetto", "carnival", "fright", "maple"].includes(
       m.module,
     ) ||
     !m.changes ||
@@ -467,7 +470,7 @@ export function moduleState(
       }
     }
     const observation = e.moduleData?.module === module ? e.moduleData : ["groves","creech"].includes(e.moduleData?.module ?? "") && e.linkedModule?.module === module ? e.linkedModule : undefined;
-    if ((e.kind !== "module" && !([PODARCH_MODULE, PESADILLA_MODULE].includes(module) && e.kind==="saved") && !(module===WOLFE_MODULE&&e.kind==='killed'&&e.wolfeAction?.command==='ram')) || !validModuleObservation(observation)) continue;
+    if ((e.kind !== "module" && !(module===DESTINY_MODULE && (e.kind==="saved" || e.kind==="killed")) && !([PODARCH_MODULE, PESADILLA_MODULE].includes(module) && e.kind==="saved") && !(module===WOLFE_MODULE&&e.kind==='killed'&&e.wolfeAction?.command==='ram')) || !validModuleObservation(observation)) continue;
     if(module==='volkar' && 'countdown' in observation.changes &&
         !entries.some(reveal=>reveal.id===e.target && reveal.kind==='moment' && reveal.momentType==='finale' && reveal.killerCard==='Self-Destruct')) continue;
     if (module === PODARCH_MODULE && typeof observation.changes.leader === "number" && observation.changes.leader > 0) delete state.leaderFinal;
@@ -615,6 +618,7 @@ export function describeModule(observation: ModuleObservation) {
     const action = parseRazorfaceAction(observation.changes.action);
     return action ? describeRazorface(action) : 'Razorface observation';
   }
+  if (observation.module === DESTINY_MODULE) return destinyFacts(observation.changes);
   if (observation.module === BIRDS_MODULE) {
     const review = birdsReview(observation.changes);
     if (review) return birdsReviewText(review);
@@ -645,6 +649,10 @@ export function moduleContext(
       if(killerMomentCards(selection.killer,reveal.momentType!).some(card=>card.name===reveal.killerCard)) state[reveal.momentType!]=reveal.killerCard!;
     }
     if(Object.keys(state).length) context.volkar=state;
+  }
+  if (selection.killer === DESTINY) {
+    const fields=moduleState(entries,DESTINY_MODULE);
+    if (Object.keys(fields).length) context.destiny=fields;
   }
   if (selection.killer === PODARCHS) {
     const fields = moduleState(entries,PODARCH_MODULE);
@@ -816,6 +824,11 @@ export function moduleStoryBeats(
     const place=moduleStoryBeats({...selection,killer:''},entries);
     return [facts.filter(Boolean).join('. '),place].filter(Boolean).join('\n').slice(0,895);
   }
+  if (selection.killer === DESTINY) {
+    const place = moduleStoryBeats({...selection,killer:''},entries);
+    const facts = destinyFacts(moduleState(entries,DESTINY_MODULE));
+    return [fitStoryText(facts,400),fitStoryText(place,facts?490:895)].filter(Boolean).join('\n');
+  }
   if (selection.killer === PODARCHS) {
     const place = moduleStoryBeats({...selection,killer:''},entries);
     const facts = podarchFacts(moduleState(entries,PODARCH_MODULE), entries.find(e=>e.momentType==='finale')?.killerCard);
@@ -905,6 +918,7 @@ export function moduleStoryBeats(
   const lines: string[] = [];
   if (typeof context.razorface?.facts === 'string') lines.push(context.razorface.facts);
   if(context.evomorph) {const s=context.evomorph;lines.push(`Evomorph ${s.stage??'stage unknown'}, ${s.presence??'presence unknown'}${s.ambushId?`; Ambush face ${s.ambushFace??'unknown'} / ${s.ambushId}`:''}.`);lines.push(evomorphFacts(s,entries));}
+  if (context.destiny) lines.push(destinyFacts(context.destiny));
   if (context.birds) {
     const review = birdsReview(context.birds);
     lines.push(review ? birdsReviewText(review) : birdsSummary(context.birds));
@@ -1134,6 +1148,10 @@ export function moduleReferences(
   mechanism?: string,
 ) {
   const refs = buddylandReferences(selection, context, attacker);
+  if (selection.killer === DESTINY) {
+    refs.push({name: DESTINY, effect:DESTINY_GUIDANCE});
+    if(context?.destiny) refs.push({name:'Fated Victims and Minor Powers',effect:destinyFacts(context.destiny)});
+  }
   if (selection.location === HELLSCAPE) {
     const state = context?.[HELLSCAPE_MODULE];
     const facts = state && hellscapeFacts(state);
