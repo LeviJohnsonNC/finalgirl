@@ -507,6 +507,7 @@ const IndexContent = () => {
         if (gameSelection) {
           return (
             <NowPlaying
+              playHidden={playUnderRules}
               finalGirlStartingHealth={activeGame.selection.finalGirlStartingHealth}
               killer={gameSelection.killer}
               location={gameSelection.location}

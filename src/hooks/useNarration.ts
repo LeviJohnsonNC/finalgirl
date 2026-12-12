@@ -9,7 +9,7 @@ import {
   putNarrationClip,
   narrationKey,
 } from '@/lib/play/narrationCache';
-import { claimNarrator } from '@/lib/play/narrationCoordinator';
+import { claimNarrator, setNarratorPaused } from '@/lib/play/narrationCoordinator';
 import { NarrationPcmPlayer } from '@/lib/narration/pcmPlayer';
 import { narrationMessages, NARRATION_PROFILE, NARRATION_STREAM_PROFILE, NARRATION_SAMPLE_RATE } from '../../supabase/functions/_shared/narration';
 import { isGameDiscarded } from '@/lib/discardedGames';
@@ -80,6 +80,9 @@ export const useNarration = () => {
       stopNarration();
     };
   }, [owner, stopNarration]);
+  useEffect(() => {
+    setNarratorPaused(stopNarration, isPaused);
+  }, [isPaused, stopNarration]);
   const toggleNarration = useCallback(
     async (text: string | null, casting?: NarrationCasting) => {
       if (!text) return;

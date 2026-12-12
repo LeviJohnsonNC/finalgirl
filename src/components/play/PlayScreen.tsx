@@ -58,6 +58,8 @@ import { useActiveImages } from "@/hooks/useActiveImages";
 import { LoreInfoModal } from '@/components/LoreInfoModal';
 import { usePersonalItem } from '@/contexts/PersonalItemsContext';
 import { PlaySearch } from "./PlaySearch";
+import { Soundtrack } from "./Soundtrack";
+import { activeRescue } from "@/lib/soundtrack/score";
 import { PlayHeaderPhoto } from "./PlayHeaderPhoto";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -94,6 +96,8 @@ import { PlaySelect } from "./PlaySelect";
 import "@/styles/play-state-art.css";
 
 export interface PlayScreenProps {
+  playHidden?: boolean;
+  lastRescue?: string;
   volkarFresh?: boolean;
   mortFresh?: boolean;
   killer: string;
@@ -215,6 +219,14 @@ export function PlayScreen(props: PlayScreenProps) {
   const mortProgress=mortState(summary.entries,props.mortFresh&&!events.length);
   const mortFinaleArt=mortProgress.reveal?mortPhoto(`${mortProgress.reveal.suspect}-finale`):undefined;
   const hunter=hunterState(moduleState(summary.entries,'hunter'));
+  const recordedMoment = (type: MomentType) =>
+    summary.entries.find(e => e.kind === "moment" && e.momentType === type);
+  const momentActive = (type: MomentType) => PERMANENT_MOMENTS.includes(type) && (
+    !!recordedMoment(type) ||
+    mort && (type === 'finale' && !!mortProgress.reveal || type === 'dark-power' && !!mortProgress.power) ||
+    type === 'ultimate-unlocked' && mallUnlocksUltimate(summary.entries) ||
+    killer === 'The Hunter' && hunterHasReveal(hunter, type)
+  );
   const killerPortrait = killer===VOLKAR ? huntArt(moduleState(summary.entries,"volkar").hunt ?? (props.volkarFresh && !events.length ? "concealed" : undefined)) : mortFinaleArt ? {src:mortFinaleArt,position:"50% 38%"} : killer === 'The Hunter' && hunter.phase==='mark-x' ? hunterArt('mark-x') : killer === "Evomorph"
     ? evomorphStageArt(moduleState(summary.entries, "evomorph").stage)
     : {
@@ -358,6 +370,12 @@ export function PlayScreen(props: PlayScreenProps) {
           </div>
           <h1>{location}</h1>
         </div>
+        <Soundtrack
+          killer={killer} location={location} hidden={props.playHidden}
+          health={summary.finalGirlHealth} horror={summary.finalHorrorLevel}
+          darkPower={momentActive('dark-power')} finale={momentActive('finale')}
+          rescueId={props.lastRescue} rescueActive={!!activeRescue(summary, props.lastRescue)}
+        />
         <nav aria-label="Session actions">
           <button onClick={props.onExit} aria-label="Read story">
             <ArrowLeft size={16} /> Story
@@ -628,8 +646,8 @@ export function PlayScreen(props: PlayScreenProps) {
         </h2>
         <div className="play-moment-choices">
           {orderedMoments.filter(choice=>!(destiny && ['finale','killer-revived'].includes(choice.type))&&!(killer===ORGANISM&&["dark-power","killer-revived"].includes(choice.type))&&(!(podarchGame||killer==='Poltergeist'||killer===BIRDS||killer===INTRUDERS||killer===RAZORFACE)||choice.type!=='killer-revived')&&!(mort&&!mortProgress.reveal&&choice.type==='killer-revived')&&!(killer==='The Hunter'&&['mark-v','countdown'].includes(hunter.phase)&&choice.type==='killer-revived')).map((choice) => {
-            const revealed = summary.entries.find(e => e.kind === "moment" && e.momentType === choice.type);
-            const active = PERMANENT_MOMENTS.includes(choice.type) && (!!revealed || mort&&(choice.type==='finale'&&!!mortProgress.reveal||choice.type==='dark-power'&&!!mortProgress.power) || choice.type==='ultimate-unlocked'&&mallUnlocksUltimate(summary.entries) || killer==='The Hunter'&&hunterHasReveal(hunter,choice.type));
+            const revealed = recordedMoment(choice.type);
+            const active = momentActive(choice.type);
             const selectedArt = active && (choice.type === 'dark-power' || choice.type === 'finale')
               ? illustratedKillerCards(killer, choice.type).find(card => card.name === revealed?.killerCard)?.art : undefined;
             const ultimate = choice.type === "ultimate-unlocked";
@@ -746,7 +764,7 @@ export function PlayScreen(props: PlayScreenProps) {
                     })
                   }
                   onBlur={event => {
-                    if (!event.relatedTarget?.closest('.play-navigation, .play-module-rules, [data-play-rules]')) saveMoment();
+                    if (!event.relatedTarget?.closest('.play-navigation, .play-module-rules, [data-play-rules], .play-score')) saveMoment();
                   }}
                   maxLength={240}
                 />
