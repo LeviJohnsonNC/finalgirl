@@ -124,8 +124,8 @@ export const KILLER_SPECIAL_RULES: Record<string, KillerSpecialRules> = {
     narrativeNote:
       'A vignette killer — not a physical being but the force of fate itself. Deaths happen through accidents, coincidences, and an uncanny chain of bad luck. There is no killer to fight, only a pattern of doom to unravel or escape.',
     isVignette: true,
-    winCondition: 'Break the chain of fate. No entity can be confronted or killed.',
-    lossCondition: 'The Final Girl is caught in an unavoidable accident or chain of fateful events.',
+    winCondition: 'After the last Terror, survive the occupied Consequences in order. Check any separate Location objective.',
+    lossCondition: 'The Final Girl dies before or during the Destiny phase, or fails a required Location objective.',
   },
 
   // ── Season 4 ─────────────────────────────────────────────────────────────

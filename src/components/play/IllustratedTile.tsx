@@ -1,10 +1,10 @@
 import "@/styles/illustrated-tile.css";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { ModuleArtwork, type ModuleArt } from "./ModuleArtwork";
 
 /** The button contains presentation only. Outcome/correction buttons belong
  * beside it so touch, keyboard and screen readers never meet nested buttons. */
-export function IllustratedTile({
+export const IllustratedTile = forwardRef(function IllustratedTile({
   art,
   title,
   status,
@@ -16,9 +16,10 @@ export function IllustratedTile({
   title?: string;
   status: string;
   children?: ReactNode;
-} & ButtonHTMLAttributes<HTMLButtonElement>) {
+} & ButtonHTMLAttributes<HTMLButtonElement>, ref: React.ForwardedRef<HTMLButtonElement>) {
   return (
     <button
+      ref={ref}
       type="button"
       className={`play-illustrated-tile ${className}`}
       {...button}
@@ -31,4 +32,4 @@ export function IllustratedTile({
       {children}
     </button>
   );
-}
+});

@@ -27,6 +27,11 @@ const guard = 'Take a Guard card';
 const twoMove = 'Move up to 2 spaces';
 const keepVictim = 'Place the saved Victim on this card.';
 export const FINAL_GIRL_REFERENCES: readonly FinalGirlReference[] = [
+  // Terror From Destiny, photos D3 and D7.
+  { name: 'Gabrielle', startingHealth: 5, ultimateHealth: 5, rescueRewards: [move,health,'Take a Search card',horror],
+    dossierRescues: 4, personalItem: false,
+    ultimate: 'Once per Action phase, you may look at the top card of any deck, the Dark Power or the Finale card.',
+    additionalReward: time },
   // Hell to Pay: IMG_9628 (starting faces), IMG_9627 (Ultimate faces).
   { name: 'Kenzie', startingHealth: 5, ultimateHealth: 5, rescueRewards: [move,move,horror,health,twoTime], dossierRescues: 5,
     ultimate: 'Once each Planning phase, you may buy all copies of one named Action card from the tableau for the cost of a single copy.',

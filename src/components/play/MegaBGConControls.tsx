@@ -73,7 +73,8 @@ export function MegaBGConControls({ events, onEvent, blocked, killer, startingEv
 
   function commit(command: ConCommand) {
     if (blocked) return false;
-    const action: ConAction = { ...command, previous: state.previous };
+    const action: ConAction = { ...command, previous: state.previous,
+      ...('killer' in command && command.killer==='Destiny' && {destinyTrack:true as const}) };
     if (!canRecordCon(action, progress)) return false;
     const outcome = conOutcome(action);
     const moduleData = { module: MEGABGCON_MODULE, changes: { recorded: true } } as const;

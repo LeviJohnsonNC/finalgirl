@@ -101,7 +101,7 @@ const TheEnd = ({
   const missionName = result.location === "Falconwood" ? result.mission ?? missionById(falconwoodReview?.mission)?.name : undefined;
   const slayerReview = result.killer === "Slayer" ? formData.slayerReview : undefined;
   const tormentorReview=useMemo(()=>result.killer==='The Tormentor'?(formData.tormentorReview??{loss:tormentorState(endingModuleState(endingSummary(result.playEvents).entries,'tormentor')).loss}):undefined,[result.killer,result.playEvents,formData.tormentorReview]);
-  const fate = reviewedCharacterFate(formData.finalGirlHealth ?? undefined,shipReview,tormentorReview);
+  const fate = result.killer==='Destiny' && result.outcome==='won' ? 'survived' : reviewedCharacterFate(formData.finalGirlHealth ?? undefined,shipReview,tormentorReview);
   const ratchetEnding = useMemo(() => {
     if (result.killer !== RATCHET_LADY) return undefined;
     const entries = endingSummary(result.playEvents).entries;
@@ -161,7 +161,7 @@ const TheEnd = ({
       mission: getMissionByName(missionName),
       ...(hunter&&{hunterReview:hunter}),
       ...(mall&&{mallReview:mall}),
-      scenarioRules: [ratchetEnding,hunter&&hunterReviewFacts(hunter),result.killer==='Razorface'||result.killer===ORGANISM||result.killer==='Slayer'||result.killer==='The Hunter'||result.killer==='The Intruders'||result.killer==='Big Bad Wolf'||result.killer==='The Tormentor'||result.killer==='Evomorph'||result.killer==='Grimlash'||result.location==='Sunnydaze Mall'||result.location==='USS Konrad'||result.location==='Shady Acres'||result.location===HELLSCAPE||result.location==='Storybook Woods'||result.location==='Station 2891'||result.location==='Wolfe Asylum'?playStoryBeats(result.playEvents,result):undefined, organismLossContext, evomorphGuidance, getKillerNarrativeRules(result.killer), moduleContext?.rulesSummary, moduleContext?.narrativeGuidance].filter(Boolean).join('\n'),
+      scenarioRules: [ratchetEnding,hunter&&hunterReviewFacts(hunter),result.killer==='Destiny'||result.killer==='Razorface'||result.killer===ORGANISM||result.killer==='Slayer'||result.killer==='The Hunter'||result.killer==='The Intruders'||result.killer==='Big Bad Wolf'||result.killer==='The Tormentor'||result.killer==='Evomorph'||result.killer==='Grimlash'||result.location==='Sunnydaze Mall'||result.location==='USS Konrad'||result.location==='Shady Acres'||result.location===HELLSCAPE||result.location==='Storybook Woods'||result.location==='Station 2891'||result.location==='Wolfe Asylum'?playStoryBeats(result.playEvents,result):undefined, organismLossContext, evomorphGuidance, getKillerNarrativeRules(result.killer), moduleContext?.rulesSummary, moduleContext?.narrativeGuidance].filter(Boolean).join('\n'),
       gameId: result.id,
       previousImageUrl,
       draftPoster: true,

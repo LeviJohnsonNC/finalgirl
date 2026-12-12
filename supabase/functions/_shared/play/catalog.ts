@@ -1,6 +1,7 @@
 import { PESADILLA, PESADILLA_TERRORS, PESADILLA_EVENTS, PESADILLA_ITEMS, PESADILLA_PEOPLE, PESADILLA_SOURCE, PESADILLA_SPACES } from './pesadillaCatalog.ts';
 import { pesadillaPersonEvents } from './pesadilla.ts';
 import { VOLKAR, VOLKAR_TERRORS, VOLKAR_SOURCE } from './volkar.ts';
+import { DESTINY, DESTINY_CARDS, DESTINY_SOURCE, FATED_DEATH_EFFECT } from './destiny.ts';
 import { HELLSCAPE, HELLSCAPE_EVENTS, HELLSCAPE_ITEMS, HELLSCAPE_PEOPLE, HELLSCAPE_SOURCE, HELLSCAPE_SPACES, HELLSCAPE_TERRORS } from "./hellscape.ts";
 import { MEGABGCON, MEGABGCON_SOURCE, BOOTH_EVENTS, CON_EVENTS, CON_ITEMS, CON_TERRORS, CON_SPACES, CON_PEOPLE } from "./megabgconCatalog.ts";
 import { MORT, MORT_TERRORS } from './mort.ts';
@@ -62,6 +63,7 @@ export interface PlayCard {
   source: string;
 }
 export const PLAY_CARDS: readonly PlayCard[] = [
+  ...DESTINY_CARDS,
   ...[...CON_EVENTS, ...BOOTH_EVENTS].map(card => ({ ...card, kind: "event" as const, location: MEGABGCON, source: MEGABGCON_SOURCE })),
   ...CON_TERRORS.map(card => ({ ...card, kind: "terror" as const, location: MEGABGCON, source: MEGABGCON_SOURCE })),
   ...WOLFE_EVENTS.map(card=>({...card,kind:'event' as const,location:WOLFE,source:WOLFE_SOURCE})),
@@ -158,6 +160,9 @@ export function findPlayCard(
 ) {
   const key = selection.location === WOODS && kind === "event" && normalize(name) === "troll bridge"
     ? "toll bridge" : normalize(name);
+  if(selection.killer===DESTINY && kind==='terror' && key===normalize('Fated Death')) {
+    return {name:'Fated Death', kind, killer:DESTINY, source:DESTINY_SOURCE, effect:FATED_DEATH_EFFECT} as PlayCard;
+  }
   return applicablePlayCards(selection, kind).find(
     (card) => card.location === STATION ? stationNameKey(card.name) === stationNameKey(name) : normalize(card.name) === key,
   );
@@ -173,6 +178,7 @@ export function suggestedDeathCards(selection: {killer:string;location:string;mi
       ? card.name === "Masochistic Peon"
       : HELLSCAPE_TERRORS.some(terror => terror.name === card.name && terror.death);
     if (card.killer === RAZORFACE) return RAZORFACE_TERRORS.some(terror => terror.name === card.name && 'death' in terror && terror.death);
+    if (card.killer===DESTINY) return DESTINY_CARDS.some(c=>c.name===card.name && c.death);
     if (card.killer===PODARCHS) return false;
     if (card.killer===RATCHET_LADY) return RATCHET_TERRORS.some(terror=>terror.name===card.name&&terror.death);
     if (card.killer===ORGANISM) return ORGANISM_TERRORS.some(terror=>terror.name===card.name&&terror.death);

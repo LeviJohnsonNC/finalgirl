@@ -21,6 +21,7 @@ const load = (path, imports) => {
     if (name === './podarchEvents.ts') return podarchEvents;
     if(name==='./razorface.ts')return razorface;
     if(name==='./hellscape.ts'||name==='./play/hellscape.ts')return hellscape;
+    if(name==='./destiny.ts'||name==='./play/destiny.ts')return destiny;
     if(name==='./birds.ts'||name==='./play/birds.ts')return birds;
     if(name==='./falconwood.ts'||name==='./play/falconwood.ts')return falconwood;
     if(name==='./slayer.ts'||name==='./play/slayer.ts')return slayer;
@@ -46,6 +47,7 @@ const podarchs = load('../supabase/functions/_shared/play/podarchs.ts', {});
 const pesadillaCatalog = load('../supabase/functions/_shared/play/pesadillaCatalog.ts', {});
 const pesadilla = load('../supabase/functions/_shared/play/pesadilla.ts', {});
 const podarchEvents = load('../supabase/functions/_shared/play/podarchEvents.ts', {});
+const destiny=load('../supabase/functions/_shared/play/destiny.ts',{});
 const birds=load('../supabase/functions/_shared/play/birds.ts',{});
 const wolfeCatalog=load('../supabase/functions/_shared/play/wolfeCatalog.ts',{});
 const wolfe=load('../supabase/functions/_shared/play/wolfe.ts',{});

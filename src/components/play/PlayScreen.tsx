@@ -1,5 +1,6 @@
 import { VOLKAR, VOLKAR_WIN, volkarAttack } from '../../../supabase/functions/_shared/play/volkar';
 import {huntArt,ultimatePortrait} from './volkarArt';
+import { DESTINY_MAX } from '@/lib/play/destiny';
 import { RAZORFACE, RAZORFACE_MAX_BLOODLUST, razorfaceState } from '../../../supabase/functions/_shared/play/razorface';
 import { BIRDS, BIRDS_MAX_BLOODLUST } from '../../../supabase/functions/_shared/play/birds';
 import { PODARCHS, PODARCH_MAX, podarchMinorNames } from '../../../supabase/functions/_shared/play/podarchs';
@@ -222,6 +223,7 @@ export function PlayScreen(props: PlayScreenProps) {
   const finalGirlMaxHealth = observedFinalGirlMaxHealth(finalGirl, events, props.finalGirlStartingHealth, killer);
   // Legacy sessions can use the catalog to bound new input without backfilling observations.
   const razorface = killer === RAZORFACE ? razorfaceState(summary.entries) : null;
+  const destiny = killer === 'Destiny';
   const podarchGame = killer === PODARCHS;
   const podarchFields = podarchGame ? moduleState(summary.entries,'podarchs') : {};
   const removableMinors = Object.keys(podarchMinorNames).filter(id=>podarchFields[id] === 'active');
@@ -232,7 +234,7 @@ export function PlayScreen(props: PlayScreenProps) {
   const resistance = wolfe && wolfeAmped(wolfe) && wolfe[ampKey('resistance')];
   const ratchetShield = ratchetCount(maniacs) && maniacs > 0 &&
     summary.entries.some(event => event.momentType === 'dark-power' && event.killerCard === SHIELD_OF_MADNESS);
-  const trackerLimits = { ...stateLimits, ...(killer===VOLKAR && {bloodlust:10}), ...(podarchGame && {bloodlust:PODARCH_MAX}), ...(razorface&&{bloodlust:RAZORFACE_MAX_BLOODLUST}), ...(killer===BIRDS&&{bloodlust:BIRDS_MAX_BLOODLUST}), ...(mort&&{killerHealth:MORT_MAX_HEALTH,bloodlust:MORT_MAX_BLOODLUST}), ...(isRatchetLady && { killerHealth: RATCHET_HEALTH_STORAGE_MAX, bloodlust: RATCHET_MAX_BLOODLUST }), ...(killer===INTRUDERS&&{bloodlust:10}), ...(killer===ORGANISM&&{bloodlust:ORGANISM_MAX_BLOODLUST}), finalGirlHealth: observedFinalGirlMaxHealth(
+  const trackerLimits = { ...stateLimits, ...(destiny && {bloodlust:DESTINY_MAX}), ...(killer===VOLKAR && {bloodlust:10}), ...(podarchGame && {bloodlust:PODARCH_MAX}), ...(razorface&&{bloodlust:RAZORFACE_MAX_BLOODLUST}), ...(killer===BIRDS&&{bloodlust:BIRDS_MAX_BLOODLUST}), ...(mort&&{killerHealth:MORT_MAX_HEALTH,bloodlust:MORT_MAX_BLOODLUST}), ...(isRatchetLady && { killerHealth: RATCHET_HEALTH_STORAGE_MAX, bloodlust: RATCHET_MAX_BLOODLUST }), ...(killer===INTRUDERS&&{bloodlust:10}), ...(killer===ORGANISM&&{bloodlust:ORGANISM_MAX_BLOODLUST}), finalGirlHealth: observedFinalGirlMaxHealth(
     finalGirl, events, props.finalGirlStartingHealth ?? startingValues.finalGirlHealth, killer,
   ) ?? stateLimits.finalGirlHealth };
   const [message, setMessage] = useState("");
@@ -492,12 +494,12 @@ export function PlayScreen(props: PlayScreenProps) {
       <section
         className="play-panel play-track-more"
         aria-label="Game trackers"
-        data-healthless={killer === 'Poltergeist' || podarchGame || killer === BIRDS || undefined}
+        data-healthless={destiny || killer === 'Poltergeist' || podarchGame || killer === BIRDS || undefined}
       >
         <h2>Game trackers</h2>
         {killer==='Grimlash'&&summary.finalGirlHealth!==undefined&&finalGirlMaxHealth!==undefined&&summary.finalGirlHealth>finalGirlMaxHealth&&<p role="status" className="grim-health-discrepancy">Recorded Health {summary.finalGirlHealth} exceeds the current maximum {finalGirlMaxHealth}.</p>}
         <div className="play-state-grid">
-          {orderedStateFields.filter(field=>field!=='killerHealth'||(killer!=='Poltergeist'&&killer!==BIRDS && !podarchGame)).map((field) => {
+          {orderedStateFields.filter(field=>field!=='killerHealth'||(!destiny&&killer!=='Poltergeist'&&killer!==BIRDS && !podarchGame)).map((field) => {
             if(field==="killerHealth"&&killer===ORGANISM) return <OrganismRoster key={field} events={events} onEvent={onEvent} />;
             if(field==="killerHealth"&&killer===INTRUDERS) return <IntruderRoster key={field} events={events} onEvent={onEvent} />;
             if(field==='killerHealth'&&killer==='The Hunter'&&['mark-v','countdown'].includes(hunter.phase))return <HunterCoreTracker key={field} events={events} onEvent={onEvent}/>;
@@ -623,7 +625,7 @@ export function PlayScreen(props: PlayScreenProps) {
           Remember this <span>The moments that made your night</span>
         </h2>
         <div className="play-moment-choices">
-          {orderedMoments.filter(choice=>!(killer===ORGANISM&&["dark-power","killer-revived"].includes(choice.type))&&(!(podarchGame||killer==='Poltergeist'||killer===BIRDS||killer===INTRUDERS||killer===RAZORFACE)||choice.type!=='killer-revived')&&!(mort&&!mortProgress.reveal&&choice.type==='killer-revived')&&!(killer==='The Hunter'&&['mark-v','countdown'].includes(hunter.phase)&&choice.type==='killer-revived')).map((choice) => {
+          {orderedMoments.filter(choice=>!(destiny && ['finale','killer-revived'].includes(choice.type))&&!(killer===ORGANISM&&["dark-power","killer-revived"].includes(choice.type))&&(!(podarchGame||killer==='Poltergeist'||killer===BIRDS||killer===INTRUDERS||killer===RAZORFACE)||choice.type!=='killer-revived')&&!(mort&&!mortProgress.reveal&&choice.type==='killer-revived')&&!(killer==='The Hunter'&&['mark-v','countdown'].includes(hunter.phase)&&choice.type==='killer-revived')).map((choice) => {
             const revealed = summary.entries.find(e => e.kind === "moment" && e.momentType === choice.type);
             const active = PERMANENT_MOMENTS.includes(choice.type) && (!!revealed || mort&&(choice.type==='finale'&&!!mortProgress.reveal||choice.type==='dark-power'&&!!mortProgress.power) || choice.type==='ultimate-unlocked'&&mallUnlocksUltimate(summary.entries) || killer==='The Hunter'&&hunterHasReveal(hunter,choice.type));
             const selectedArt = active && (choice.type === 'dark-power' || choice.type === 'finale')
@@ -648,7 +650,7 @@ export function PlayScreen(props: PlayScreenProps) {
         {moment && (
           <div className="play-moment-editor">
             {isReveal && <KillerCards killer={killer} events={events} onEvent={onEvent} typeOnly={moment.momentType as "dark-power" | "finale"} />}
-            {isReveal && !podarchGame && killer !== VOLKAR && killer !== RAZORFACE && killer !== WOLF && killer !== INTRUDERS && killer !== ORGANISM && killer !== 'The Hunter' && killer !== 'Slayer' && momentCards.length > 0 && (
+            {isReveal && !destiny && !podarchGame && killer !== VOLKAR && killer !== RAZORFACE && killer !== WOLF && killer !== INTRUDERS && killer !== ORGANISM && killer !== 'The Hunter' && killer !== 'Slayer' && momentCards.length > 0 && (
               <label>
                 {moment.momentType === "dark-power"
                   ? "Which Dark Power?"
@@ -815,7 +817,7 @@ export function PlayScreen(props: PlayScreenProps) {
               className="play-finish-won"
               onClick={() => { if (killer === BIRDS) setFinishOpen(false); props.onFinish("won"); }}
             >
-              {killer===VOLKAR && summary.entries.some(e=>e.momentType==='finale' && e.killerCard==='Self-Destruct') ? VOLKAR_WIN : 'Won'}
+              {destiny ? 'Survived Destiny' : killer===VOLKAR && summary.entries.some(e=>e.momentType==='finale' && e.killerCard==='Self-Destruct') ? VOLKAR_WIN : 'Won'}
             </button>
             <button
               className="play-finish-lost"

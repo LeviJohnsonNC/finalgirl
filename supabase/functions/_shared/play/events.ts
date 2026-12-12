@@ -1,6 +1,7 @@
 import { podarchMinorNames } from './podarchs.ts';
 import { PESADILLA_MODULE } from './pesadillaCatalog.ts';
 import { describePesadilla, freshPesadilla, pesadillaParent, resolvePesadilla, samePesadillaFields, validPesadillaAction, type PesadillaAction } from './pesadilla.ts';
+import { DESTINY_MODULE, canRecordDestiny, destinyFacts, validDestinyEvent, type DestinyAction } from './destiny.ts';
 import { MEGABGCON_MODULE } from "./megabgconCatalog.ts";
 import { canRecordCon, conDescription, conOutcome, conTrackedFields, conTrackerChanges, megabgconState, validConAction, type ConAction } from "./megabgcon.ts";
 import { MORT_MODULE, canRecordMort, describeMort, mortEventKind, mortParent, mortState, mortTrackerChanges, validMortAction, type MortAction } from './mort.ts';
@@ -149,6 +150,7 @@ export interface PlayEvent extends PlayDetails {
   konradAction?: KonradAction;
   creechAction?: CreechAction;
   poltergeistAction?: PoltergeistAction;
+  destinyAction?: DestinyAction;
   birdsAction?: BirdsAction;
   ultimateFace?: 'Dakota' | 'Alois';
   volkarCard?: true;
@@ -235,6 +237,9 @@ export function isPlayEvent(input: unknown): input is PlayEvent {
   if(e.volkarCard!==undefined && (e.volkarCard!==true || !(e.kind==='details' && typeof e.killerCard==='string' || e.kind==='moment' && ['dark-power','finale'].includes(e.momentType??'')))) return false;
   if(e.moduleData?.module==='volkar' && (e.kind!=='module' || !validModuleObservation(e.moduleData) || Object.keys(e.moduleData.changes).length!==1)) return false;
   if(e.moduleData?.module==='volkar' && 'countdown' in e.moduleData.changes && (!e.target || !uuid.test(e.target))) return false;
+  if (e.destinyAction !== undefined || e.moduleData?.module === DESTINY_MODULE) {
+    if (!validModuleObservation(e.moduleData) || !validDestinyEvent(e)) return false;
+  }
   if (e.moduleData?.module === 'podarchs') {
     if (!validModuleObservation(e.moduleData)) return false;
     const changes = Object.entries(e.moduleData.changes);
@@ -397,7 +402,7 @@ export function validPlayLog(log: unknown): log is PlayEvent[] {
     log.length <= 1000 &&
     log.every(isPlayEvent) &&
     validConHistory(log) && validMortHistory(log) && validWolfeHistory(log) && validRatchetHistory(log) && validStationHistory(log) && validFalconwoodHistory(log) && validMallHistory(log) && validSlayerHistory(log) && validHunterHistory(log) && validOrganismHistory(log) && validIntruderHistory(log) && validWoodsHistory(log) && validWingardHistory(log) && validMarrekHistory(log) && validTormentorHistory(log) && validEvomorphHistory(log) && validKonradHistory(log) && validGrimlashHistory(log) && validShadyHistory(log) &&
-    validPesadillaHistory(log) && validBirdsHistory(log) && validRazorfaceHistory(log) && new Set(log.map((e) => e.id)).size === log.length
+    validPesadillaHistory(log) && validDestinyHistory(log) && validBirdsHistory(log) && validRazorfaceHistory(log) && new Set(log.map((e) => e.id)).size === log.length
   );
 }
 export function canUndoPesadilla(log: readonly PlayEvent[], event: PlayEvent, restore = false) {
@@ -451,6 +456,36 @@ function validRazorfaceHistory(log: readonly PlayEvent[]) {
   });
 }
 
+export function canUndoDestiny(log:readonly PlayEvent[],target:string,restore=false) {
+  const index=log.findIndex(e=>e.id===target);
+  const original=log[index];
+  if(!original?.destinyAction) return true;
+  const {entries,inactive}=summarizePlay(log);
+  if(inactive.has(target)!==restore) return false;
+  const keys=Object.keys(original.moduleData!.changes);
+  if(log.slice(index+1).some(e=>!inactive.has(e.id) && (
+    (e.kind==='adjust' && original.kind!=='module') ||
+    (e.destinyAction && keys.some(key=>key in e.moduleData!.changes))
+  ))) return false;
+  return !restore || canRecordDestiny(original.destinyAction,moduleState(entries,DESTINY_MODULE),entries);
+}
+
+function validDestinyHistory(log:readonly PlayEvent[]) {
+  const records=new Map(log.filter(e=>e.destinyAction).map(e=>[e.id,e]));
+  if(!records.size) return true;
+  return log.every((e,i)=>{
+    const original=e.target && records.get(e.target);
+    if(original) {
+      if(e.kind==='undo'||e.kind==='restore') return canUndoDestiny(log.slice(0,i),original.id,e.kind==='restore');
+      if(e.kind==='details') return original.kind==='killed' && e.victim===original.victim;
+      return false;
+    }
+    if(!e.destinyAction) return true;
+    const {entries,tracked}=summarizePlay(log.slice(0,i));
+    return tracked && canRecordDestiny(e.destinyAction,moduleState(entries,DESTINY_MODULE),entries);
+  });
+}
+
 export function canUndoBirds(log: readonly PlayEvent[], target: string, restore = false) {
   const original = log.find(e => e.id === target);
   if (original?.moduleData?.module !== BIRDS_MODULE) return true;
@@ -498,7 +533,7 @@ export function canUndoCon(log: readonly PlayEvent[], target: string, restore = 
     e.kind === "adjust" && !!conOutcome(action)
   ))) return false;
   return restore
-    ? summary.inactive.has(target) && canRecordCon(action, summary)
+    ? summary.inactive.has(target) && canRecordCon(action, summary, true)
     : megabgconState(summary.entries).previous === target;
 }
 
@@ -510,7 +545,7 @@ function validConHistory(log: readonly PlayEvent[]) {
       if (e.kind === "death-count" || e.kind === "reduce") return false;
       if (e.kind === "undo" || e.kind === "restore") return canUndoCon(log.slice(0, index), e.target, e.kind === "restore");
     }
-    return !e.megabgconAction || canRecordCon(e.megabgconAction, summarizePlay(log.slice(0, index)));
+    return !e.megabgconAction || canRecordCon(e.megabgconAction, summarizePlay(log.slice(0, index)), true);
   });
 }
 
@@ -1190,7 +1225,7 @@ export function canChangeDeathCount(log: readonly PlayEvent[], event: PlayEvent)
   if (event.kind !== "death-count" || !isPlayEvent(event)) return false;
   const summary = summarizePlay(log);
   const group = summary.entries.find(e => e.id === event.target && e.kind === "killed");
-  return Boolean(group && !group.megabgconAction && !group.mortAction && !wolfeCasualties(group.wolfeAction) && group.quantity! + event.delta! >= 1 && group.quantity! + event.delta! <= 50 &&
+  return Boolean(group && !group.destinyAction && !group.megabgconAction && !group.mortAction && !wolfeCasualties(group.wolfeAction) && group.quantity! + event.delta! >= 1 && group.quantity! + event.delta! <= 50 &&
     summary.killed !== null && summary.killed + event.delta! >= 0 && summary.killed + event.delta! <= 999);
 }
 /** Correct the latest matching observation, never undo an unrelated action.
@@ -1214,6 +1249,7 @@ export function decrementPlay(
       ? s.entries.find(e => e.id === matching.target && e.kind === "killed")
       : matching;
     if (group?.pesadillaAction?.command === 'evacuate') return { kind: 'reduce', target: group.id };
+    if (group?.destinyAction) return canUndoDestiny(log, group.id) ? {kind:'undo',target:group.id} : null;
     if (group?.birdsAction) return canUndoBirds(log, group.id) ? {kind:'undo',target:group.id} : null;
     if (group?.mortAction) return canUndoMort(log,group.id)?{kind:'undo',target:group.id}:null;
     if (group?.megabgconAction) return canUndoCon(log, group.id) ? { kind: "undo", target: group.id } : null;
@@ -1237,6 +1273,10 @@ export function decrementPlay(
   };
 }
 export function describeEvent(e: PlayEvent): string {
+  if(e.destinyAction && e.moduleData) {
+    const prefix = e.destinyAction.op==='wrong' ? 'Wrong order · ' : e.destinyAction.op==='challenge' ? 'Challenge Fate · ' : e.destinyAction.op==='correct' ? 'Record corrected · ' : '';
+    return prefix+destinyFacts(e.moduleData.changes);
+  }
   if(e.mortAction) return describeMort(e.mortAction);
   if (e.pesadillaAction) return describePesadilla(e.pesadillaAction,e.quantity);
   if (e.moduleData?.module === PESADILLA_MODULE) return 'Pesadilla Verde starting observations';
@@ -1305,6 +1345,10 @@ export function playStoryBeats(
 ): string {
   const s = summarizePlay(log);
   if (!s.tracked) return "";
+  if (selection?.killer==='Destiny') {
+    // Portrait corrections supersede earlier names. Keep the actual counters separate.
+    s.entries=s.entries.filter(e=>e.field!=='killerHealth' && e.momentType!=='finale' && e.momentType!=='killer-revived');
+  }
   const moduleFacts = selection ? fitStoryText(moduleStoryBeats(selection, s.entries).replace(/[—–]/g, ','), 900) : '';
   // Module facts keep their existing reserved budget and never lose space to routine taps.
   const itemFacts = selection ? fitStoryFacts(moduleItemBeats(selection,s.entries).replace(/[—–]/g, ',').split('\n'), Math.max(0,900-moduleFacts.length-1)) : '';
@@ -1344,6 +1388,7 @@ export function playStoryBeats(
     if(e.mallAction?.command==='observe-escape')priority=85;
     if(e.wingardAction && ['craft','trigger'].includes(e.wingardAction.command)) priority=65;
     if(e.wingardAction?.command==='person' && e.wingardAction.boatSaved)priority=75;
+    if (e.destinyAction) priority=0; // Current fates are in moduleFacts.
     const text = describeEvent(e).replace(/[—–]/g, ',');
     // A late qualification can reverse a note's meaning. Include it whole or omit it.
     return { index, priority, line: `${e.currentRound ? `Round ${e.currentRound}: ` : ''}${text}` };

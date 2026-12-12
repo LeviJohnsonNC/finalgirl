@@ -130,7 +130,7 @@ export const ScrapbookStoryPage = ({
               </span>
             </div>
           )}
-          {game.killer !== BIRDS && game.killerHealth !== undefined && game.killerHealth > 0 && (
+          {game.killer !== 'Destiny' && game.killer !== BIRDS && game.killerHealth !== undefined && game.killerHealth > 0 && (
             <div className="footer-detail">
               <span className="detail-label">Killer HP:</span>
               <span className="detail-value">{game.killerHealth}</span>

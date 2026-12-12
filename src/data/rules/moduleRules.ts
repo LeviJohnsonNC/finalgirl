@@ -1,5 +1,7 @@
 import { pesadillaRules, PESADILLA_PROMPT_CONTEXT } from './pesadillaRules';
 import { volkarRules } from './volkarRules';
+import { destinyRules } from './destinyRules';
+import { DESTINY, DESTINY_GUIDANCE, DESTINY_VISUAL } from '@/lib/play/destiny';
 import { hellscapeRules, HELLSCAPE_PROMPT_CONTEXT } from "./hellscapeRules";
 import { razorfaceRules, RAZORFACE_PROMPT_CONTEXT } from './razorfaceRules';
 import { birdsRules, BIRDS_PROMPT_CONTEXT } from './birdsRules';
@@ -416,7 +418,7 @@ const falconwood: EntityRuleModule = {
   ],
 };
 
-export const ENTITY_RULE_MODULES: EntityRuleModule[] = [pesadillaRules, volkarRules,podarchRules,razorfaceRules,hellscapeRules,birdsRules,ratchetLadyRules,wolfeRules,stationRules,organismRules,mallRules,hunterRules,tormentorRules,konradRules,evomorphRules,creechRules,poltergeistRules, grovesRules, inkanyambaRules, mapleRules, frightRules, carnivalRules, geppettoRules, hansRules, campRules, billyRules, buddylandRules, grimlash, storybookWoods, bigBadWolfRules, shadyAcres, mortTheTeenageDirtbag, megaBgCon, intruderRules, wingardCottage, falconwood, slayerRules, marrekRules];
+export const ENTITY_RULE_MODULES: EntityRuleModule[] = [pesadillaRules, volkarRules,destinyRules,podarchRules,razorfaceRules,hellscapeRules,birdsRules,ratchetLadyRules,wolfeRules,stationRules,organismRules,mallRules,hunterRules,tormentorRules,konradRules,evomorphRules,creechRules,poltergeistRules, grovesRules, inkanyambaRules, mapleRules, frightRules, carnivalRules, geppettoRules, hansRules, campRules, billyRules, buddylandRules, grimlash, storybookWoods, bigBadWolfRules, shadyAcres, mortTheTeenageDirtbag, megaBgCon, intruderRules, wingardCottage, falconwood, slayerRules, marrekRules];
 
 export interface ModulePromptContext {
   narrativeGuidance: string;
@@ -428,6 +430,7 @@ const MODULE_PROMPT_CONTEXT: Record<string, ModulePromptContext> = {
   Razorface:RAZORFACE_PROMPT_CONTEXT,
   Birds:BIRDS_PROMPT_CONTEXT,
   "The Volk'ar": { narrativeGuidance: 'The cloaked hunter stalks prey at the selected location. A reveal or ambush alone establishes no death or injury.', visualGuidance: 'A four-armed hunter in horned armor with yellow eyes and refractive cloaking technology. Respect the observed visibility.', rulesSummary: 'Build the hidden Path with physical Movement cards. Resolve it to locate the hunter.' },
+  [DESTINY]: { narrativeGuidance: DESTINY_GUIDANCE, visualGuidance: DESTINY_VISUAL, rulesSummary: 'Save Fated Victims in order. Survive the occupied Consequences after the last Terror. There is no Finale.' },
   [PODARCHS]: { narrativeGuidance: PODARCH_STORY, visualGuidance: PODARCH_VISUAL, rulesSummary: "Evolution precedes the Killer phase. Persuade Victims before rescuing them. Follow the selected Finale or pre-Finale victory." },
   "The Organism":ORGANISM_PROMPT_CONTEXT,
   "Ratchet Lady":RATCHET_PROMPT_CONTEXT,

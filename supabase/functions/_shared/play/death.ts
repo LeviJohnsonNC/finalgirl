@@ -51,6 +51,7 @@ export function deathFacts(
 ) {
   if (!pesadillaOwnsLog(selection,events)) return null;
   if ((selection.location !== HELLSCAPE || selection.killer === BIRDS) && events.some(event => event.moduleData?.module === HELLSCAPE_MODULE)) return null;
+  if (selection.killer !== 'Destiny' && events.some(e=>e.destinyAction)) return null;
   if (selection.killer !== RAZORFACE && events.some(event => event.moduleData?.module === RAZORFACE_MODULE)) return null;
   if(!birdsLogBelongsTo(selection.killer,events) || !validPlayLog(events) || !volkarOwnsLog(selection.killer,events,selection.finalGirl) || !podarchOwnsLog(selection.killer,events,selection.location) || !conOwnsLog(selection.location,selection.killer,events) || !wolfeOwnsLog(selection.location,events) || !ratchetLogBelongsTo(selection.killer, events) || !mortOwnsLog(selection.killer,events,selection.location))return null;
   if (selection.location !== STATION && events.some(e=>e.stationReference || e.moduleData?.module===STATION_MODULE)) return null;
@@ -145,6 +146,14 @@ export function deathFacts(
   if (slayerDeath && historical.some(entry => entry.moduleData?.module === SLAYER_MODULE)) {
     const facts = slayerFacts(moduleState(historical, SLAYER_MODULE));
     if (facts) context = {...context, slayer: {facts: facts + " These positions do not establish the dimension of the Victim who died."}};
+  }
+  if (selection.killer === 'Destiny') {
+    // Freeze only the new owner context. Keep legacy Location fingerprints intact.
+    if (context?.destiny) delete context.destiny;
+    const prefix=summarizePlay(events.slice(0,events.findIndex(item=>item.id===eventId)+1)).entries;
+    const state=moduleState(prefix,'destiny');
+    if(Object.keys(state).length) context={...context,destiny:Object.fromEntries(Object.entries(state).sort(([a],[b])=>a.localeCompare(b)))};
+    if(context && !Object.keys(context).length) context=undefined;
   }
   if (selection.killer === BIRDS) {
     if (context?.birds) delete context.birds;

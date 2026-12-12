@@ -65,3 +65,7 @@ The Organism has eight verified positions (0–7), counted on the supplied kille
 Razorface uses nine printed positions, 0–8, from the *Hell to Pay* killer board (IMG_9623). Every position maps to a distinct shared image. The repeat arrow at the top is an overflow instruction, not a tenth position.
 
 The Volk’ar uses the eleven printed positions 0–10 on the standard Green Terror board. Her Attack values are 1 at 0–3, 2 at 4–7, 3 at 8–9 and 4 at 10. The repeated top-space effect is listed in Rules.
+
+### Destiny
+
+The two aligned Bloodlust cards in [D3](../../../../docs/imports/destiny.md#evidence-ledger) show a bottom start and eight more positions. Values 0 through 8 use the shared stages 0, 1, 3, 4, 5, 6, 8, 9, 10. The repeat arrow is a once-per-phase Destiny symbol on overflow. It adds no track position. Changes to the tracker are observations only.

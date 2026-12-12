@@ -1,3 +1,4 @@
+import { destinyArt } from '@/components/play/destinyArt';
 import nexus from "@/assets/play/photos/hellscape/banner.webp";
 import { birdsArt } from '@/components/play/birdsArt';
 import type { RuleChapter } from '@/data/rules/types';
@@ -22,6 +23,7 @@ const entityArt = import.meta.glob<string>([
 
 /** Reuse the entity's portrait/location art for owned special-rule files. */
 export function getChapterArt(chapter: RuleChapter): string {
+  if (chapter.id === 'ch-killer-destiny') return destinyArt('banner').src;
   if (chapter.id === 'ch-killer-birds') return birdsArt('banner').src;
   if (coreArt[chapter.id]) return coreArt[chapter.id];
   const slug = chapter.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

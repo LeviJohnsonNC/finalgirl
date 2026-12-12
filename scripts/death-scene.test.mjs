@@ -21,6 +21,7 @@ function moduleAt(path, imports) {
     if (name === './podarchEvents.ts') return podarchEvents;
     if(name==='./razorface.ts')return razorface;
     if(name==='./hellscape.ts'||name==='./play/hellscape.ts')return hellscape;
+    if(name==='./destiny.ts'||name==='./play/destiny.ts')return destiny;
     if(name==='./birds.ts'||name==='./play/birds.ts')return birds;
     if(name==='./falconwood.ts'||name==='./play/falconwood.ts')return falconwood;
     if(name==='./slayer.ts'||name==='./play/slayer.ts')return slayer;
@@ -48,6 +49,7 @@ const podarchs = moduleAt('../supabase/functions/_shared/play/podarchs.ts', {});
 const pesadillaCatalog = moduleAt('../supabase/functions/_shared/play/pesadillaCatalog.ts', {});
 const pesadilla = moduleAt('../supabase/functions/_shared/play/pesadilla.ts', {});
 const podarchEvents = moduleAt('../supabase/functions/_shared/play/podarchEvents.ts', {});
+const destiny=moduleAt('../supabase/functions/_shared/play/destiny.ts',{});
 const birds=moduleAt('../supabase/functions/_shared/play/birds.ts',{});
 const wolfeCatalog=moduleAt('../supabase/functions/_shared/play/wolfeCatalog.ts',{});
 const wolfe=moduleAt('../supabase/functions/_shared/play/wolfe.ts',{});
