@@ -1,4 +1,4 @@
-import { openMinorPowers, showMinorChoices } from "./play-helpers";
+import { openMinorPowers, openFromPlay, showMinorChoices } from "./play-helpers";
 import { test, expect, installTestAudio } from "./fixtures";
 import {
   draft,
@@ -463,10 +463,7 @@ test("Crucifix Terror scenes use historical Minor context, cache and narrate; ne
   await death
     .getByRole("button", { name: "Save and exit", exact: true })
     .click();
-  await page
-    .locator("footer")
-    .getByRole("button", { name: "RULES", exact: true })
-    .click();
+  await openFromPlay(page, "RULES");
   await page
     .getByRole("textbox", { name: "Search rules", exact: true })
     .fill("Endless Sleep");
