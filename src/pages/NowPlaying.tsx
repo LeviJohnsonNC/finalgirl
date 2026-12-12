@@ -48,6 +48,7 @@ interface NowPlayingProps {
   openingTake?: number;
   playEvents?: PlayEvent[];
   playMode?: boolean;
+  playHidden?: boolean;
   playDrafts?: Record<string, PlayDetails>;
   showDeathPanel?: boolean;
   getPlayEvents?: () => PlayEvent[];
@@ -78,7 +79,7 @@ interface NowPlayingProps {
 }
 
 const NowPlaying = ({
-  playEvents = [], playDrafts = {}, playMode = false, showDeathPanel = true, syncPlayNow, getPlayEvents, onPlayEvent, playSyncBlocked=false,
+  playEvents = [], playDrafts = {}, playMode = false, playHidden = false, showDeathPanel = true, syncPlayNow, getPlayEvents, onPlayEvent, playSyncBlocked=false,
   marrekFreshSetup=false,tormentorFreshSetup=false,evomorphFreshSetup=false,
   sessionId, openingTake, initialStory, initialSceneImageUrl, initialVisualBible, onCheckpoint, onDiscard,
   killer,
@@ -101,6 +102,7 @@ const NowPlaying = ({
   const { locationImages, aiEnabled } = useActiveImages();
   const bgImage = locationImages[location] ?? nowPlayingBg;
 
+  const [lastRescue, setLastRescue] = useState<string>();
   const [deathEventId,setDeathEventId]=useState<string|null>(null);
   const [story, setStory] = useState<string | null>(initialStory ?? null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -316,6 +318,7 @@ const NowPlaying = ({
 
   const recordPlayEvent = (event:PlayEvent) => {
     if (!onPlayEvent?.(event)) return false;
+    if (event.kind === 'saved') setLastRescue(event.id);
     // A portrait already has a dialog with the aftermath and an explicit Gruesome Death action.
     if (event.kind==='killed' && !event.destinyAction && showDeathPanel) setDeathEventId(event.id);
     return true;
@@ -344,6 +347,7 @@ const NowPlaying = ({
     onGameEnd(outcome, !isGenerating && !error ? story || undefined : undefined, sceneImageUrl || undefined, visualBible);
   };
   if (playMode && onPlayEvent) return <PlayScreen volkarFresh={volkarFresh} mortFresh={mortFresh} killer={killer} location={location} finalGirl={finalGirl} finalGirlStartingHealth={finalGirlStartingHealth}
+    playHidden={playHidden} lastRescue={lastRescue}
     imageUrl={sceneImageUrl || bgImage} events={playEvents} onEvent={recordPlayEvent}
     onExit={() => onCheckpoint({ playMode: false })}
     onFinish={finishPlay}
