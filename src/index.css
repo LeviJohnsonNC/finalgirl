@@ -1930,8 +1930,8 @@
     }
   }
   /* ===== Mobile Scrapbook Overrides ===== */
-  /* MUST be placed after all desktop scrapbook styles so cascade wins */
-  @media (max-width: 640px) {
+  /* Match the single-page layout selected by useIsMobile. */
+  @media (max-width: 767px) {
     .scrapbook-container {
       width: 100vw;
       max-width: 100vw;

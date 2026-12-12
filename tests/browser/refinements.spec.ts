@@ -45,7 +45,7 @@ test('scrapbook recovers missing and broken photographs, saves them, and hides r
   await expect(page.locator('.scrapbook-pages')).toHaveCSS('opacity', '1');
   const missingPoster = page.getByRole('button', { name: 'Generate poster picture' });
   await expect(missingPoster).toHaveCount(0);
-  await expect(page.locator('.case-cover .case-lead')).toBeVisible();
+  await expect(page.locator('.scrapbook-thumbnail .case-cover .case-lead')).toBeVisible();
   expect(archive.generationRequests).toHaveLength(0);
   await page.getByRole('button', { name: 'Open Laurie story', exact: true }).click();
   await missingPoster.click();

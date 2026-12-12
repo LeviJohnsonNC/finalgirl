@@ -93,8 +93,8 @@ test('scrapbook uses a poster, then the opening still, then a local VHS sleeve',
   await page.locator('.scrapbook-cover-button').first().click();
   await expect(page.locator('.thumbnail-image')).toHaveCount(1);
   await expect(page.locator('.thumbnail-image')).toHaveAttribute('src', poster);
-  await expect(page.locator('.case-still')).toHaveAttribute('src', image);
-  const sleeve = page.locator('.case-cover').filter({ hasText: 'Veronica' });
+  await expect(page.locator('.scrapbook-thumbnail .case-still')).toHaveAttribute('src', image);
+  const sleeve = page.locator('.scrapbook-thumbnail .case-cover').filter({ hasText: 'Veronica' });
   await sleeve.scrollIntoViewIfNeeded();
   await expect(sleeve).toContainText('Mort the Teenage Dirtbag');
   await expect(sleeve).toContainText('Camp Happy Trails');
