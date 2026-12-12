@@ -1,3 +1,4 @@
+import { PlayNavigation } from "./PlayNavigation";
 import { VOLKAR, VOLKAR_WIN, volkarAttack } from '../../../supabase/functions/_shared/play/volkar';
 import {huntArt,ultimatePortrait} from './volkarArt';
 import { DESTINY_MAX } from '@/lib/play/destiny';
@@ -347,6 +348,7 @@ export function PlayScreen(props: PlayScreenProps) {
   };
   return (
     <div className="play-screen play-workspace">
+      <PlayNavigation killer={killer} location={location} openHistory={() => setHistoryOpen(true)} />
       <header className="play-heading">
         <PlayHeaderPhoto src={props.imageUrl} alt={`${finalGirl}'s night at ${location}`} />
         <div>
@@ -493,7 +495,7 @@ export function PlayScreen(props: PlayScreenProps) {
       </section>
       <section
         className="play-panel play-track-more"
-        aria-label="Game trackers"
+        aria-label="Game trackers" data-play-section="trackers" tabIndex={-1}
         data-healthless={destiny || killer === 'Poltergeist' || podarchGame || killer === BIRDS || undefined}
       >
         <h2>Game trackers</h2>
@@ -743,7 +745,9 @@ export function PlayScreen(props: PlayScreenProps) {
                       detail: e.target.value,
                     })
                   }
-                  onBlur={saveMoment}
+                  onBlur={event => {
+                    if (!event.relatedTarget?.closest('.play-navigation')) saveMoment();
+                  }}
                   maxLength={240}
                 />
               )}
@@ -775,7 +779,7 @@ export function PlayScreen(props: PlayScreenProps) {
       <p role="status" className="play-feedback">
         {message}
       </p>
-      <section className="play-panel play-history">
+      <section className="play-panel play-history" data-play-section="history">
         <button
           className="play-history-toggle"
           aria-expanded={historyOpen}

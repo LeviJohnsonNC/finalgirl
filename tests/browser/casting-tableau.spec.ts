@@ -45,7 +45,7 @@ test('the Podarchs use a portrait composition in the killer picker and casting s
     await page.setViewportSize({ width, height: width < 400 ? 640 : 800 });
     const image = option.getByRole('img', { name: 'The Podarchs', exact: true });
     await expect.poll(() => image.evaluate((img: HTMLImageElement) =>
-      [img.naturalWidth, img.naturalHeight])).toEqual([768, 1152]);
+      [img.naturalWidth, img.naturalHeight])).toEqual([320, 480]);
     await option.screenshot({ path: info.outputPath(`podarchs-picker-${width}.png`) });
   }
   await option.click();

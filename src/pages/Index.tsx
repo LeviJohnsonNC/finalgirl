@@ -42,7 +42,8 @@ import { openingRotation } from '@/lib/storyRequestContext';
 import type { EndingFormData, ActiveGame } from '@/lib/activeGame';
 import { useActiveGame } from '@/hooks/useActiveGame';
 import { usePageNavigation } from '@/hooks/usePageNavigation';
-import { Library, BookOpen, BarChart3, ArrowLeft, User, BookMarked, Film } from 'lucide-react';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Ellipsis, Library, BookOpen, BarChart3, ArrowLeft, User, BookMarked, Film } from 'lucide-react';
 import { getFilmIdByLocation } from '@/types/gameData';
 import { GameResult } from '@/hooks/useGameHistory';
 import { GameHistoryProvider, useGameHistoryContext } from '@/contexts/GameHistoryContext';
@@ -590,6 +591,74 @@ const IndexContent = () => {
   const isScrapbookOpen = currentPage === 'scrapbooks';
   const isNarrationPage = (currentPage === 'nowPlaying' && !activeGame?.playMode) || currentPage === 'ending';
   const isGameSession = currentPage === 'nowPlaying' || currentPage === 'outcome' || currentPage === 'ending';
+  const inPlay = currentPage === 'nowPlaying' && activeGame?.playMode;
+  const backButton = canGoBack ? (
+    <button
+      onClick={currentPage === 'ending' ? handleEditRecord : goBack}
+      aria-label="Back"
+      className="type-caption text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
+    >
+      <ArrowLeft className="w-3 h-3" />
+      <span className="hidden sm:inline">BACK</span>
+    </button>
+  ) : null;
+  const globalLinks = <>
+    {!isGameSession && <button
+      onClick={() => setCurrentPage('lobby')}
+      aria-label="LOBBY"
+      className="type-caption text-muted-foreground hover:text-amber-400 transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
+    >
+      <Film className="w-3 h-3" />
+      <span className="hidden sm:inline">LOBBY</span>
+    </button>}
+    <button
+      onClick={handleArchive}
+      aria-label="COLLECTION"
+      aria-current={currentPage === 'archive' ? 'page' : undefined}
+      className="type-caption text-muted-foreground hover:text-secondary transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
+    >
+      <Library className="w-3 h-3" />
+      <span className="hidden sm:inline">COLLECTION</span>
+    </button>
+    <button
+      onClick={() => setCurrentPage('rules')}
+      aria-label="RULES"
+      aria-current={currentPage === 'rules' ? 'page' : undefined}
+      className="type-caption text-muted-foreground hover:text-amber-400 transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
+    >
+      <BookMarked className="w-3 h-3" />
+      <span className="hidden sm:inline">RULES</span>
+    </button>
+    <button
+      onClick={() => setCurrentPage('stats')}
+      aria-label="STATS"
+      aria-current={currentPage === 'stats' ? 'page' : undefined}
+      className="type-caption text-muted-foreground hover:text-green-400 transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
+    >
+      <BarChart3 className="w-3 h-3" />
+      <span className="hidden sm:inline">STATS</span>
+    </button>
+    <button
+      onClick={() => goToScrapbooks()}
+      aria-label="SCRAPBOOKS"
+      aria-current={currentPage === 'scrapbooks' ? 'page' : undefined}
+      className="type-caption text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
+    >
+      <BookOpen className="w-3 h-3" />
+      <span className="hidden sm:inline">SCRAPBOOKS</span>
+    </button>
+    {/* Auth link */}
+    {!authLoading && (
+      <button
+        onClick={() => navigate('/auth')}
+        aria-label={user ? 'ACCOUNT' : 'SIGN IN'}
+        className="type-caption text-dimmer hover:text-foreground transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
+      >
+        <User className="w-3 h-3" />
+        <span className="hidden sm:inline">{user ? 'ACCOUNT' : 'SIGN IN'}</span>
+      </button>
+    )}
+  </>;
 
   return (
     <div className={`app-shell min-h-screen bg-background relative overflow-x-hidden${isGameSession ? ' game-session' : ''}${isNarrationPage ? ' narration-session' : ''}`}>
@@ -658,18 +727,23 @@ const IndexContent = () => {
         ref={footerRef}
         className="app-footer fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur border-t border-border py-2 z-50 safe-area-bottom"
       >
-        <div className="container mx-auto px-3 sm:px-4 flex items-center justify-between">
+        {inPlay && (
+          <nav className="play-navigation" aria-label="Play shortcuts">
+            <div id="play-shortcuts" />
+            <Popover>
+              <PopoverTrigger asChild>
+                <button type="button"><Ellipsis size={19} aria-hidden="true" />More</button>
+              </PopoverTrigger>
+              <PopoverContent className="play-more" aria-label="App navigation" side="top" align="end" sideOffset={14}>
+                {backButton}
+                {globalLinks}
+              </PopoverContent>
+            </Popover>
+          </nav>
+        )}
+        <div className={`container mx-auto px-3 sm:px-4 items-center justify-between ${inPlay ? 'hidden md:flex' : 'flex'}`}>
           {/* Left: Back button or Play indicator */}
-          {canGoBack ? (
-            <button
-              onClick={currentPage === 'ending' ? handleEditRecord : goBack}
-              aria-label="Back"
-              className="type-caption text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
-            >
-              <ArrowLeft className="w-3 h-3" />
-              <span className="hidden sm:inline">BACK</span>
-            </button>
-          ) : (
+          {backButton ?? (
             <div className="hidden sm:flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
               <span className="type-caption text-muted-foreground">PLAY ▶</span>
@@ -687,61 +761,7 @@ const IndexContent = () => {
           
           {/* Right: Collection + Stats + Scrapbooks + Time */}
           <div className="flex items-center gap-1 sm:gap-3">
-            {!isGameSession && <button
-              onClick={() => setCurrentPage('lobby')}
-              aria-label="LOBBY"
-              className="type-caption text-muted-foreground hover:text-amber-400 transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
-            >
-              <Film className="w-3 h-3" />
-              <span className="hidden sm:inline">LOBBY</span>
-            </button>}
-            <button
-              onClick={handleArchive}
-              aria-label="COLLECTION"
-              aria-current={currentPage === 'archive' ? 'page' : undefined}
-              className="type-caption text-muted-foreground hover:text-secondary transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
-            >
-              <Library className="w-3 h-3" />
-              <span className="hidden sm:inline">COLLECTION</span>
-            </button>
-            <button
-              onClick={() => setCurrentPage('rules')}
-              aria-label="RULES"
-              aria-current={currentPage === 'rules' ? 'page' : undefined}
-              className="type-caption text-muted-foreground hover:text-amber-400 transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
-            >
-              <BookMarked className="w-3 h-3" />
-              <span className="hidden sm:inline">RULES</span>
-            </button>
-            <button
-              onClick={() => setCurrentPage('stats')}
-              aria-label="STATS"
-              aria-current={currentPage === 'stats' ? 'page' : undefined}
-              className="type-caption text-muted-foreground hover:text-green-400 transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
-            >
-              <BarChart3 className="w-3 h-3" />
-              <span className="hidden sm:inline">STATS</span>
-            </button>
-            <button
-              onClick={() => goToScrapbooks()}
-              aria-label="SCRAPBOOKS"
-              aria-current={currentPage === 'scrapbooks' ? 'page' : undefined}
-              className="type-caption text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
-            >
-              <BookOpen className="w-3 h-3" />
-              <span className="hidden sm:inline">SCRAPBOOKS</span>
-            </button>
-            {/* Auth link */}
-            {!authLoading && (
-              <button
-                onClick={() => navigate('/auth')}
-                aria-label={user ? 'ACCOUNT' : 'SIGN IN'}
-                className="type-caption text-dimmer hover:text-foreground transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
-              >
-                <User className="w-3 h-3" />
-                <span className="hidden sm:inline">{user ? 'ACCOUNT' : 'SIGN IN'}</span>
-              </button>
-            )}
+            {globalLinks}
             {!isNarrationPage && <>
               <VCRTime />
               <span className="hidden sm:inline type-caption text-primary">SP</span>

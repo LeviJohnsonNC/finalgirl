@@ -1,6 +1,7 @@
 import { test, expect, activeGame, userId, installTestAudio } from "./fixtures";
 import {
   openModule,
+  openFromPlay,
   statusPick,
   searchPick,
   openHistory,
@@ -419,10 +420,7 @@ test("Rules search, mixed death save/cache/narration and later state preserve th
   await death
     .getByRole("button", { name: "Save and exit", exact: true })
     .click();
-  await page
-    .locator("footer")
-    .getByRole("button", { name: "RULES", exact: true })
-    .click();
+  await openFromPlay(page, "RULES");
   await page
     .getByRole("textbox", { name: "Search rules", exact: true })
     .fill("Convince and occupied Houses");

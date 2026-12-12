@@ -4,6 +4,7 @@ import { LoreInfoModal } from './LoreInfoModal';
 import shufflePlate from '@/assets/buttons/shuffle-plate.png.asset.json';
 import choosePlate from '@/assets/buttons/choose-plate.png.asset.json';
 import { useActiveImages } from '@/hooks/useActiveImages';
+import { castingThumbnail } from '@/lib/castingThumbnail';
 import { castingKillerArt } from '@/lib/castingKillerArt';
 
 interface CastingSlotProps {
@@ -48,20 +49,7 @@ export const CastingSlot = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [shuffleSequence, setShuffleSequence] = useState<string[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const preloadedRef = useRef<boolean>(false);
   const { getImageForValue } = useActiveImages();
-
-  useEffect(() => {
-    if (preloadedRef.current || options.length === 0) return;
-    preloadedRef.current = true;
-    options.forEach(option => {
-      const source = getImageForValue(type, option);
-      if (source) {
-        const img = new Image();
-        img.src = type === 'killer' ? castingKillerArt(option, source, 'slot').src : source;
-      }
-    });
-  }, [options, type, getImageForValue]);
 
   useEffect(() => {
     if (isShuffling && options.length > 0 && value) {
@@ -73,20 +61,38 @@ export const CastingSlot = ({
       audioRef.current.volume = 0.4;
       audioRef.current.play().catch(() => {});
 
-      requestAnimationFrame(() => {
-        const sequence: string[] = [];
-        for (let i = 0; i < 22; i++) {
-          const randomIdx = Math.floor(Math.random() * options.length);
-          sequence.push(options[randomIdx]);
+      // Loop a short run of previews. Only the winning slot needs a full
+      // portrait, which can load in the background while the reel is moving.
+      const pool = [...options];
+      const frames: string[] = [];
+      while (pool.length && frames.length < 7) {
+        frames.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      }
+      const sequence = Array.from({ length: 22 }, (_, i) => frames[i % frames.length]);
+      sequence.push(value);
+      setShuffleSequence(sequence);
+      // Start requests ahead of the first animation frame, before fetching
+      // the full portrait. Keep the previous photo visible while they warm up.
+      for (const frame of frames.slice(0, 3)) {
+        const source = getImageForValue(type, frame);
+        if (source) {
+          const img = new Image();
+          img.src = castingThumbnail(type === 'killer' ? castingKillerArt(frame, source, 'slot').src : source);
         }
-        sequence.push(value);
-        setShuffleSequence(sequence);
-        requestAnimationFrame(() => setIsAnimating(true));
-      });
-    } else if (!isShuffling) {
+      }
+      const start = requestAnimationFrame(() => setIsAnimating(true));
+      const chosen = getImageForValue(type, value);
+      if (chosen) {
+        const img = new Image();
+        img.fetchPriority = 'low';
+        img.src = type === 'killer' ? castingKillerArt(value, chosen, 'slot').src : chosen;
+      }
+      return () => cancelAnimationFrame(start);
+    } else {
+      setIsAnimating(false);
       setDisplayValue(value);
     }
-  }, [isShuffling, shuffleKey, value, options]);
+  }, [isShuffling, shuffleKey, value, options, getImageForValue, type]);
 
   const handleAnimationEnd = () => {
     setIsAnimating(false);
@@ -122,7 +128,7 @@ export const CastingSlot = ({
                   const source = getImageForValue(type, option);
                   const art = source && (type === 'killer' ? castingKillerArt(option, source, 'slot') : { src: source });
                   return art ? (
-                    <img key={idx} src={art.src} alt={option} style={art.style}
+                    <img key={idx} src={castingThumbnail(art.src)} alt={option} style={art.style}
                       className={`w-full h-full object-cover flex-shrink-0 ${getObjectPosition(type, option)}`} loading="eager" />
                   ) : <span key={idx} className="block w-full h-full mystery-static flex-shrink-0" />;
                 })}

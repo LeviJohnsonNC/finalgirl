@@ -1,5 +1,5 @@
 import { test, expect, installTestAudio } from "./fixtures";
-import { chooseKillerCard, openModule, openHistory, setTracker } from "./play-helpers";
+import { chooseKillerCard, openFromPlay, openModule, openHistory, setTracker } from "./play-helpers";
 import { parseFright } from "../../supabase/functions/_shared/play/fright";
 import { summarizePlay } from "../../src/lib/play/events";
 import {
@@ -483,10 +483,7 @@ test("verified Rules are searchable; contextual victim death and cached narratio
   await death
     .getByRole("button", { name: "Save and exit", exact: true })
     .click();
-  await page
-    .locator("footer")
-    .getByRole("button", { name: "RULES", exact: true })
-    .click();
+  await openFromPlay(page, "RULES");
   await page
     .getByRole("textbox", { name: "Search rules", exact: true })
     .fill("Boiler Room");

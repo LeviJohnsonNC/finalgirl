@@ -253,7 +253,7 @@ export const ScrapbookBook = ({ type, games, initialGameId, onClose, onUpdateGam
                       </div>
 
                       {/* Poster above story on mobile */}
-                      <div className="mb-4 flex justify-center max-h-[240px]">
+                      <div className="mb-4 flex justify-center">
                         {artwork('poster', 'max-h-[240px] w-auto object-contain border-4 border-[hsl(30_20%_25%)] shadow-lg')}
                       </div>
                       <div className="mb-4 flex justify-center">
@@ -275,8 +275,6 @@ export const ScrapbookBook = ({ type, games, initialGameId, onClose, onUpdateGam
                       selectedGameId={null}
                       onSelectGame={handleSelectGame}
                       type={type}
-                      onUpdateGame={onUpdateGame}
-                      onFetchGameDetails={onFetchGameDetails}
                     />
                   )}
                 </div>
@@ -347,8 +345,6 @@ export const ScrapbookBook = ({ type, games, initialGameId, onClose, onUpdateGam
                         selectedGameId={null}
                         onSelectGame={handleSelectGame}
                         type={type}
-                        onUpdateGame={onUpdateGame}
-                        onFetchGameDetails={onFetchGameDetails}
                       />
                     )}
                   </div>

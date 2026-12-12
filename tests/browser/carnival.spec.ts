@@ -1,5 +1,5 @@
 import { test, expect, activeGame, userId } from "./fixtures";
-import { openModule, statusPick, searchPick, undoLatestObservation } from "./play-helpers";
+import { openFromPlay, openModule, statusPick, searchPick, undoLatestObservation } from "./play-helpers";
 import { type PlayEvent } from "../../src/lib/play/events";
 const selection = {
   ...activeGame.selection,
@@ -492,7 +492,7 @@ test("fresh casting marks Carnival setup and searchable owned rules contain the 
       userId,
     ),
   ).toBe(1);
-  await page.getByRole("button", { name: "RULES", exact: true }).click();
+  await openFromPlay(page, 'RULES');
   await page
     .getByRole("textbox", { name: "Search rules", exact: true })
     .fill("Terror Trap tokens");

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { X, Search } from 'lucide-react';
 import { useActiveImages } from '@/hooks/useActiveImages';
+import { castingThumbnail } from '@/lib/castingThumbnail';
 import { castingKillerArt } from '@/lib/castingKillerArt';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import '@/styles/dropdowns.css';
@@ -133,7 +134,7 @@ export const CastingPicker = ({ type, options, onSelect, onClose }: CastingPicke
                       <span className="evidence-card__tick" />
                       {art ? (
                         <img
-                          src={art.src}
+                          src={castingThumbnail(art.src)}
                           style={art.style}
                           alt={option}
                           className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
