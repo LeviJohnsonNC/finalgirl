@@ -14,3 +14,131 @@
 @media (max-width: 639px) {
   .scrapbooks-backdrop { background-position: center, center, 45% center; }
 }
+
+/* Keep the index tabs above the moving rows of photographs. */
+.scrapbook-index {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: #512f24;
+}
+.scrapbook-index-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 4px 9px;
+}
+.scrapbook-index-title h3 { color: #702820; }
+.scrapbook-index-title span {
+  font: bold 12px/1.25 'Courier New', monospace;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.scrapbook-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  padding-left: 12px;
+  background: #fffaf1ad;
+  border: 1px solid #785a4799;
+  border-radius: 3px;
+  color: #4d3024;
+}
+.scrapbook-search input {
+  background: none;
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  color: #30251f;
+  font: 16px/1.2 var(--font-display);
+  outline: none;
+}
+.scrapbook-search input::-webkit-search-cancel-button { display: none; }
+.scrapbook-search input::placeholder { color: #705b4b; }
+.scrapbook-search button { display: grid; place-items: center; width: 44px; height: 44px; }
+.scrapbook-filters {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  margin: 4px 0;
+  border-bottom: 1px solid #785a4766;
+}
+.scrapbook-filters button {
+  min-height: 44px;
+  font: 600 16px/1 var(--font-display);
+  border-bottom: 3px solid transparent;
+}
+.scrapbook-filters button:hover, .scrapbook-search button:hover { background: #78321c0d; }
+.scrapbook-filters button[aria-pressed=true] {
+  border-color: #852b23;
+  color: #78271f;
+  background: linear-gradient(transparent, #9821120f);
+}
+.scrapbook-index .scrapbook-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 11px 9px 0;
+}
+.scrapbook-search:focus-within, .scrapbook-filters button:focus-visible {
+  outline: 2px solid #8d322b;
+  outline-offset: 1px;
+}
+.scrapbook-empty { text-align: center; margin: 24px auto; max-width: 30ch; }
+@media (max-width: 767px) {
+  .scrapbook-index { height: calc(100vh - 32px); height: calc(100dvh - 32px); }
+  .scrapbook-index-title { margin-right: 52px; min-height: 36px; }
+}
+
+@media (min-width: 768px) {
+  .scrapbook-container { width: min(95vw, 100vw - 90px); }
+  .scrapbook-preview { align-items: center; justify-content: center; }
+  .scrapbook-preview figure {
+    width: min(84%, 39dvh, 360px);
+    padding: 10px 10px 15px;
+    background: #faf5eb;
+    transform: rotate(-3deg);
+    color: #412b22;
+    box-shadow: 1px 2px 5px #2f1c1540, 4px 9px 20px #2f1c1530;
+  }
+  .scrapbook-preview figure::before {
+    content: '';
+    position: absolute;
+    left: 32%;
+    top: -11px;
+    width: 36%;
+    height: 24px;
+    transform: rotate(6deg);
+    background: #d8bf8f99;
+    box-shadow: 0 1px 2px #2f1c1520;
+    z-index: 1;
+  }
+  .scrapbook-preview-poster { width: 100%; aspect-ratio: 2/3; object-fit: cover; }
+  .scrapbook-preview figcaption {
+    display: grid;
+    gap: 4px;
+    text-align: center;
+    margin: 12px 0 0;
+    font: 16px/1.1 var(--font-display);
+  }
+  .scrapbook-preview figcaption small {
+    color: #70523c;
+    font: bold 12px/1.25 'Courier New', monospace;
+    text-transform: uppercase;
+  }
+}
+.scrapbook-index .thumbnail-frame { position: relative; }
+.scrapbook-outcome {
+  position: absolute;
+  right: 0;
+  top: 6px;
+  color: #fffaf1;
+  background: #902e27;
+  padding: 3px 6px;
+  font: bold 12px/1.2 'Courier New', monospace;
+  text-transform: uppercase;
+}
+.scrapbook-outcome[data-outcome=won] { background: #205747; }

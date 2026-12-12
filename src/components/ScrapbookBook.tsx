@@ -1,8 +1,8 @@
 import {createPortal} from 'react-dom';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { X, Upload, ArrowLeft } from 'lucide-react';
 import { GameResult } from '@/hooks/useGameHistory';
-import { ScrapbookGrid } from './ScrapbookGrid';
+import { ScrapbookGrid, type ScrapbookBookmark } from './ScrapbookGrid';
 import { ScrapbookStoryPage } from './ScrapbookStoryPage';
 import { ScrapbookArtwork } from './ScrapbookArtwork';
 import { DeleteConfirmModal } from './DeleteConfirmModal';
@@ -73,6 +73,8 @@ const resizeImage = (file: File, maxWidth: number = 1200): Promise<Blob> => {
 export const ScrapbookBook = ({ type, games, initialGameId, onClose, onUpdateGame, onDeleteGame, onFetchGameDetails }: ScrapbookBookProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedGame, setSelectedGame] = useState<GameResult | null>(null);
+  const [bookmark, setBookmark] = useState<ScrapbookBookmark>();
+  const backButton = useRef<HTMLButtonElement>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -92,10 +94,20 @@ export const ScrapbookBook = ({ type, games, initialGameId, onClose, onUpdateGam
     setTimeout(onClose, 800);
   };
 
+  useLayoutEffect(() => {
+    backButton.current?.focus({ preventScroll: true });
+  }, [selectedGame?.id, isMobile]);
+
+  const returnToGrid = () => {
+    selectedIdRef.current = null;
+    setIsLoadingStory(false);
+    setSelectedGame(null);
+  };
+
   const handleDeleteConfirm = async () => {
     if (selectedGame) {
       await onDeleteGame(selectedGame.id);
-      setSelectedGame(null);
+      returnToGrid();
       setShowDeleteConfirm(false);
       toast.success('Record destroyed');
     }
@@ -178,7 +190,8 @@ export const ScrapbookBook = ({ type, games, initialGameId, onClose, onUpdateGam
   };
 
   const coverImage = type === 'finalGirl' ? finalGirlCover : killerCover;
-  const themeClass = type === 'finalGirl' ? 'scrapbook-theme-survivor' : 'scrapbook-theme-killer';
+  const storyType = selectedGame?.outcome === 'won' ? 'finalGirl' : 'killer';
+  const themeClass = (selectedGame ? storyType : type) === 'finalGirl' ? 'scrapbook-theme-survivor' : 'scrapbook-theme-killer';
   const handleGenerated = (id: string, updates: Partial<GameResult>) => {
     onUpdateGame(id, updates);
     setSelectedGame(prev => prev?.id === id ? { ...prev, ...updates } : prev);
@@ -186,6 +199,12 @@ export const ScrapbookBook = ({ type, games, initialGameId, onClose, onUpdateGam
   const artwork = (kind: 'scene' | 'poster', className?: string) => selectedGame && (
     <ScrapbookArtwork key={`${selectedGame.id}:${kind}`} game={selectedGame} kind={kind}
       className={className} loading={isLoadingStory} onGenerated={handleGenerated} />
+  );
+
+  const uploadButton = (
+    <button className="back-to-grid text-xs" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+      <Upload className="inline w-3 h-3 mr-1" />{isUploading ? 'Uploading...' : 'Upload poster'}
+    </button>
   );
 
   return createPortal(
@@ -210,7 +229,7 @@ export const ScrapbookBook = ({ type, games, initialGameId, onClose, onUpdateGam
           className={
             isMobile
               ? 'fixed top-4 right-4 z-[60] p-2 rounded-full bg-background/80 backdrop-blur border border-border text-foreground shadow-lg'
-              : 'absolute -top-12 right-0 sm:top-4 sm:-right-12 z-50 p-2 text-muted-foreground hover:text-foreground transition-colors'
+              : 'absolute top-4 -right-10 z-50 p-2 text-muted-foreground hover:text-foreground transition-colors'
           }
         >
           <X className="w-6 h-6" />
@@ -229,140 +248,68 @@ export const ScrapbookBook = ({ type, games, initialGameId, onClose, onUpdateGam
 
           {/* Inside Pages */}
           <div className={`scrapbook-pages ${isOpen || isMobile ? 'pages-visible' : ''}`}>
-            {/* Polaroid - only on desktop */}
-            {!isMobile && selectedGame && <div className="scrapbook-polaroid">
-              <div className="polaroid-clip" />
-              <div className="polaroid-frame">{artwork('scene', 'polaroid-image')}<span className="polaroid-caption">EVIDENCE</span></div>
-            </div>}
-
-            {isMobile ? (
-              /* ===== MOBILE: Single column layout ===== */
-              <div className="scrapbook-page scrapbook-page-right w-full">
-                <div className="page-content">
-                  {selectedGame ? (
+            {!selectedGame ? (
+              <ScrapbookGrid games={games} type={type} bookmark={bookmark} isMobile={isMobile}
+                onSelectGame={(game, position) => {
+                  setBookmark(position);
+                  void handleSelectGame(game);
+                }} />
+            ) : (
+              <>
+                {!isMobile && (
+                  <>
+                    <div className="scrapbook-polaroid">
+                      <div className="polaroid-clip" />
+                      <div className="polaroid-frame">{artwork('scene', 'polaroid-image')}<span className="polaroid-caption">EVIDENCE</span></div>
+                    </div>
+                    <div className="scrapbook-page scrapbook-page-left">
+                      <div className="page-content">
+                        <div className="poster-display">
+                          {artwork('poster', 'w-full h-full object-contain')}
+                          {uploadButton}
+                          <div className="poster-info">
+                            <p className="type-caption">{selectedGame.finalGirl}</p>
+                            <p className="type-caption text-muted-foreground">vs {selectedGame.killer}</p>
+                            <p className="type-caption text-muted-foreground">{selectedGame.location}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+                <div className="scrapbook-page scrapbook-page-right">
+                  <div className="page-content">
                     <div className="story-display">
-                      {/* Back button row */}
                       <div className="flex items-center mb-3">
-                        <button
-                          onClick={() => { selectedIdRef.current = null; setIsLoadingStory(false); setSelectedGame(null); }}
-                          className="back-to-grid flex items-center gap-1"
-                        >
+                        <button ref={backButton} onClick={returnToGrid} className="back-to-grid flex items-center gap-1">
                           <ArrowLeft className="w-3 h-3" />
                           Back to Grid
                         </button>
                       </div>
-
-                      {/* Poster above story on mobile */}
-                      <div className="mb-4 flex justify-center">
-                        {artwork('poster', 'max-h-[240px] w-auto object-contain border-4 border-[hsl(30_20%_25%)] shadow-lg')}
-                      </div>
-                      <div className="mb-4 flex justify-center">
-                        {artwork('scene', 'max-h-[180px] w-auto object-contain rounded-sm shadow-md')}
-                      </div>
-                      <button className="back-to-grid text-xs" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
-                        <Upload className="inline w-3 h-3 mr-1" />{isUploading ? 'Uploading...' : 'Upload poster'}
-                      </button>
-
+                      {isMobile && (
+                        <>
+                          <div className="mb-4 flex justify-center">
+                            {artwork('poster', 'max-h-[240px] w-auto object-contain border-4 border-[hsl(30_20%_25%)] shadow-lg')}
+                          </div>
+                          <div className="mb-4 flex justify-center">
+                            {artwork('scene', 'max-h-[180px] w-auto object-contain rounded-sm shadow-md')}
+                          </div>
+                          {uploadButton}
+                        </>
+                      )}
                       {isLoadingStory ? (
                         <p className="type-label text-muted-foreground text-center py-6 animate-pulse">Recovering full case file...</p>
                       ) : (
-                        <ScrapbookStoryPage game={selectedGame} type={type} onDelete={() => setShowDeleteConfirm(true)} />
+                        <ScrapbookStoryPage game={selectedGame} type={storyType} onDelete={() => setShowDeleteConfirm(true)} />
                       )}
                     </div>
-                  ) : (
-                    <ScrapbookGrid
-                      games={games}
-                      selectedGameId={null}
-                      onSelectGame={handleSelectGame}
-                      type={type}
-                    />
-                  )}
-                </div>
-              </div>
-            ) : (
-              /* ===== DESKTOP: Two-page spread ===== */
-              <>
-                {/* Left Page - Poster Display */}
-                <div className="scrapbook-page scrapbook-page-left">
-                  <div className="page-content">
-                    {selectedGame ? (
-                      <div className="poster-display">
-                        {artwork('poster', 'w-full h-full object-contain')}
-                        <button className="back-to-grid text-xs" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
-                          <Upload className="inline w-3 h-3 mr-1" />{isUploading ? 'Uploading...' : 'Upload poster'}
-                        </button>
-                        {/* Hidden file input */}
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={handleFileInputChange}
-                          className="hidden"
-                        />
-                        <div className="poster-info">
-                          <p className="type-caption">{selectedGame.finalGirl}</p>
-                          <p className="type-caption text-muted-foreground">
-                            vs {selectedGame.killer}
-                          </p>
-                          <p className="type-caption text-muted-foreground">
-                            {selectedGame.location}
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="empty-page">
-                        <p className="type-label text-muted-foreground text-center px-4">
-                          Select a story from the grid to view its poster
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right Page - Grid or Story */}
-                <div className="scrapbook-page scrapbook-page-right">
-                  <div className="page-content">
-                    {selectedGame ? (
-                      <div className="story-display">
-                        {/* Back button row */}
-                        <div className="flex justify-between items-center mb-2">
-                          <button
-                            onClick={() => { selectedIdRef.current = null; setIsLoadingStory(false); setSelectedGame(null); }}
-                            className="back-to-grid"
-                          >
-                            ← Back to Grid
-                          </button>
-                        </div>
-                        {isLoadingStory ? (
-                          <p className="type-label text-muted-foreground text-center py-6 animate-pulse">Recovering full case file...</p>
-                        ) : (
-                          <ScrapbookStoryPage game={selectedGame} type={type} onDelete={() => setShowDeleteConfirm(true)} />
-                        )}
-                      </div>
-                    ) : (
-                      <ScrapbookGrid
-                        games={games}
-                        selectedGameId={null}
-                        onSelectGame={handleSelectGame}
-                        type={type}
-                      />
-                    )}
                   </div>
                 </div>
               </>
             )}
           </div>
 
-          {/* Hidden file input for mobile */}
-          {isMobile && (
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileInputChange}
-              className="hidden"
-            />
-          )}
+          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileInputChange} className="hidden" />
 
           {/* Back Cover (static) */}
           <div className="scrapbook-back" />

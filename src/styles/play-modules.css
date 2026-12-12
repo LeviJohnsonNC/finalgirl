@@ -132,3 +132,38 @@
   .play-module-heading::before {left:-10px}
   .play-module-panel[data-module] .play-module-summary {font-size:11px}
 }
+
+/* Keep the rulebook a sibling of the disclosure, accessible while collapsed. */
+.play-module-entry {
+  min-width: 0;
+  position: relative;
+}
+.play-module-rules {
+  position: absolute;
+  top: 14px;
+  right: 39px;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #f4dbb7;
+  background: #211512e8;
+  border: 1px solid #ab856b99;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px #170e0c, 0 2px 6px #0006;
+  font: 600 11px/1 Georgia, serif;
+}
+.play-module-rules:hover { background: #47271d; border-color: #edbf91; }
+.play-module-rules:focus-visible { outline: 2px solid #f3bd8b; outline-offset: 2px; }
+.play-module-rules + .play-module-panel > summary .play-module-disclosure {
+  align-self: flex-start;
+  margin-top: 40px;
+}
+@media (max-width: 639px) {
+  .play-module-rules { right: 24px; }
+  .play-module-entry:has([data-module="intruders"]) .play-module-rules { right: 12px; }
+}

@@ -746,7 +746,7 @@ export function PlayScreen(props: PlayScreenProps) {
                     })
                   }
                   onBlur={event => {
-                    if (!event.relatedTarget?.closest('.play-navigation')) saveMoment();
+                    if (!event.relatedTarget?.closest('.play-navigation, .play-module-rules, [data-play-rules]')) saveMoment();
                   }}
                   maxLength={240}
                 />

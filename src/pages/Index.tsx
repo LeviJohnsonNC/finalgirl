@@ -17,7 +17,7 @@ import { getFinalGirlHealth } from '@/data/finalGirlHealth';
 import { observedFinalGirlMaxHealth } from '@/data/finalGirlReferences';
 import {trackedOutcome} from '@/lib/play/outcome';
 import { usePlaySessionSync } from '@/hooks/play/usePlaySessionSync';
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Marquee } from '@/components/Marquee';
 import { AppHeader } from '@/components/AppHeader';
@@ -135,10 +135,26 @@ const IndexContent = () => {
     else toast.success('Game discarded.');
   };
 
-  // Scroll to top when page changes
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [currentPage]);
+  // A full rulebook lookup is a detour. Keep the exact Play tree (including
+  // nested disclosures, unsaved inputs and the mobile portal) until Back.
+  const inPlay = currentPage === 'nowPlaying' && activeGame?.playMode;
+  const [ruleVisit, setRuleVisit] = useState<{ owner: string; id: string; top: number } | null>(null);
+  const samePlay = ruleVisit && ruleVisit.owner === owner && ruleVisit.id === activeGame?.id && activeGame.playMode;
+  const playUnderRules = Boolean(currentPage === 'rules' && samePlay);
+  const footerRef = useRef<HTMLElement>(null);
+  const lastPage = useRef(currentPage);
+  useLayoutEffect(() => {
+    if (currentPage === lastPage.current) return;
+    lastPage.current = currentPage;
+    const returning = inPlay && samePlay && ruleVisit;
+    window.scrollTo(0, returning ? returning.top : 0);
+    if (returning) {
+      const target = window.matchMedia('(max-width: 767px)').matches
+        ? '.play-navigation button[aria-haspopup="dialog"]' : '[data-play-rules]';
+      footerRef.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
+    }
+    if (currentPage !== 'rules') setRuleVisit(null);
+  }, [currentPage, inPlay, ruleVisit, samePlay]);
 
   // Warm likely-next page chunks while the marquee idles
   useEffect(() => {
@@ -442,7 +458,6 @@ const IndexContent = () => {
   // the docked outcome bar) has to know how tall it is. It is not a constant —
   // safe-area insets and the type scale both move it — so publish the measured
   // height instead of leaving magic numbers scattered across components.
-  const footerRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = footerRef.current;
     if (!el) return;
@@ -486,8 +501,8 @@ const IndexContent = () => {
     );
   }
 
-  const renderPage = () => {
-    switch (currentPage) {
+  const renderPage = (page = currentPage) => {
+    switch (page) {
       case 'nowPlaying':
         if (gameSelection) {
           return (
@@ -591,7 +606,6 @@ const IndexContent = () => {
   const isScrapbookOpen = currentPage === 'scrapbooks';
   const isNarrationPage = (currentPage === 'nowPlaying' && !activeGame?.playMode) || currentPage === 'ending';
   const isGameSession = currentPage === 'nowPlaying' || currentPage === 'outcome' || currentPage === 'ending';
-  const inPlay = currentPage === 'nowPlaying' && activeGame?.playMode;
   const backButton = canGoBack ? (
     <button
       onClick={currentPage === 'ending' ? handleEditRecord : goBack}
@@ -621,7 +635,12 @@ const IndexContent = () => {
       <span className="hidden sm:inline">COLLECTION</span>
     </button>
     <button
-      onClick={() => setCurrentPage('rules')}
+      data-play-rules={inPlay || undefined}
+      onPointerDown={event => { if (inPlay) event.currentTarget.focus({ preventScroll: true }); }}
+      onClick={() => {
+        if (inPlay) setRuleVisit({ owner, id: activeGame.id, top: window.scrollY });
+        setCurrentPage('rules');
+      }}
       aria-label="RULES"
       aria-current={currentPage === 'rules' ? 'page' : undefined}
       className="type-caption text-muted-foreground hover:text-amber-400 transition-colors flex items-center gap-1 sm:gap-1.5 min-h-[44px] px-1 sm:px-2"
@@ -715,7 +734,11 @@ const IndexContent = () => {
       <main className={isNarrationPage ? "narration-main relative z-10" : "container min-[1600px]:max-w-[min(92vw,1680px)] mx-auto px-3 sm:px-4 pt-24 sm:pt-32 pb-28 relative z-10"}>
         <Suspense fallback={<PageLoading />}>
           {activeGame && currentPage !== activeGame.phase && resumeNotice}
-          {cloudPlay.conflict && cloudNotice}{renderPage()}
+          {cloudPlay.conflict && cloudNotice}
+          {currentPage === 'nowPlaying' || playUnderRules
+            ? <div hidden={playUnderRules}>{renderPage('nowPlaying')}</div>
+            : renderPage()}
+          {playUnderRules && <Suspense fallback={<PageLoading />}><Rules /></Suspense>}
         </Suspense>
       </main>
 
@@ -727,18 +750,20 @@ const IndexContent = () => {
         ref={footerRef}
         className="app-footer fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur border-t border-border py-2 z-50 safe-area-bottom"
       >
-        {inPlay && (
-          <nav className="play-navigation" aria-label="Play shortcuts">
+        {(inPlay || playUnderRules) && (
+          <nav className="play-navigation" aria-label="Play shortcuts" hidden={playUnderRules}>
             <div id="play-shortcuts" />
-            <Popover>
+            {inPlay && <Popover>
               <PopoverTrigger asChild>
-                <button type="button"><Ellipsis size={19} aria-hidden="true" />More</button>
+                <button type="button" onPointerDown={event => event.currentTarget.focus({ preventScroll: true })}>
+                  <Ellipsis size={19} aria-hidden="true" />More
+                </button>
               </PopoverTrigger>
               <PopoverContent className="play-more" aria-label="App navigation" side="top" align="end" sideOffset={14}>
                 {backButton}
                 {globalLinks}
               </PopoverContent>
-            </Popover>
+            </Popover>}
           </nav>
         )}
         <div className={`container mx-auto px-3 sm:px-4 items-center justify-between ${inPlay ? 'hidden md:flex' : 'flex'}`}>

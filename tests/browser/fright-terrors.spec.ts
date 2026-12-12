@@ -469,6 +469,6 @@ test("Crucifix Terror scenes use historical Minor context, cache and narrate; ne
     .fill("Endless Sleep");
   await page.getByRole("tab", { name: "Special Rules", exact: true }).click();
   await expect(
-    page.getByText("Minor Dark Powers", { exact: true }),
+    page.getByRole("heading", { name: "Minor Dark Powers", exact: true }),
   ).toBeVisible();
 });

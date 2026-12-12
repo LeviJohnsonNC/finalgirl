@@ -12,6 +12,7 @@ interface SpecialRulesModalProps {
   killer: string;
   location: string;
   children: ReactNode;
+  playOwner?: EntityRuleModule['kind'];
 }
 
 function findModule(name: string, kind: 'killer' | 'location'): EntityRuleModule | undefined {
@@ -26,16 +27,16 @@ function getApplicableSpecialRules(killer: string, location: string) {
   );
 }
 
-export const SpecialRulesModal = ({ killer, location, children }: SpecialRulesModalProps) => {
+export const SpecialRulesModal = ({ killer, location, children, playOwner }: SpecialRulesModalProps) => {
   const modules = getApplicableSpecialRules(killer, location);
-  const [activeKind, setActiveKind] = useState(modules[0]?.kind);
-  const [view, setView] = useState("setup");
+  const [activeKind, setActiveKind] = useState(playOwner ?? modules[0]?.kind);
+  const [view, setView] = useState(playOwner ? 'rules' : 'setup');
   const topicPrefix = useId();
   const readerRef = useRef<HTMLDivElement>(null);
   const jumpMenuOpen = useRef(false);
   const pendingTopic = useRef<string | null>(null);
   const active = modules.find((m) => m.kind === activeKind) ?? modules[0];
-  if (!active) return null;
+  if (!active || (playOwner && !modules.some(m => m.kind === playOwner))) return null;
 
   const { chapter, sections: [setup, rules] } = buildEntityChapter(active, '');
   const showSetup = setup.body.length > 0;
@@ -64,7 +65,13 @@ export const SpecialRulesModal = ({ killer, location, children }: SpecialRulesMo
   }
 
   return (
-    <Dialog>
+    <Dialog onOpenChange={open => {
+      // Play always opens the requested panel. Story remembers the last page.
+      if (open && playOwner) {
+        setActiveKind(playOwner);
+        setView('rules');
+      }
+    }}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="special-rules-dialog rule-reader-theme" aria-describedby={undefined}>
         <header className="special-rules-header" data-kind={active.kind}>

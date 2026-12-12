@@ -204,7 +204,7 @@ const Scrapbooks = ({ focusGameId, onFocusHandled }: ScrapbooksProps) => {
       {openBook && (
         <ScrapbookBook
           type={openBook}
-          games={openBook === 'finalGirl' ? wonGames : lostGames}
+          games={gameHistory}
           initialGameId={focusGameId}
           onClose={handleCloseBook}
           onUpdateGame={updateGame}

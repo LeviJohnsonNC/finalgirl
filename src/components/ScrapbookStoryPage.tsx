@@ -3,7 +3,7 @@ import { summarizePlay } from '@/lib/play/events';
 import {RecordedDeathScenes} from '@/components/play/RecordedDeathScenes';
 import { PlayTimeline } from '@/components/play/PlayTimeline';
 import { GameResult } from '@/hooks/useGameHistory';
-import { format } from 'date-fns';
+import { format, isValid } from 'date-fns';
 import { getLegacyFinalGirlHealth } from '@/data/finalGirlHealth';
 import { renderStoryText } from '@/lib/textFormatting';
 
@@ -28,7 +28,7 @@ export const ScrapbookStoryPage = ({
       {/* Date Header */}
       <div className="mb-1">
         <div className="story-date">
-          {format(new Date(game.timestamp), 'MMMM d, yyyy')}
+          {isValid(game.timestamp) ? format(game.timestamp, 'MMMM d, yyyy') : 'Undated'}
         </div>
       </div>
 
