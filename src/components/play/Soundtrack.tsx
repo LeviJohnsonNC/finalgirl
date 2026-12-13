@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { CassetteTape, Play, Square, Volume1 } from 'lucide-react';
+import { CassetteTape, Square, Volume1 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { narrationActive, subscribeToNarration } from '@/lib/play/narrationCoordinator';
@@ -131,17 +131,17 @@ function Deck({ killer, location, hidden, rescueId, rescueActive, health, horror
   }, [player, hidden, failed]);
 
   return (
-    <section className="play-score" aria-label="Soundtrack" data-active={!!player}>
+    <section className="play-score" aria-label="Soundtrack">
       <button type="button" onClick={toggle} aria-label={player ? 'Stop soundtrack' : 'Play soundtrack'}
         onPointerDown={event => event.currentTarget.focus({ preventScroll: true })}>
-        <CassetteTape size={22} strokeWidth={1.6} aria-hidden />
+        <CassetteTape size={16} aria-hidden />
         {player ? (
           <span className="score-title">
             {track.scene.title}
             <small>{!volume ? 'Muted' : narrating ? 'Narration' : relief ? 'Rescue' : mix.label}</small>
           </span>
         ) : 'Soundtrack'}
-        {player ? <Square size={12} fill="currentColor" aria-hidden /> : <Play size={12} fill="currentColor" aria-hidden />}
+        {player && <Square className="score-stop" size={12} fill="currentColor" aria-hidden />}
       </button>
       {player && (
         <label>
