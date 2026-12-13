@@ -80,7 +80,7 @@
     position: absolute;
     right: 11px;
     bottom: 11px;
-    width: 28px;
-    height: 28px;
+    --disclosure-size: 28px;
+    width: var(--disclosure-size);
   }
 }

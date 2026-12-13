@@ -17,28 +17,28 @@
   gap: 8px;
   margin-left: auto;
 }
-.play-workspace .play-heading nav > button {
-  border: 10px solid transparent;
-  border-image: url('../assets/play/states/frame-neutral.webp') 40 fill / 12px stretch;
-  background: none;
+.play-workspace :is(.play-heading nav > button, .play-score > button, .play-module-rules, .play-score > label) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 3px 9px;
+  border: 6px solid transparent;
+  border-image: url('../assets/play/states/frame-neutral.webp') 40 fill / 8px stretch;
   border-radius: 0;
+  background: none;
   backdrop-filter: none;
   color: #f0e6ce;
+  font: 400 16px/1.1 'IM Fell English', Georgia, serif;
+  white-space: nowrap;
   text-shadow: 0 2px 2px #000, 0 1px #332817;
   box-shadow: 0 4px 9px #0008;
 }
-.play-workspace .play-heading nav > button {
-  min-height: 40px;
+.play-workspace :is(.play-heading nav > button, .play-score > button, .play-module-rules) {
   flex: 0 0 auto;
-  border-width: 6px;
-  border-image-width: 8px;
-  padding: 3px 9px;
-  justify-content: center;
-  font: 400 16px/1.1 'IM Fell English', Georgia, serif;
-  gap: 5px;
-  white-space: nowrap;
 }
-.play-workspace .play-heading nav > button svg {
+.play-workspace :is(.play-heading nav > button, .play-score, .play-module-rules) svg {
   width: 16px;
   height: 16px;
   stroke-width: 1.7;
@@ -52,7 +52,7 @@
   width: 40px;
   padding: 4px;
 }
-.play-workspace .play-heading button:hover:not(:disabled) { filter: brightness(1.16); }
+.play-workspace :is(.play-heading button, .play-module-rules):hover:not(:disabled) { filter: brightness(1.16); }
 .play-workspace button:focus-visible {
   outline: 2px solid #e4cca0;
   outline-offset: 3px;
@@ -375,7 +375,7 @@
 }
 @media (max-width: 639px) {
   .play-workspace .play-heading nav { width: 100%; margin-top: 16px; gap: 4px; justify-content: flex-start; flex-wrap: wrap; }
-  .play-workspace .play-heading nav > button { font-size: 15px; min-height: 44px; padding: 2px; gap: 4px; border-width: 5px; border-image-width: 7px; }
+  .play-workspace :is(.play-heading nav > button, .play-score > button, .play-module-rules, .play-score > label) { font-size: 15px; min-height: 44px; padding: 2px; gap: 4px; border-width: 5px; border-image-width: 7px; }
   .play-workspace .play-heading nav > .session-options-trigger { width: 44px; flex-basis: 44px; }
   .play-workspace .play-state-grid,
   .play-workspace .play-track-more[data-healthless=true] .play-state-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -390,8 +390,8 @@
 }
 @media (max-width: 359px) {
   /* Leave room for wider fallback glyphs and platform font metrics at 320px. */
-  .play-workspace .play-heading nav > button { font-size: 14px; gap: 3px; padding-inline: 0; border-width: 4px; border-image-width: 6px; }
-  .play-workspace .play-heading nav > button svg { width: 14px; height: 14px; }
+  .play-workspace :is(.play-heading nav > button, .play-score > button, .play-module-rules, .play-score > label) { font-size: 14px; gap: 3px; padding-inline: 0; border-width: 4px; border-image-width: 6px; }
+  .play-workspace :is(.play-heading nav > button, .play-score, .play-module-rules) svg { width: 14px; height: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .play-workspace .play-moment-choices button > img { transition: none; }
