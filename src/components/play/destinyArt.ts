@@ -11,6 +11,6 @@ export function destinyArt(id: string, thumb = false): ModuleArt {
   return {
     src: photos[key + (thumb ? '-thumb.webp' : '.webp')],
     fit: 'slice',
-    position: id === 'banner' ? '72% 55%' : '50% 44%',
+    position: id === 'banner' ? '72% 55%' : id === 'coaster' ? '50% 19%' : '50% 44%',
   };
 }

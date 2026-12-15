@@ -5,7 +5,7 @@ import { freshPesadilla } from '../../../supabase/functions/_shared/play/pesadil
 import { VolkarControls } from './VolkarControls';
 import { volkarArt } from './volkarArt';
 import { VOLKAR, huntLabel } from '../../../supabase/functions/_shared/play/volkar';
-import { DESTINY, destinySummary } from '@/lib/play/destiny';
+import { DESTINY, destinyOrder, destinySummary } from '@/lib/play/destiny';
 import { destinyArt } from './destinyArt';
 import { DestinyControls } from './DestinyControls';
 import { HELLSCAPE, HELLSCAPE_MODULE, HELLSCAPE_PEOPLE } from "../../../supabase/functions/_shared/play/hellscape";
@@ -112,6 +112,7 @@ import { FrightControls } from "./FrightControls";
 export interface ControlsProps {
   blocked?: boolean;
   birdsRequired?: BirdsTarget;
+  destinyOrder?: string;
   mission?: string | null;
   falconwoodFresh?: boolean;
   stationFresh?: boolean;
@@ -182,7 +183,8 @@ export const moduleDefinitions: Definition[] = [
   }},
  {id:'volkar',owner:'killer',match:VOLKAR,title:VOLKAR,art:volkarArt('banner'),capabilities:['reveals','minor-power'],Controls:VolkarControls,summary:(state,props)=>huntLabel(state.hunt ?? (props?.volkarFresh && !props.events.length ? "concealed" : undefined))},
  {id:'destiny',owner:'killer',match:DESTINY,title:DESTINY,art:destinyArt('banner'),
-  capabilities:['character','minor-effect','reveals'],Controls:DestinyControls,summary:destinySummary},
+  capabilities:['character','minor-effect','reveals'],Controls:DestinyControls,
+  summary:(state, props) => [destinyOrder(props?.destinyOrder)?.name, destinySummary(state)].filter(Boolean).join(" · ")},
  {id:'podarchs', owner:'killer', match:PODARCHS, title:PODARCHS, art:podarchArt('banner'), capabilities:['objective','reveals','minor-effect'], Controls:PodarchControls,
   summary:(_fields,props)=>podarchBehavior(summarizePlay(props?.events ?? []).bloodlust)},
  {id:MORT_MODULE,owner:'killer',match:MORT,title:MORT,art:{src:mortBanner,position:'74% 36%'},capabilities:['reveals'],Controls:MortControls,

@@ -83,6 +83,7 @@ export interface GameResult {
   finalGirl: string;
   setupScenario?: string | null;
   startingEvent?: string | null;
+  destinyOrder?: string;
   /**
    * Falconwood only: the Mission drawn for this game. Carried in memory for the
    * current session (and folded into gameHighlights on the results form) — it

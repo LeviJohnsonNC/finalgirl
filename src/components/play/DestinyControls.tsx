@@ -9,6 +9,8 @@ import {
   FRIENDS,
   destinyObservation,
   destinyParent,
+  destinyOrder,
+  friendLabel,
   fateLabels,
   type DestinyChoice,
 } from '@/lib/play/destiny';
@@ -39,7 +41,8 @@ function Portrait({
   entries: ReturnType<typeof summarizePlay>['entries'];
   fields: ReturnType<typeof moduleState>;
 }) {
-  const { id: subject, name } = person;
+  const { id: subject, firstName } = person;
+  const name = friendLabel(person);
   const { record, message } = useModuleRecord(events, onEvent);
   const [pairing, setPairing] = useState(false);
   const [open, setOpen] = useState(false);
@@ -69,9 +72,9 @@ function Portrait({
         <IllustratedTile
           className="destiny-face"
           art={photo(subject, fate, true)}
-          title={name}
+          title={firstName}
           data-fate={fate}
-          status={status}
+          status={person.name + '\n' + status}
           aria-label={name + ' · ' + status}
         />
       </DialogTrigger>
@@ -84,13 +87,13 @@ function Portrait({
         {fate === 'killed' && paired && (
           <div className="destiny-linked">
             <ModuleArtwork art={photo(paired.id, 'limbo', true)} />
-            <span>Wrong order · {paired.name} in Limbo</span>
+            <span>Wrong order · {friendLabel(paired)} in Limbo</span>
           </div>
         )}
         {message && <p role="alert">{message}</p>}
         {pairing && unresolved ? (
           <>
-            <p>Record {name} killed (+1). Who goes to Limbo?</p>
+            <p>Record {firstName} killed (+1). Who goes to Limbo?</p>
             <div className="destiny-pairs">
               {partners.map((p) => (
                 <button
@@ -99,7 +102,7 @@ function Portrait({
                   onClick={() => save({ op: 'wrong', subject, other: p.id })}
                 >
                   <ModuleArtwork art={photo(p.id, undefined, true)} />
-                  {p.name}
+                  {friendLabel(p)}
                 </button>
               ))}
             </div>
@@ -185,6 +188,7 @@ function Portrait({
 
 export function DestinyControls(props: ControlsProps) {
   const { events, onEvent, blocked } = props;
+  const order = destinyOrder(props.destinyOrder);
   const { entries } = summarizePlay(events);
   const fields = moduleState(entries, DESTINY_MODULE);
   const [more, setMore] = useState(false);
@@ -197,6 +201,16 @@ export function DestinyControls(props: ControlsProps) {
   };
   return (
     <div className="destiny-controls">
+      {order && (
+        <figure className="destiny-order">
+          <ModuleArtwork art={destinyArt(order.id)} />
+          <figcaption>
+            <small>Death Order</small>
+            <strong>{order.name}</strong>
+            <span>Destiny symbol · {order.effect}</span>
+          </figcaption>
+        </figure>
+      )}
       <section data-module-control="character" aria-label="Fated Victims" className="destiny-roster">
         {FRIENDS.map((person) => (
           <Portrait key={person.id} {...props} person={person} entries={entries} fields={fields} />

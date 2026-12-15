@@ -1,3 +1,4 @@
+import { DESTINY, FRIENDS } from './destiny.ts';
 import { PESADILLA } from './pesadillaCatalog.ts';
 import { pesadillaOwnsLog } from './pesadilla.ts';
 import {volkarOwnsLog} from './volkar.ts';
@@ -51,7 +52,7 @@ export function deathFacts(
 ) {
   if (!pesadillaOwnsLog(selection,events)) return null;
   if ((selection.location !== HELLSCAPE || selection.killer === BIRDS) && events.some(event => event.moduleData?.module === HELLSCAPE_MODULE)) return null;
-  if (selection.killer !== 'Destiny' && events.some(e=>e.destinyAction)) return null;
+  if (selection.killer !== DESTINY && events.some(e=>e.destinyAction)) return null;
   if (selection.killer !== RAZORFACE && events.some(event => event.moduleData?.module === RAZORFACE_MODULE)) return null;
   if(!birdsLogBelongsTo(selection.killer,events) || !validPlayLog(events) || !volkarOwnsLog(selection.killer,events,selection.finalGirl) || !podarchOwnsLog(selection.killer,events,selection.location) || !conOwnsLog(selection.location,selection.killer,events) || !wolfeOwnsLog(selection.location,events) || !ratchetLogBelongsTo(selection.killer, events) || !mortOwnsLog(selection.killer,events,selection.location))return null;
   if (selection.location !== STATION && events.some(e=>e.stationReference || e.moduleData?.module===STATION_MODULE)) return null;
@@ -147,7 +148,7 @@ export function deathFacts(
     const facts = slayerFacts(moduleState(historical, SLAYER_MODULE));
     if (facts) context = {...context, slayer: {facts: facts + " These positions do not establish the dimension of the Victim who died."}};
   }
-  if (selection.killer === 'Destiny') {
+  if (selection.killer === DESTINY) {
     // Freeze only the new owner context. Keep legacy Location fingerprints intact.
     if (context?.destiny) delete context.destiny;
     const prefix=summarizePlay(events.slice(0,events.findIndex(item=>item.id===eventId)+1)).entries;
@@ -272,7 +273,19 @@ export async function deathSignature(facts: DeathFacts, profile: "current" | "le
 }
 /** Authorize only canonical saved-fact identities, including pre-profile scenes. */
 export async function deathSignatures(facts: DeathFacts): Promise<string[]> {
-  return [...new Set(await Promise.all([deathSignature(facts), deathSignature(facts, "legacy")]))];
+  const signatures = [await deathSignature(facts)];
+  if (facts.killer === "Dr. Fright") signatures.push(await deathSignature(facts, "legacy"));
+  // Before the Destiny module, the server recorded the role and location context
+  // but had no Fated Victim tracker. Match only that exact historical projection.
+  if (facts.killer === DESTINY && facts.moduleContext?.destiny &&
+      FRIENDS.some(p => p.name === facts.victim && facts.moduleContext?.destiny?.[p.id] === 'killed')) {
+    const legacy = { ...facts, moduleContext: { ...facts.moduleContext } };
+    delete legacy.moduleContext.destiny;
+    signatures.push(await deathSignature({
+      ...legacy, moduleContext: Object.keys(legacy.moduleContext).length ? legacy.moduleContext : undefined,
+    }));
+  }
+  return signatures;
 }
 /** Only names already verified in the owner's Buddyland board/cards. Other boards accept free text. */
 export const deathRooms: Record<string, readonly string[]> = {

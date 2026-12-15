@@ -1,13 +1,15 @@
+import { DESTINY, destinyStory } from '@/lib/play/destiny';
 import { OPENING_DIRECTIONS, randomOpeningTake } from '../../supabase/functions/_shared/narrativeStyle';
 import { getKillerNarrativeRules } from '@/data/killerSpecialRules';
 import { getEntityPromptContext } from '@/data/rules/moduleRules';
 
 /** Keep each owner's full guidance in its own bounded API field. */
-export function getStoryRequestRules(killer: string, location: string) {
+export function getStoryRequestRules(killer: string, location: string, orderId?: string) {
   const killerContext = getEntityPromptContext(killer);
   const locationContext = getEntityPromptContext(location);
   return {
     killerRules: [
+      killer === DESTINY && destinyStory(orderId),
       getKillerNarrativeRules(killer),
       killerContext?.rulesSummary,
       killerContext?.narrativeGuidance,

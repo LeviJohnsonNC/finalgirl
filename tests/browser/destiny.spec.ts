@@ -1,3 +1,5 @@
+import { deathFacts, deathSignature } from '../../src/lib/play/death';
+import { ORDERS } from '../../src/lib/play/destiny';
 import { activeGame, expect, test, userId } from './fixtures';
 import { openFromPlay, chooseKillerCard, searchPick, openHistory, openModule, openMinorPowers } from './play-helpers';
 import { newPlayEvent, summarizePlay, type PlayEvent } from '../../src/lib/play/events';
@@ -38,6 +40,7 @@ test('Fated Victims remember one wrong order across reload', async ({ page, arch
   await openModule(page, 'destiny');
   const panel = page.locator('[data-module=destiny]');
   await expect(panel.locator('.destiny-face')).toHaveCount(5);
+  await expect(panel.locator('.destiny-order')).toHaveCount(0);
   await shot('friends');
   await panel.getByRole('button', { name: /Rebel · Unrecorded/ }).click();
   const dialog = page.getByRole('dialog');
@@ -228,12 +231,13 @@ test('A portrait death can be narrated and reopened without a second casualty', 
 }, info) => {
   archive.autoImages = true;
   await archive.install(page, {
-    draft: { ...activeGame, selection, playMode: true, coreTrackersVersion: 1 },
+    draft: { ...activeGame, selection: { ...selection, destinyOrder: 'highway' }, playMode: true, coreTrackersVersion: 1 },
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'RESUME GAME', exact: true }).click();
   await openModule(page, 'destiny');
-  await page.getByRole('button', { name: /Varsity jacket ·/ }).click();
+  await expect(page.locator('.destiny-order')).toContainText('Highway to Hell');
+  await page.getByRole('button', { name: /Marcus · Varsity jacket ·/ }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByText('+1 Killed').click();
   await dialog.getByRole('button', { name: 'Gruesome Death' }).click();
@@ -246,10 +250,17 @@ test('A portrait death can be narrated and reopened without a second casualty', 
   await dialog.getByRole('button', { name: 'Gruesome Death', exact: true }).click();
   await expect(dialog.getByRole('status').filter({ hasText: 'Scene unavailable.' })).toBeVisible();
   archive.failDeaths = false;
+  if (info.project.name === 'mobile') {
+    const log = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).playEvents as PlayEvent[], key);
+    const facts = deathFacts(selection, log, log.find(e => e.kind === 'killed')!.id)!;
+    // Simulate the pre-Destiny function, with no tracker data in its fingerprint.
+    archive.deathSignatureOverride = await deathSignature({ ...facts, moduleContext: undefined });
+  }
   await dialog.getByRole('button', { name: 'Gruesome Death', exact: true }).click();
   await expect(dialog.getByRole('region', { name: 'Generated death scene' })).toContainText(
     archive.deathText,
   );
+  await expect(dialog).not.toContainText('different saved details');
   await dialog.getByRole('button', { name: 'Narrate death scene', exact: true }).click();
   await expect.poll(() => archive.calls.includes('narrate-story')).toBe(true);
   await dialog.getByRole('button', { name: 'Save and exit', exact: true }).click();
@@ -343,12 +354,19 @@ for (const girl of ['Gabrielle', 'Laurie'])
     await page.getByRole('button', { name: 'View ' + girl + ' info', exact: true }).click();
     await expect(page.getByRole('dialog').locator('.girl-ability')).toHaveCount(1);
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Press Play', exact: true }).click();
+    const play = page.getByRole('button', { name: 'Press Play', exact: true });
+    await expect(play).toBeDisabled();
+    const order = girl === 'Laurie' ? ORDERS[1] : ORDERS[0];
+    await page.getByRole('combobox', { name: 'Destiny scenario' }).click();
+    await expect(page.getByRole('option')).toHaveCount(3);
+    await page.getByRole('option', { name: order.name }).click();
+    await play.click();
     await expect
       .poll(() => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!)?.selection, key))
-      .toMatchObject({ killer: 'Destiny', finalGirl: girl, location: 'Camp Happy Trails' });
+      .toMatchObject({ killer: 'Destiny', finalGirl: girl, location: 'Camp Happy Trails', destinyOrder: order.id });
     const opening = () => archive.generationRequests.find((r) => r.name === 'generate-story')?.body;
     await expect.poll(opening).toMatchObject({ killer: { name: 'Destiny' }, finalGirl: { name: girl } });
+    expect(JSON.stringify(opening())).toContain(order.vision);
     if (girl === 'Laurie') expect(JSON.stringify(opening())).not.toContain('Gabrielle');
   });
 
