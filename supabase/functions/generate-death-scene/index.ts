@@ -213,6 +213,7 @@ serve(async (req) => {
     const prompt = deathPrompt(
       facts,
       (earlier ?? []).map((r) => r.scene_text).filter(isCompleteDeathText),
+      state.selection.destinyOrder,
     );
     const { text, model } = await generateText({
       ...prompt,

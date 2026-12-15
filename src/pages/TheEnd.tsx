@@ -211,7 +211,7 @@ const TheEnd = ({
         ? getFilmDetails(finalGirlFilmId)?.finalGirls.find(girl => girl.name === result.finalGirl)?.backstory
         : undefined) ?? getFinalGirlDescription(result.finalGirl);
       const locationDescription = getLocationDescription(result.location);
-      const { killerRules, locationRules } = getStoryRequestRules(result.killer, result.location);
+      const { killerRules, locationRules } = getStoryRequestRules(result.killer, result.location, result.destinyOrder);
       const finalGirlMaxHealth = result.finalGirlMaxHealth ?? getLegacyFinalGirlHealth(result.finalGirl);
 
       const payload = {

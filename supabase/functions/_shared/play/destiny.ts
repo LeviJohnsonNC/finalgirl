@@ -4,12 +4,13 @@ import type { ModuleState, ModuleValue } from './modules.ts';
 export const DESTINY = 'Destiny';
 export const DESTINY_MODULE = 'destiny';
 export const DESTINY_MAX = 8;
+// The role is the immutable victim key in existing logs and saved story hashes.
 export const FRIENDS = [
-  { id: 'rebel', name: 'Rebel' },
-  { id: 'bangs', name: 'Black choker' },
-  { id: 'glasses', name: 'Glasses' },
-  { id: 'cheerleader', name: 'Cheerleader' },
-  { id: 'varsity', name: 'Varsity jacket' },
+  { id: 'rebel', name: 'Rebel', firstName: 'Dylan' },
+  { id: 'bangs', name: 'Black choker', firstName: 'Raven' },
+  { id: 'glasses', name: 'Glasses', firstName: 'June' },
+  { id: 'cheerleader', name: 'Cheerleader', firstName: 'Tasha' },
+  { id: 'varsity', name: 'Varsity jacket', firstName: 'Marcus' },
 ];
 export const DESTINY_POWERS = [
   {
@@ -63,7 +64,7 @@ export function destinySummary(state: ModuleState) {
 export function destinyFacts(state: ModuleState) {
   return [...FRIENDS, ...DESTINY_MINORS]
     .filter((p) => Object.prototype.hasOwnProperty.call(state, p.id))
-    .map((p) => p.name + ' — ' + (state[p.id] ?? 'unrecorded'))
+    .map((p) => ('firstName' in p ? friendLabel(p) : p.name) + ' — ' + (state[p.id] ?? 'unrecorded'))
     .join(' · ');
 }
 
@@ -171,23 +172,39 @@ export const DESTINY_SOURCE = 'Terror From Destiny · vignette booklet and cards
 export const ORDERS = [
   {
     id: 'coaster',
+    vision: 'the safety bar rattling loose just before a roller coaster derails',
     name: 'Deathcoaster',
     path: 'Left → bottom → lower right → upper middle → upper right',
     effect: 'Raise Horror by 1.',
   },
   {
     id: 'airplane',
+    vision: 'the seatbelt chime just before an airliner breaks apart in flight',
     name: 'Death at 30,000 Ft.',
     path: 'Upper right → lower right → lower left → center → upper left',
     effect: 'Lose 2 Time.',
   },
   {
     id: 'highway',
+    vision: 'a chain of red brake lights just before a highway pileup',
     name: 'Highway to Hell',
     path: 'Lower left → lower right → upper right → upper left → center',
     effect: 'Discard a random Action card from your hand.',
   },
 ];
+export function friendLabel(person: typeof FRIENDS[number]) {
+  return person.firstName + ' · ' + person.name;
+}
+export function destinyOrder(id: unknown) {
+  return ORDERS.find(order => order.id === id);
+}
+export function destinyStory(id: unknown) {
+  const order = destinyOrder(id);
+  return [
+    order && `The five friends escaped a disaster (${order.name}) after a premonition of ${order.vision}. Echo that sensory detail at the chosen location. This is backstory, not the cause of any recorded death.`,
+    'Fated friends: ' + FRIENDS.map(p => p.firstName + ' (' + p.name + ')').join(', ') + '. Use their names naturally when relevant, without listing the cast.',
+  ].filter(Boolean).join(' ');
+}
 export const CONSEQUENCES = [
   'Discard 3 Items.',
   'Discard 4 Items.',

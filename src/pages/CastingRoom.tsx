@@ -1,3 +1,4 @@
+import { DESTINY, ORDERS, destinyOrder } from '@/lib/play/destiny';
 import { BIRDS, BIRDS_SETUP, BIRDS_DIFFICULTIES, birdsEventIncompatible, type BirdsTarget } from '../../supabase/functions/_shared/play/birds';
 import { getMissionByName, locationHasMissions } from "@/data/falconwoodMissions";
 import { useState, useCallback, useMemo, useEffect, useRef, useLayoutEffect } from 'react';
@@ -20,7 +21,7 @@ interface CastingSelection {
 }
 
 interface CastingRoomProps {
-  initialSelection?: {killer:string;location:string;finalGirl:string;setupScenario:string|null;startingEvent:string|null;mission:string|null;birdsRequired?:BirdsTarget};
+  initialSelection?: {killer:string;location:string;finalGirl:string;setupScenario:string|null;startingEvent:string|null;mission:string|null;destinyOrder?:string;birdsRequired?:BirdsTarget};
   onStartGame: (selection: {
     killer: string;
     location: string;
@@ -28,6 +29,7 @@ interface CastingRoomProps {
     setupScenario: string | null;
     startingEvent: string | null;
     mission: string | null;
+    destinyOrder?: string;
     birdsRequired?: BirdsTarget;
   }) => void;
   onGoToArchive?: () => void;
@@ -46,6 +48,11 @@ const CastingRoom = ({ onStartGame, onGoToArchive, initialSelection }: CastingRo
   const [selectedSetup, setSelectedSetup] = useState<string | null>(initialSelection?.setupScenario ?? null);
   const [selectedEvent, setSelectedEvent] = useState<string | null>(initialSelection?.startingEvent ?? null);
   const [birdsRequired, setBirdsRequired] = useState<BirdsTarget>(initialSelection?.birdsRequired ?? 2);
+  const [orderId, setOrderId] = useState(initialSelection?.destinyOrder ?? '');
+  const isDestiny = selection.killer === DESTINY;
+  useEffect(() => {
+    if (!isDestiny) setOrderId('');
+  }, [isDestiny]);
   const isBirds = selection.killer === BIRDS;
   const incompatibleEvent = !eligibleStartingEvent(selection.killer,selection.location,selectedEvent) || birdsEventIncompatible(selection.killer, selection.location, selectedEvent);
   useEffect(() => {
@@ -70,6 +77,7 @@ const CastingRoom = ({ onStartGame, onGoToArchive, initialSelection }: CastingRo
   const ownedContent = useMemo(() => getOwnedContent(ownedFilms), [ownedFilms]);
   const hasOwnedContent = ownedFilms.length > 0;
   const isComplete = selection.killer && selection.location && selection.finalGirl &&
+    (!isDestiny || !!destinyOrder(orderId)) &&
     (!locationHasMissions(selection.location) || !!getMissionByName(selectedMission));
   const castingContent = useRef<HTMLDivElement>(null);
   const castingTableau = useRef<HTMLDivElement>(null);
@@ -132,10 +140,11 @@ const CastingRoom = ({ onStartGame, onGoToArchive, initialSelection }: CastingRo
       finalGirl: selection.finalGirl,
       setupScenario: selectedSetup,
       startingEvent: incompatibleEvent ? null : selectedEvent,
+      ...(isDestiny && { destinyOrder: orderId }),
       ...(isBirds && {birdsRequired}),
       mission: locationHasMissions(selection.location) ? selectedMission : null,
     });
-  }, [isComplete, selection, selectedSetup, selectedEvent, selectedMission, onStartGame, isBirds, birdsRequired, incompatibleEvent]);
+  }, [isComplete, selection, selectedSetup, selectedEvent, selectedMission, onStartGame, isDestiny, orderId, isBirds, birdsRequired, incompatibleEvent]);
 
   if (isLoading) {
     return (
@@ -252,6 +261,18 @@ const CastingRoom = ({ onStartGame, onGoToArchive, initialSelection }: CastingRo
             onEventChange={setSelectedEvent}
             onMissionChange={setSelectedMission}
           />
+          {isDestiny && <div className="casting-console-field casting-order">
+            <Select value={orderId} onValueChange={setOrderId}>
+              <SelectTrigger className="casting-console-select" aria-label="Destiny scenario">
+                <SelectValue placeholder="Select Death Order…" />
+              </SelectTrigger>
+              <SelectContent className="casting-console-menu" side="top" sortOptions={false}>
+                {ORDERS.map(order => <SelectItem key={order.id} value={order.id} className="casting-console-option">
+                  {order.name}
+                </SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>}
           {isBirds && <div className="casting-birds-setup">
             <div className="casting-console-field">
               <span className="casting-console-label">Rescue difficulty</span>
@@ -280,7 +301,7 @@ const CastingRoom = ({ onStartGame, onGoToArchive, initialSelection }: CastingRo
               <span>Press Play</span>
             </button>
           </div>
-          <p id="casting-play-help" className="casting-console-help" aria-hidden={isComplete ? true : undefined}>{!isComplete && 'Cast your feature to begin'}</p>
+          <p id="casting-play-help" className="casting-console-help" aria-hidden={isComplete ? true : undefined}>{!isComplete && (isDestiny && !orderId ? 'Choose a Death Order to begin' : 'Cast your feature to begin')}</p>
         </section>
       </div>
 

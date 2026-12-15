@@ -129,6 +129,7 @@
 }
 .casting-console-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; row-gap: 18px; }
 .casting-console-field { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 8px; align-items: center; }
+.casting-order { margin-top: 14px; }
 .casting-console-field--event { position: relative; }
 .casting-console-field--event::before {
   content: ''; position: absolute; left: -14px; top: 2px; bottom: 0; width: 1px;
@@ -266,6 +267,16 @@
   .casting-console-play { flex-basis: 100%; font-size: clamp(18px, 1.6vw, 22px); letter-spacing: .12em; gap: 12px; white-space: nowrap; }
   .casting-console-help { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .casting-console-help:empty { display: none; }
+  .casting-order { margin-top: 0; }
+  .casting-console:has(.casting-order) {
+    min-width: min(860px, calc(100% - 48px));
+  }
+  .casting-console:has(.casting-order):not(:has(.casting-console-field--mission)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 218px 200px;
+    column-gap: 20px;
+  }
+  .casting-console:has(.casting-order) .casting-console-playback { grid-column: 4; }
+  .casting-console:has(.casting-console-field--mission) .casting-order { grid-column: 1 / -1; }
   .casting-console:has(.casting-console-field--mission) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) 200px;
     column-gap: 20px;

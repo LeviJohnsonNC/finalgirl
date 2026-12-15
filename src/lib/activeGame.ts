@@ -1,3 +1,4 @@
+import { DESTINY, destinyOrder } from '../../supabase/functions/_shared/play/destiny';
 import { pesadillaOwnsLog } from '../../supabase/functions/_shared/play/pesadilla';
 import { PESADILLA } from '../../supabase/functions/_shared/play/pesadillaCatalog';
 import {volkarOwnsLog} from '../../supabase/functions/_shared/play/volkar';
@@ -21,6 +22,7 @@ import type { GameResult } from '@/hooks/useGameHistory';
 export interface GameSelection {
   killer: string; location: string; finalGirl: string;
   setupScenario: string | null; startingEvent: string | null; mission: string | null;
+  destinyOrder?: string;
   filmId: string | null;
   finalGirlStartingHealth?: number;
   birdsRequired?: BirdsTarget;
@@ -106,6 +108,8 @@ export function isActiveGame(value: unknown): value is ActiveGame {
       game.playEvents?.some(event => event?.moduleData?.module === RAZORFACE_MODULE)) return false;
   if (game.razorfaceSetupVersion !== undefined &&
       (game.razorfaceSetupVersion !== 1 || game.selection?.killer !== RAZORFACE)) return false;
+  if (game.selection?.destinyOrder !== undefined &&
+      (game.selection.killer !== DESTINY || !destinyOrder(game.selection.destinyOrder))) return false;
   const target = game.selection?.birdsRequired;
   if (target !== undefined && (game.selection?.killer !== BIRDS || !isBirdsTarget(target) ||
       birdsEventIncompatible(game.selection.killer, game.selection.location, game.selection.startingEvent))) return false;

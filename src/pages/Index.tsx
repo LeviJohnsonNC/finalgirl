@@ -1,3 +1,4 @@
+import { DESTINY, destinyOrder } from '@/lib/play/destiny';
 import { PESADILLA } from '../../supabase/functions/_shared/play/pesadillaCatalog';
 import { BirdsResultFields } from '@/components/BirdsResultFields';
 import { RAZORFACE, RAZORFACE_MODULE, razorfaceLatest, razorfaceState } from '../../supabase/functions/_shared/play/razorface';
@@ -173,10 +174,14 @@ const IndexContent = () => {
 
   const handleStartGame = (selection: {
     killer: string; location: string; finalGirl: string;
-    setupScenario: string | null; startingEvent: string | null; mission: string | null; birdsRequired?:BirdsTarget;
+    setupScenario: string | null; startingEvent: string | null; mission: string | null; destinyOrder?: string; birdsRequired?:BirdsTarget;
   }) => {
     if (activeGame) {
       toast.error('Resume or discard the current game before casting a new one.');
+      return;
+    }
+    if (selection.killer === DESTINY && !destinyOrder(selection.destinyOrder)) {
+      toast.error('Choose a Destiny scenario before starting.');
       return;
     }
     if (!eligibleStartingEvent(selection.killer, selection.location, selection.startingEvent)) {
@@ -514,6 +519,7 @@ const IndexContent = () => {
               finalGirl={gameSelection.finalGirl}
               setupScenario={gameSelection.setupScenario}
               startingEvent={gameSelection.startingEvent}
+              destinyOrder={gameSelection.destinyOrder}
               mission={gameSelection.mission}
               birdsRequired={activeGame.selection.birdsRequired}
               falconwoodFresh={activeGame.falconwoodSetupVersion === 1}

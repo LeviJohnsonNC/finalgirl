@@ -1,3 +1,4 @@
+import { FRIENDS, friendLabel } from '@/lib/play/destiny';
 import { WOLFE, WOLFE_EVENTS, WOLFE_TERRORS } from '../../../supabase/functions/_shared/play/wolfeCatalog';
 import { MORT } from '../../../supabase/functions/_shared/play/mort';
 import { wolfeArt } from './wolfeArt';
@@ -127,6 +128,7 @@ const {characterImages}=useActiveImages();
   const organismAttackers=selection.killer===ORGANISM?organismDeathAttackers(events,eventId):[];
   const gurneyCasualty=events.some(event=>event.id===eventId&&event.kind==='killed'&&event.wolfeAction?.command==='ram');
   const fatedDeath=events.some(event=>event.id===eventId && event.destinyAction && event.kind==='killed');
+  const friend = fatedDeath && FRIENDS.find(p => p.name === facts?.victim);
   const linkedCasualty=fatedDeath||gurneyCasualty||events.some(event=>event.id===eventId&&event.kind==="killed"&&(event.organismAction||event.mortAction));
   const hunterDeathPhase=hunterState(hunterModuleState(hunterSummary(events.slice(0,events.findIndex(e=>e.id===eventId)+1)).entries,'hunter')).phase;
   const hunterDeathPhoto={unknown:'header','mark-v':'mark-v',countdown:'mark-v-shutdown','mark-x':'mark-x'}[hunterDeathPhase];
@@ -277,7 +279,9 @@ const {characterImages}=useActiveImages();
       if (
         response &&
         expected &&
-        response.signature !== (await deathSignature(expected))
+        (fatedDeath
+          ? !(await deathSignatures(expected)).includes(response.signature)
+          : response.signature !== (await deathSignature(expected)))
       ) {
         setResultError(
           "A story was returned for different saved details. Close and reopen this death to load its saved story before trying again.",
@@ -554,7 +558,7 @@ const {characterImages}=useActiveImages();
               </label>
               <label>
                 {facts.quantity > 1 ? "Victims / group" : "Victim"}
-                {fatedDeath ? <strong className="block mt-1">{facts.victim}</strong> : <PlaySearch
+                {fatedDeath ? <strong className="block mt-1">{friend ? friendLabel(friend) : facts.victim}</strong> : <PlaySearch
                   label="Victim name or role"
                   value={values.victim || "Regular victim"}
                   onChange={(v) =>

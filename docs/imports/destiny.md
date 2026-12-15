@@ -6,6 +6,14 @@ Season 3 vignette `s3-terror-from-destiny` · killer **Destiny** · Play ID `des
 
 Implemented on `work` from `f7b19c9924073b1eb17165cb673c27a78b38436e`. Original scope, physical evidence and acceptance criteria follow the implementation notes.
 
+## Scenario and names update
+
+- New Destiny games require the player to select the physical Death Order in Casting. The ID stays in the session selection alongside the separate Location setup, Event and optional mission. Older sessions without an Order stay playable. Double Trouble still leaves the original scenario intact.
+- Play reuses the three D4 Order photographs from Rules with their printed symbol effects. The opening, ending and Gruesome Death use the avoided accident as backstory at the selected Location. Play still leaves hidden Death tokens and their order on the table.
+- Dylan (Rebel), Raven (Black choker), June (Glasses), Tasha (Cheerleader) and Marcus (Varsity jacket) are companion names. The printed descriptions, token IDs and saved death roles retain their original values.
+- Replaying a Rebel death against the pre-Destiny code reproduced a different fingerprint because that version omitted the Destiny tracker. Read compatibility accepts that exact older projection for a matching killed role, preserving Location state and all recorded death details. New scenes use the full fingerprint.
+- Deploy `generate-death-scene` and `narrate-story` with the shared code before the frontend. The opening and ending use existing special rules fields. No database changes, storage uploads or new provider contracts.
+
 ## Implemented behavior
 
 - Destiny and Gabrielle are independently castable with the existing Collection art and biography. Fresh Play starts at Horror 5 and Bloodlust 0. The unkillable opponent has no Health, revival or Finale. Gabrielle has her own starting and Ultimate reference, including the Finale peek for compatible opponents. A different Final Girl can face Destiny without the opening request casting Gabrielle alongside her.

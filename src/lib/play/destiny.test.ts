@@ -12,7 +12,9 @@ import { destinyArt } from '@/components/play/destinyArt';
 import { getFinalGirlReference } from '@/data/finalGirlReferences';
 import { destinyRules } from '@/data/rules/destinyRules';
 import { findPlayCard, suggestedDeathCards } from './catalog';
-import { deathFacts } from './death';
+import { deathPrompt } from '../../../supabase/functions/_shared/deathPrompt';
+import { getStoryRequestRules } from '../storyRequestContext';
+import { deathFacts, deathSignature, deathSignatures } from './death';
 import { playStartingValues } from './defaults';
 import {
   CONSEQUENCES,
@@ -48,6 +50,35 @@ function make(log: PlayEvent[], choice: DestinyChoice) {
 const wrong = { op: 'wrong', subject: 'rebel', other: 'cheerleader' } as const;
 
 describe('Terror From Destiny', () => {
+  it('keeps the selected premonition and cast in the story without overwriting roles', () => {
+    const log = start();
+    const e = make(log, wrong);
+    const facts = deathFacts(cast, [...log, e], e.id)!;
+    expect(facts.victim).toBe('Rebel');
+    for (const order of ORDERS) {
+      const rules = getStoryRequestRules(cast.killer, cast.location, order.id).killerRules!;
+      expect(rules.length).toBeLessThanOrEqual(3000);
+      expect(rules).toContain(order.vision);
+      expect(deathPrompt(facts, [], order.id).user).toContain(order.vision);
+      for (const p of FRIENDS) expect(rules).toContain(p.firstName);
+      expect(getStoryRequestRules('Hans', cast.location, order.id).killerRules ?? '').not.toContain(order.vision);
+    }
+  });
+
+  it('accepts only the exact older Fated death, including its location facts', async () => {
+    const log = start();
+    const e = make(log, wrong);
+    const facts = deathFacts(cast, [...log, e], e.id)!;
+    const camp = { darkWaters: true };
+    const current = { ...facts, moduleContext: { ...facts.moduleContext, camp } };
+    const old = { ...facts, moduleContext: { camp } };
+    const valid = await deathSignatures(current);
+    expect(valid).toEqual([await deathSignature(current), await deathSignature(old)]);
+    for (const change of [{ victim: 'Glasses' }, { room: 'Cabin' }, { moduleContext: undefined }]) {
+      expect(valid).not.toContain(await deathSignature({ ...old, ...change }));
+    }
+  });
+
   it('reconciles the booklet, double copies, card labels and printed timing', () => {
     expect(DESTINY_TERRORS.reduce((sum, t) => sum + t.quantity, 0)).toBe(17);
     expect(DESTINY_TERRORS.filter((t) => t.quantity === 2).map((t) => t.id)).toEqual(['mocking']);

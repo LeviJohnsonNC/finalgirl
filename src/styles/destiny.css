@@ -43,6 +43,8 @@
 }
 .destiny-face .play-tile-state {
   color: #c0b6ad;
+  letter-spacing: .04em;
+  white-space: pre-line;
 }
 .destiny-face:hover,
 .destiny-profile .destiny-actions button:hover,
@@ -180,4 +182,27 @@
   width: 68px;
   height: 68px;
   border-radius: 3px;
+}
+
+.destiny-order {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: center;
+  margin: 0;
+  border: 1px solid #765047;
+  border-radius: 6px;
+  background: linear-gradient(110deg, #391c1c, #100f10);
+  overflow: hidden;
+}
+.destiny-order .play-module-art {
+  height: clamp(140px, 17cqw, 182px);
+  mask-image: linear-gradient(to right, black 68%, transparent);
+}
+.destiny-order figcaption { display: grid; gap: 6px; padding: 14px clamp(14px, 2.5cqw, 28px); }
+.destiny-order small { font: bold 10px Georgia, serif; color: #d0937b; text-transform: uppercase; letter-spacing: .18em; }
+.destiny-order strong { font: 400 clamp(24px, 4cqw, 36px)/1.1 'IM Fell English', Georgia, serif; color: #f6ead3; }
+.destiny-order span { color: #decbb7; font: 14px/1.4 Arial, sans-serif; }
+@container (max-width: 520px) {
+  .destiny-order { grid-template-columns: 1fr; }
+  .destiny-order .play-module-art { aspect-ratio: 2.25; height: auto; mask-image: none; }
 }

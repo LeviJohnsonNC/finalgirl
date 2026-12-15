@@ -64,6 +64,7 @@ interface NowPlayingProps {
   finalGirlStartingHealth?: number;
   setupScenario: string | null;
   startingEvent: string | null;
+  destinyOrder?: string;
   /** Falconwood only: the Mission that must be completed to win. */
   mission?: string | null;
   falconwoodFresh?: boolean;
@@ -88,6 +89,7 @@ const NowPlaying = ({
   finalGirlStartingHealth,
   setupScenario,
   startingEvent,
+  destinyOrder,
   mission,
   falconwoodFresh,
   birdsRequired,
@@ -244,7 +246,7 @@ const NowPlaying = ({
       const stationEventCard = location === STATION ? STATION_EVENTS.find(event=>stationNameKey(event.name)===stationNameKey(startingEvent??'')) : undefined;
       const finalGirlDetails = finalGirlFilmDetails?.finalGirls?.find(fg => fg.name === finalGirl);
 
-      const { killerRules, locationRules } = getStoryRequestRules(killer, location);
+      const { killerRules, locationRules } = getStoryRequestRules(killer, location, destinyOrder);
 
       // Build payload with complete objects matching the edge function's StoryRequest interface
       const payload = {
@@ -287,7 +289,7 @@ const NowPlaying = ({
           evaluation: {
             gameId: sessionId,
             context: {
-              selection: { killer, location, finalGirl, setupScenario, startingEvent, mission, filmId },
+              selection: { killer, location, finalGirl, setupScenario, startingEvent, mission, destinyOrder, filmId },
               playEvents,
             },
           },
@@ -356,7 +358,7 @@ const NowPlaying = ({
     onNarrate={handleNarrate} narrationBusy={isNarrating} narrationPlaying={isPlaying || isPaused} hasStory={Boolean(story)}
     showDeathDetails={showDeathPanel} onShowDeathDetails={enabled => onCheckpoint({showDeathPanel: enabled})}
     drafts={playDrafts} onDraft={saveDraft}
-    moduleControls={<ModuleControls birdsRequired={birdsRequired} mission={mission} falconwoodFresh={falconwoodFresh} stationFresh={stationFresh} pesadillaFresh={pesadillaFresh} razorfaceFresh={razorfaceFresh} volkarFresh={volkarFresh} mortFresh={mortFresh} setupScenario={setupScenario} startingEvent={startingEvent} sessionId={sessionId} killer={killer} location={location} finalGirl={finalGirl} finalGirlStartingHealth={finalGirlStartingHealth} events={playEvents} onEvent={recordPlayEvent} onDeath={event=>setDeathEventId(event.id)} blocked={playSyncBlocked} />}
+    moduleControls={<ModuleControls destinyOrder={destinyOrder} birdsRequired={birdsRequired} mission={mission} falconwoodFresh={falconwoodFresh} stationFresh={stationFresh} pesadillaFresh={pesadillaFresh} razorfaceFresh={razorfaceFresh} volkarFresh={volkarFresh} mortFresh={mortFresh} setupScenario={setupScenario} startingEvent={startingEvent} sessionId={sessionId} killer={killer} location={location} finalGirl={finalGirl} finalGirlStartingHealth={finalGirlStartingHealth} events={playEvents} onEvent={recordPlayEvent} onDeath={event=>setDeathEventId(event.id)} blocked={playSyncBlocked} />}
     deathPanel={deathEventId && syncPlayNow ? <DeathSceneDialog key={deathEventId} sessionId={sessionId} selection={{killer,location,finalGirl,mission}} events={playEvents} getEvents={getPlayEvents} eventId={deathEventId} draft={playDrafts[deathEventId]} onDraft={saveDraft} onClose={()=>setDeathEventId(null)} onEvent={onPlayEvent} syncNow={syncPlayNow}/> : undefined}
     onDeath={event=>setDeathEventId(event.id)}/>;
 
