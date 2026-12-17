@@ -1,3 +1,5 @@
+import {ABBEY,ABBEY_MODULE} from '../../supabase/functions/_shared/play/abbeyCatalog';
+import {abbeyLoss,abbeyLossNames,type AbbeyLoss} from '../../supabase/functions/_shared/play/abbey';
 import {BERITH,berithLabel,berithFinish} from '@/lib/play/berith';
 import { VOLKAR,VOLKAR_WIN } from '../../supabase/functions/_shared/play/volkar';
 import { RAZORFACE, razorfaceState } from '../../supabase/functions/_shared/play/razorface';
@@ -94,7 +96,11 @@ export const GameOutcomeForm = ({
   const [shipFate,setShipFate]=useDraftField<KonradFate>('konradFate',observed.konrad.fate,initialDraft,onDraftChange);
   const isBirds = result.killer === BIRDS;
   const savedBirdsReview = isBirds ? birdsReview(birdsState(entries)) : undefined;
-  const [birdsReason,setBirdsReason] = useDraftField<BirdsReason|''>('birdsReason',savedBirdsReview?.reason ?? '',initialDraft,onDraftChange);
+  const isAbbey=result.location===ABBEY;
+  const [abbeyChoice,setAbbeyChoice]=useDraftField<AbbeyLoss|'none'>('abbeyChoice',abbeyLoss(moduleState(entries,ABBEY_MODULE))??'none',initialDraft,onDraftChange);
+  const abbeyEnd=isAbbey&&(abbeyChoice==='overflow'||abbeyChoice==='sins')?abbeyChoice:null;
+  const [ordinaryBirds,setBirdsReason] = useDraftField<BirdsReason|''>('birdsReason',savedBirdsReview?.reason ?? '',initialDraft,onDraftChange);
+  const birdsReason=abbeyEnd?'abbey-loss':ordinaryBirds==='abbey-loss'?'':ordinaryBirds;
   const [reviewedOutcome,setReviewedOutcome]=useDraftField<'won'|'lost'>('reviewedOutcome',result.outcome,initialDraft,onDraftChange);
   const grimState=observed.grimlash;
   const [grimLoss,setGrimLoss]=useDraftField<GrimlashLoss>('grimlashLoss',(grimState.loss as GrimlashLoss)??'unknown',initialDraft,onDraftChange);
@@ -108,7 +114,7 @@ export const GameOutcomeForm = ({
   const fatalRazorface = razorfaceResult === 'exhausted';
   const [razorfaceDefeated,setRazorfaceDefeated] = useDraftField<boolean>('razorfaceDefeated',false,initialDraft,onDraftChange);
   const berith = result.killer===BERITH ? moduleState(entries,'berith') : undefined;
-  const fatalEnding=berith?.fate==='lost'||fatalMall||fatalGrim||fatalShip||fatalTormentor||fatalRazorface;
+  const fatalEnding=!!abbeyEnd||berith?.fate==='lost'||fatalMall||fatalGrim||fatalShip||fatalTormentor||fatalRazorface;
   const isWin = !fatalEnding && reviewedOutcome === 'won';
   const needsRazorfaceReview = result.killer === RAZORFACE && isWin && result.outcome !== 'won' && razorfaceResult !== 'defeated';
   const billyState = observed.billy;
@@ -140,7 +146,7 @@ export const GameOutcomeForm = ({
   const isGrimlash = result.killer === 'Grimlash';
   const isBerith = !!berith;
   const needsUrsulaReview = isBerith && isWin && !!berithFinish(berith,'won');
-  const isAbbey = result.location === "L'Armes Abbey";
+
   const isShriek =
     result.killer === 'Mort the Teenage Dirtbag';
   const isFalconwood = result.location === 'Falconwood';
@@ -397,6 +403,7 @@ export const GameOutcomeForm = ({
       if (berith.fate==='lost') demonParts.push('Ursula lost');
       highlights = [highlights, ...demonParts].filter(Boolean).join('. ');
     }
+    if(abbeyEnd) highlights=[highlights,'Abbey loss — '+abbeyLossNames[abbeyEnd]].filter(Boolean).join('. ');
     if (isAbbey && abbeyInfluence) highlights = [highlights, `L'Armes Abbey influence: ${abbeyInfluence}`].filter(Boolean).join('. ');
     if (isShriek) {
       const shriekParts = [
@@ -421,6 +428,7 @@ export const GameOutcomeForm = ({
     const formData: EndingFormData = {
       ...(isBerith && isWin && (ursulaSaved || berith.fate==='restored') && {ursulaSaved:true as const}),
       ...(needsRazorfaceReview && razorfaceDefeated && {razorfaceDefeated:true as const}),
+      ...(isAbbey&&{abbeyLoss:abbeyEnd}),
       ...(isBirds && isBirdsReason(birdsReason) && {birdsReview:birdsResult(entries,birdsReason,savedBirdsReview?.required ?? undefined)}),
       ...(isFalconwood && {falconwoodReview:falconwoodReview(recordedMission,result.mission,missionCompleted)}),
       ...(isSlayer && {slayerReview: {finalDimension: endingDimension === 'Our Dimension' ? 'our' :
@@ -483,13 +491,18 @@ export const GameOutcomeForm = ({
         {selfDestruct && !isWin && <OutcomeSelect label="Self-Destruct loss" value={volkarLoss} onValueChange={setVolkarLoss}>
           <option value="">Cause unrecorded</option><option value="The Countdown expired">The Countdown expired</option><option value="Lost for another reason">Lost for another reason</option>
         </OutcomeSelect>}
-        {isBirds && <BirdsResultFields outcome={isWin?'won':'lost'} value={birdsReason} onChange={setBirdsReason} />}
+        {isAbbey&&<OutcomeSelect label="Abbey loss" value={abbeyEnd??'none'} onValueChange={v=>setAbbeyChoice(v as AbbeyLoss|'none')}>
+          <option value="none">No Abbey loss recorded</option>
+          <option value="overflow">Malice overflow</option>
+          <option value="sins">Sins of the Past · Three stars</option>
+        </OutcomeSelect>}
+        {isBirds && !abbeyEnd && <BirdsResultFields outcome={isWin?'won':'lost'} value={birdsReason} onChange={setBirdsReason} />}
         {needsRazorfaceReview && <label className="flex min-h-[44px] items-center gap-2">
           <input type="checkbox" checked={razorfaceDefeated} onChange={event=>setRazorfaceDefeated(event.target.checked)} />
           I cleared all Afflictions and defeated Razorface at the table.
         </label>}
         {fatalEnding && <p role="status">Recorded {[
-          berith?.fate==='lost' && 'Ursula lost', fatalRazorface && 'Affliction deck exhaustion', fatalMall && 'Savior death', fatalShip && 'ship fate', fatalTormentor && 'trap outcome', fatalGrim && 'Harvest Madness',
+          abbeyEnd&&abbeyLossNames[abbeyEnd], berith?.fate==='lost' && 'Ursula lost', fatalRazorface && 'Affliction deck exhaustion', fatalMall && 'Savior death', fatalShip && 'ship fate', fatalTormentor && 'trap outcome', fatalGrim && 'Harvest Madness',
         ].filter(Boolean).join(' and ')} requires a loss. Health and victim totals stay as recorded.</p>}
       </section>
       <div className="outcome-counters" aria-label="Final game totals">

@@ -164,7 +164,7 @@ export const FilmToggle = React.forwardRef<HTMLDivElement, FilmToggleProps>(
                 <MapPin size={18} aria-hidden="true" />
                 <div>
                   <dt>Location</dt>
-                  <dd>{film.locationPending ? "Location pending" : film.isVignette ? "Your choice" : film.location}</dd>
+                  <dd>{film.isVignette ? "Your choice" : film.location}</dd>
                 </div>
               </div>
             </dl>

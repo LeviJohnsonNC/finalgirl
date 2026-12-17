@@ -1,3 +1,4 @@
+import {ABBEY, ABBEY_SPACES, ABBEY_ITEMS, ABBEY_PEOPLE, ABBEY_SOURCE, ABBEY_TERRORS, ABBEY_EVENTS} from './abbeyCatalog.ts';
 import {BERITH, BERITH_SOURCE, BERITH_TERRORS} from './berith.ts';
 import { PESADILLA, PESADILLA_TERRORS, PESADILLA_EVENTS, PESADILLA_ITEMS, PESADILLA_PEOPLE, PESADILLA_SOURCE, PESADILLA_SPACES } from './pesadillaCatalog.ts';
 import { pesadillaPersonEvents } from './pesadilla.ts';
@@ -92,6 +93,8 @@ export const PLAY_CARDS: readonly PlayCard[] = [
  ...SHADY_EVENTS.map(c=>({...c,kind:'event' as const,location:'Shady Acres',source:SHADY_SOURCE})),
   ...TORMENTOR_TERRORS.map(c=>({...c,kind:'terror' as const,killer:'The Tormentor',source:TORMENTOR_SOURCE})),
   ...GRIMLASH_TERRORS.map(c=>({...c,kind:'terror' as const})),
+  ...ABBEY_TERRORS.map(c=>({...c,kind:'terror' as const,location:ABBEY,source:ABBEY_SOURCE})),
+  ...ABBEY_EVENTS.map(c=>({...c,kind:'event' as const,location:ABBEY,source:ABBEY_SOURCE})),
   ...PESADILLA_TERRORS.map(card => ({ ...card, kind: "terror" as const, location: PESADILLA, source: PESADILLA_SOURCE })),
   ...PESADILLA_EVENTS.map(card => ({ ...card, kind: "event" as const, location: PESADILLA, source: PESADILLA_SOURCE })),
   ...KONRAD_TERRORS.map(c=>({...c,kind:"terror" as const})),
@@ -172,6 +175,7 @@ export function findPlayCard(
 /** Context-only Woods cards stay searchable as rules and accept historical free text. */
 export function suggestedDeathCards(selection: {killer:string;location:string;mission?:string|null}, kind: "terror" | "event") {
   return applicablePlayCards(selection, kind).filter(card => {
+    if (card.location===ABBEY)return kind==='terror'||card.name==='Maddening Nursery Rhyme'||card.name==='Demonic Crocodile';
     if (card.location === MEGABGCON) return kind === "event" ? card.name === "Tragic Accident" : CON_TERRORS.some(c => c.name === card.name && "death" in c);
     if (card.location===WOLFE) return (kind==='terror'?WOLFE_TERRORS:WOLFE_EVENTS).some(c=>c.name===card.name&&c.death);
     if (card.location===STATION && kind==='event') return card.name === STATION_EVENTS.find(event=>event.id==='lab-accident')?.name;
@@ -222,6 +226,7 @@ export const PLAY_ROOMS: Record<string, readonly string[]> = {
   "Maple Lane": [...MAPLE_HOUSES,...MAPLE_STREETS].map(s=>s.name),
   "Carnival of Blood": CARNIVAL_ROOMS,
   [STATION]: [...Object.values(STATION_SPACES), 'Armory', 'Hallway', 'Outside'],
+  [ABBEY]: ABBEY_SPACES,
   [PESADILLA]: PESADILLA_SPACES,
   "USS Konrad": [...KONRAD_SPACES],
   "Creech Manor": CREECH_SPACES.map(s=>s.name),
@@ -235,6 +240,7 @@ export function playMechanisms(selection: {
 }) {
   return [
     "Killer attack",
+    ...(selection.location===ABBEY?["Malice","Demonic Crocodile"]:[]),
     ...(selection.location===WOLFE?['Hospital Gurney ram','Patient Gown']:[]),
     ...(selection.location==='Marrek Warehouse'?['Rack fall','Booby Trap']:[]),
     ...(selection.killer==='The Tormentor'?TORMENTOR_TRAPS.filter(c=>c.deck==='victim').map(c=>c.name):[]),
@@ -266,6 +272,7 @@ export function playMechanisms(selection: {
 export function playItems(
   location: string,
 ): readonly { name: string; effect: string }[] {
+  if(location===ABBEY)return ABBEY_ITEMS;
   if (location === HELLSCAPE) return HELLSCAPE_ITEMS;
   return location === PESADILLA ? PESADILLA_ITEMS : location === MEGABGCON ? CON_ITEMS : location === WOLFE ? WOLFE_ITEMS : location === STATION ? STATION_ITEMS : location === FALCONWOOD ? FALCONWOOD_ITEMS : location === MALL ? MALL_ITEMS : location === WOODS ? WOODS_ITEMS : location === WINGARD ? WINGARD_ITEMS : location === "Marrek Warehouse" ? MARREK_ITEMS : location === "Shady Acres" ? SHADY_ITEMS : location === "USS Konrad" ? KONRAD_ITEMS : location === "Creech Manor" ? CREECH_ITEMS : location === "Sacred Groves" ? GROVES_ITEMS : location === "Maple Lane" ? MAPLE_ITEMS : location === "Carnival of Blood" ? CARNIVAL_ITEMS : location === "Camp Happy Trails"
     ? CAMP_ITEMS
@@ -279,6 +286,7 @@ export function playVictims(location: string, killer?: string): readonly { name:
     if (location === MEGABGCON) return [{ name: 'SWAG attendee' }];
     return [];
   }
+  if(location===ABBEY)return Object.values(ABBEY_PEOPLE).filter(n=>eligibleStartingEvent(killer,location,n)).map(name=>({name}));
   if (location === PESADILLA) return Object.values(PESADILLA_PEOPLE).filter(name => pesadillaPersonEvents(killer) && eligibleStartingEvent(killer,location,name)).map(name => ({name}));
   if (location === HELLSCAPE) return killer === BIRDS ? [] : HELLSCAPE_PEOPLE;
   return location === MEGABGCON ? [...CON_PEOPLE.map(p => ({ name: p.person })), { name: "SWAG attendee" }] : location === WOLFE ? WOLFE_EVENTS.filter(event=>WOLFE_PEOPLE.some(id=>id===event.id)) : location === STATION ? STATION_ROLES : location === FALCONWOOD ? FALCONWOOD_ROLES : location===MALL?[{name:'Bart the Mall Cop'},{name:'The Savior’s Girl'}]:location === WOODS ? WOODS_PEOPLE : location === WINGARD ? WINGARD_PEOPLE : location === "Marrek Warehouse" ? MARREK_PEOPLE : location === "Shady Acres" ? SHADY_PEOPLE : location === "USS Konrad" ? KONRAD_PEOPLE : location === "Creech Manor" ? CREECH_PEOPLE : location === "Sacred Groves" ? GROVES_PEOPLE : location === "Maple Lane" ? MAPLE_PEOPLE : location === "Carnival of Blood" ? CARNIVAL_PEOPLE : location === "Camp Happy Trails"

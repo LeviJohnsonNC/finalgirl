@@ -1,3 +1,4 @@
+import {ABBEY} from './play/abbeyCatalog.ts';
 import { MORT, MORT_MAX_HEALTH } from './play/mort.ts';
 import { RATCHET_LADY, RATCHET_HEALTH_STORAGE_MAX } from './play/ratchetLady.ts';
 import { BIRDS, birdsReasonMatches, isBirdsReview } from './play/birds.ts';
@@ -12,7 +13,7 @@ const TormentorReviewSchema=z.object({loss:z.enum(['unknown','none','trap-termin
 const TormentorOpeningSchema=z.enum(['fresh-v1','legacy-unknown']);
 const GrimlashReviewSchema=z.object({loss:z.enum(['none','unknown','skull','telluric'])}).strict();
 const BirdsReviewSchema = z.object({
-  reason:z.enum(['rescued','overrun-alive','overrun','died','unrecorded']),
+  reason:z.enum(['rescued','abbey-loss','overrun-alive','overrun','died','unrecorded']),
   required:z.union([z.literal(1),z.literal(2),z.literal(3)]).nullable(),
   rescued:z.number().int().min(0).max(3).nullable(),
 }).strict().refine(isBirdsReview);
@@ -64,6 +65,7 @@ export const SceneImageRequestSchema = z.object({
   hunterReview:HunterReviewSchema.optional(),
   marrekOpening:TormentorOpeningSchema.optional(),
   tormentorOpening:TormentorOpeningSchema.optional(),
+  abbeyLoss:z.enum(['overflow','sins']).optional(),
   birdsReview:BirdsReviewSchema.optional(),
   falconwoodReview:FalconwoodReviewSchema.optional(),
   slayerReview:SlayerReviewSchema.optional(),
@@ -92,6 +94,7 @@ export const SceneImageRequestSchema = z.object({
   referenceImageUrl: z.string().url().max(2000).optional(),
   previousImageUrl: z.string().url().max(2000).optional()
 }).refine(v => v.killer === RATCHET_LADY || (v.killerHealth ?? 0) <= (v.killer===MORT?MORT_MAX_HEALTH:20), {message:'Killer Health exceeds the supported range',path:['killerHealth']})
+.refine(v=>v.abbeyLoss ? v.sceneType==='ending' && v.location===ABBEY && v.outcome==='lost' && (v.killer!==BIRDS||v.birdsReview?.reason==='abbey-loss') : v.birdsReview?.reason!=='abbey-loss',{message:'Abbey loss must match the location and ending'})
 .refine(v => !v.birdsReview || v.killer === BIRDS && v.sceneType === 'ending' && v.outcome !== undefined && birdsReasonMatches(v.outcome, v.birdsReview.reason), {message:'Birds review must match its ending result'})
 .refine(v => !v.falconwoodReview || v.location === 'Falconwood' && v.sceneType === 'ending' &&
   (v.outcome !== 'won' || v.falconwoodReview.complete === true) &&
@@ -128,6 +131,7 @@ export const EndingRequestSchema = z.object({
   mallReview:MallReviewSchema.optional(),
   hunterReview:HunterReviewSchema.optional(),
   endingStreamVersion: z.literal(1).optional(),
+  abbeyLoss:z.enum(['overflow','sins']).optional(),
   birdsReview:BirdsReviewSchema.optional(),
   falconwoodReview:FalconwoodReviewSchema.optional(),
   slayerReview:SlayerReviewSchema.optional(),
@@ -167,6 +171,7 @@ export const EndingRequestSchema = z.object({
   konradReview:KonradReviewSchema.optional(),
   poltergeistReview:z.object({carolynRescued:z.literal(true).nullable(),floppyAtEscape:z.literal(true).nullable(),epicRequired:z.boolean().nullable(),escapeRoute:z.enum(['exit','helicopter']).nullable().optional()}).strict().optional()
 }).refine(v => v.killer.name === RATCHET_LADY || (v.killerHealth ?? 0) <= (v.killer.name===MORT?MORT_MAX_HEALTH:20), {message:'Killer Health exceeds the supported range',path:['killerHealth']})
+.refine(v=>v.abbeyLoss ? v.location.name===ABBEY && v.outcome==='lost' && (v.killer.name!==BIRDS||v.birdsReview?.reason==='abbey-loss') : v.birdsReview?.reason!=='abbey-loss',{message:'Abbey loss must match the location and ending'})
 .refine(v => !v.birdsReview || v.killer.name === BIRDS && birdsReasonMatches(v.outcome, v.birdsReview.reason), {message:'Birds review must match its ending result'})
 .refine(v => !v.falconwoodReview || v.location.name === 'Falconwood' &&
   (v.outcome !== 'won' || v.falconwoodReview.complete === true) &&

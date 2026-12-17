@@ -1,3 +1,5 @@
+import {ABBEY,ABBEY_MODULE} from '../../supabase/functions/_shared/play/abbeyCatalog';
+import {abbeyOwnsLog,freshAbbey,abbeyParent} from '../../supabase/functions/_shared/play/abbey';
 import {BERITH, BERITH_MAX, berithOwnsLog} from '@/lib/play/berith';
 import { freshPesadilla, pesadillaOwnsLog, pesadillaParent, resolvePesadilla } from '../../supabase/functions/_shared/play/pesadilla';
 import { PESADILLA, PESADILLA_MODULE } from '../../supabase/functions/_shared/play/pesadillaCatalog';
@@ -96,6 +98,12 @@ export function useActiveGame() {
       if(!berithOwnsLog(previous.selection.killer,[event]))return previous;
       if(isBerith && event.kind==='state' && event.field==='killerHealth' && moduleState(summarizePlay(log).entries,'berith').fate)return previous;
       if(isBerith && (event.momentType==='killer-revived'||event.field==='bloodlust' && typeof event.value==='number' && event.value>BERITH_MAX))return previous;
+      if(event.abbeyAction?.command==='review'&&!summarizePlay(log).tracked&&(!previous.playMode||previous.result)){
+        const next=[...log,event];
+        if(!abbeyOwnsLog(previous.selection,next)||!validPlayLog(next))return previous;
+        applied=true;
+        return {...previous,playEvents:next};
+      }
       if(isBerith && event.moduleData?.module==='berith' && event.moduleData.changes.fate && !summarizePlay(log).tracked){
         const next=[...log,event];
         if(!validPlayLog(next))return previous;
@@ -265,6 +273,8 @@ export function useActiveGame() {
       if (log.length === 0 && freshWolf) {
         setup.push(newPlayEvent({ kind: "module", moduleData: { module: "big-bad-wolf", changes: { mode: "track" } } }));
       }
+      const freshAbbeyGame=firstPlayWrite&&previous.abbeySetupVersion===1&&previous.selection.location===ABBEY;
+      if(freshAbbeyGame)setup.push(newPlayEvent({kind:'module',moduleData:{module:ABBEY_MODULE,changes:freshAbbey(previous.selection.killer,previous.selection.startingEvent)}}));
       const freshLocation = firstPlayWrite && previous.pesadillaSetupVersion === 1 && previous.selection.location === PESADILLA;
       if (freshLocation) setup.push(newPlayEvent({kind:"module",moduleData:{module:PESADILLA_MODULE,changes:freshPesadilla(previous.selection.killer,previous.selection.startingEvent)}}));
       if(!log.length&&previous.mallSetupVersion===1&&previous.selection.location===MALL)setup.push(newPlayEvent({kind:'module',moduleData:{module:MALL_MODULE,changes:initialMall(previous.selection.startingEvent)}}));
@@ -393,6 +403,10 @@ export function useActiveGame() {
         accepted={...event,evomorphAction:request,moduleData:{module:'evomorph',changes}};
         if(request.command==='evolve'&&changes.stage==='adult'&&!entries.some(e=>e.kind==='moment'&&e.momentType==='dark-power'))reveal.push(newPlayEvent({kind:'moment',momentType:'dark-power',permanent:true,text:'Dark Power revealed'}));
       }
+      if(event.moduleData?.module===ABBEY_MODULE){
+        if(!event.abbeyAction||!abbeyOwnsLog(previous.selection,[event]))return previous;
+        if(freshAbbeyGame&&event.abbeyAction.parent==='root')accepted={...event,abbeyAction:{...event.abbeyAction,parent:abbeyParent(setup)}};
+      }
       if (event.pesadillaAction) {
         const entries = summarizePlay([...log,...baseline,...setup]).entries;
         const action = freshLocation && event.pesadillaAction.parent === 'root'
@@ -460,7 +474,7 @@ export function useActiveGame() {
       if([...log,...additions].some(e=>e.moduleData?.module==='shady-acres')&&!validPlayLog([...log,...additions]))return previous;
       if([...log,...additions].some(e=>e.moduleData?.module==='grimlash')&&!validPlayLog([...log,...additions]))return previous;
       if((event.konradAction||event.kind==='undo'||event.kind==='restore')&&[...log,...additions].some(e=>e.moduleData?.module==='konrad')&&!validPlayLog([...log,...additions]))return previous;
-      if (previous.selection.location === PESADILLA && !validPlayLog([...log,...additions])) return previous;
+      if ((previous.selection.location === PESADILLA || previous.selection.location === ABBEY) && !validPlayLog([...log,...additions])) return previous;
       if(previous.selection.location===MALL&&!validPlayLog([...log,...additions]))return previous;
       if (isFalconwood && !validPlayLog([...log, ...additions])) return previous;
       if (previous.selection.location === MEGABGCON && !validPlayLog([...log, ...additions])) return previous;

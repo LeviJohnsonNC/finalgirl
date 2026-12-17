@@ -1,3 +1,5 @@
+import {ABBEY,ABBEY_MODULE} from '../../../supabase/functions/_shared/play/abbeyCatalog';
+import {abbeyLoss,abbeyLossNames} from '../../../supabase/functions/_shared/play/abbey';
 import {BERITH,BERITH_MAX,BERITH_BOARD} from '@/lib/play/berith';
 import { PlayNavigation } from "./PlayNavigation";
 import { VOLKAR, VOLKAR_WIN, volkarAttack } from '../../../supabase/functions/_shared/play/volkar';
@@ -239,6 +241,7 @@ export function PlayScreen(props: PlayScreenProps) {
   // Legacy sessions can use the catalog to bound new input without backfilling observations.
   const razorface = killer === RAZORFACE ? razorfaceState(summary.entries) : null;
   const destiny = killer === 'Destiny';
+  const abbeyEnd=location===ABBEY?abbeyLoss(moduleState(summary.entries,ABBEY_MODULE)):null;
   const berith=killer===BERITH ? moduleState(summary.entries,'berith') : undefined;
   const podarchGame = killer === PODARCHS;
   const podarchFields = podarchGame ? moduleState(summary.entries,'podarchs') : {};
@@ -840,13 +843,13 @@ export function PlayScreen(props: PlayScreenProps) {
           aria-describedby={undefined}
         >
           <DialogHeader>
-            <DialogTitle>How did the night end?</DialogTitle>
+            <DialogTitle>{abbeyEnd?abbeyLossNames[abbeyEnd]+' · Lost':'How did the night end?'}</DialogTitle>
           </DialogHeader>
           {berith?.count===0 && <p>A win requires a blessing. Correct an incomplete sheet in the Killer panel.</p>}
           <div className="play-finish">
             <button
               className="play-finish-won"
-              disabled={berith?.count===0 || berith?.fate==='lost'}
+              disabled={!!abbeyEnd||berith?.count===0 || berith?.fate==='lost'}
               onClick={() => { if (killer === BIRDS || berith) setFinishOpen(false); props.onFinish("won"); }}
             >
               {destiny ? 'Survived Destiny' : killer===VOLKAR && summary.entries.some(e=>e.momentType==='finale' && e.killerCard==='Self-Destruct') ? VOLKAR_WIN : 'Won'}

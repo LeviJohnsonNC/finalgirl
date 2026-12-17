@@ -1,3 +1,5 @@
+import {abbeyLoss,abbeyParent,resolveAbbey,type AbbeyLoss} from '../../supabase/functions/_shared/play/abbey';
+import {ABBEY,ABBEY_MODULE} from '../../supabase/functions/_shared/play/abbeyCatalog';
 import {BERITH,berithFinish} from '@/lib/play/berith';
 import {MALL,MALL_MODULE,mallState} from '@/lib/play/sunnydaze';
 import { DESTINY, destinyOrder } from '@/lib/play/destiny';
@@ -78,6 +80,7 @@ const IndexContent = () => {
   const { user, isLoading: authLoading } = useAuth();
   const owner = user?.id ?? 'guest';
   const sessionOwner = useRef(owner); sessionOwner.current = owner;
+  const [confirmAbbey,setConfirmAbbey]=useState<{id:string;finish:(loss:AbbeyLoss|null)=>void}|null>(null);
   const [confirmTabletop, setConfirmTabletop] = useState<{id:string;fate?:'restored'|'lost';finish:()=>void}|null>(null);
   const [confirmBirds, setConfirmBirds] = useState<{id:string;outcome:'won'|'lost';finish:(reason:BirdsReason)=>void}|null>(null);
   const [birdsFinishReason, setBirdsFinishReason] = useState<BirdsReason|''>('');
@@ -187,7 +190,7 @@ const IndexContent = () => {
       return;
     }
     if (!eligibleStartingEvent(selection.killer, selection.location, selection.startingEvent)) {
-      toast.error('Redraw the Event featuring a Special Victim for the Podarchs.');
+      toast.error(selection.killer===BIRDS?'Redraw the Event featuring a Special Victim for Birds.':'Redraw the Event featuring a Special Victim for the Podarchs.');
       return;
     }
     if (selection.killer === BIRDS && (!isBirdsTarget(selection.birdsRequired) ||
@@ -212,6 +215,7 @@ const IndexContent = () => {
       ...(selection.location === 'Marrek Warehouse' && {marrekSetupVersion:1 as const}),
       ...(selection.location === 'Shady Acres' && {shadySetupVersion:1 as const}),
       ...(selection.location === 'USS Konrad' && {konradSetupVersion:1 as const}),
+      ...(selection.location === ABBEY && {abbeySetupVersion:1 as const}),
       ...(selection.location === PESADILLA && {pesadillaSetupVersion: 1 as const}),
       ...(selection.location==='Sunnydaze Mall'&&{mallSetupVersion:1 as const}),
       ...(selection.killer === SLAYER && {slayerSetupVersion:1 as const}),
@@ -273,10 +277,30 @@ const IndexContent = () => {
     return current;
   };
 
-  const handleGameEnd = (outcome: 'won' | 'lost', story?: string, sceneImageUrl?: string, bible?: string, missionConfirmed = false, birdsReason?: BirdsReason, tabletopConfirmed = false) => {
+  const persistAbbeyReview = (game:ActiveGame,loss:AbbeyLoss|null) => {
+    const entries=summarizePlay(game.playEvents).entries;
+    const state=moduleState(entries,ABBEY_MODULE);
+    if(abbeyLoss(state)===loss)return game;
+    const action={command:'review' as const,loss,parent:abbeyParent(entries)};
+    const changes=resolveAbbey(action,state);
+    if(!changes||!appendPlayEvent(game.id,newPlayEvent({kind:'module',abbeyAction:action,moduleData:{module:ABBEY_MODULE,changes}})))throw new Error('The Abbey result could not be saved. Please retry.');
+    const current=getCurrentGame();
+    if(!current||current.id!==game.id)throw new Error('The current game is unavailable.');
+    return current;
+  };
+
+  const handleGameEnd = (outcome: 'won' | 'lost', story?: string, sceneImageUrl?: string, bible?: string, missionConfirmed = false, birdsReason?: BirdsReason, tabletopConfirmed = false, abbeyChoice?: AbbeyLoss|null) => {
     let game = getCurrentGame();
     if (!game || game.id !== activeGame?.id) return;
     try {
+      const isAbbey=game.selection.location===ABBEY;
+      const recordedAbbey=isAbbey?abbeyLoss(moduleState(summarizePlay(game.playEvents).entries,ABBEY_MODULE)):null;
+      if(isAbbey&&!game.result&&outcome==='lost'&&!recordedAbbey&&abbeyChoice===undefined&&!birdsReason&&!tabletopConfirmed){
+        setConfirmAbbey({id:game.id,finish:choice=>handleGameEnd(outcome,story,sceneImageUrl,bible,missionConfirmed,birdsReason,tabletopConfirmed,choice)});
+        return;
+      }
+      if(isAbbey&&!recordedAbbey&&abbeyChoice)game=persistAbbeyReview(game,abbeyChoice);
+      const abbeyEnd=isAbbey?abbeyLoss(moduleState(summarizePlay(game.playEvents).entries,ABBEY_MODULE)):null;
       const grimlashLost=game.selection.killer==='Grimlash'&&grimlashFatal(moduleState(summarizePlay(game.playEvents).entries,'grimlash'));
       const tormentorLost=game.selection.killer==='The Tormentor'&&tormentorFatal(tormentorState(moduleState(summarizePlay(game.playEvents).entries,'tormentor')));
       const razorfaceEntries = game.selection.killer === RAZORFACE ? summarizePlay(game.playEvents).entries : undefined;
@@ -285,8 +309,8 @@ const IndexContent = () => {
       const berith = berithEntries && moduleState(berithEntries,'berith');
       const mallLoss = berithEntries && game.selection.location===MALL && mallState(moduleState(berithEntries,MALL_MODULE)).savior==='killed';
       const shipLoss = game.selection.location==='USS Konrad' && konradFatal(moduleState(summarizePlay(game.playEvents).entries,'konrad'));
-      const resolvedOutcome = mallLoss || shipLoss || berith?.fate==='lost' || tormentorLost || grimlashLost || razorfaceResult==='exhausted' ? 'lost' : outcome;
-      const confirmation = berith && !game.result && !mallLoss && !shipLoss && berithFinish(berith,resolvedOutcome);
+      const resolvedOutcome = abbeyEnd || mallLoss || shipLoss || berith?.fate==='lost' || tormentorLost || grimlashLost || razorfaceResult==='exhausted' ? 'lost' : outcome;
+      const confirmation = berith && !game.result && !abbeyEnd && !mallLoss && !shipLoss && berithFinish(berith,resolvedOutcome);
       if (confirmation === 'empty') throw new Error('A win needs a blessing. Correct the empty sheet in Play first.');
       if (confirmation && !tabletopConfirmed) {
         setConfirmTabletop({id:game.id,fate:confirmation,finish:()=>handleGameEnd(outcome,story,sceneImageUrl,bible,missionConfirmed,birdsReason,true)});
@@ -299,7 +323,7 @@ const IndexContent = () => {
         const state = birdsState(entries);
         const previous = birdsReview(state);
         const trackedWin = isBirdsTarget(state.required) && state.required === state.rescued && (!previous || previous.reason === 'rescued');
-        const reason = birdsReason ?? (resolvedOutcome === 'won' && trackedWin ? 'rescued' : undefined);
+        const reason = abbeyEnd ? 'abbey-loss' : birdsReason ?? (resolvedOutcome === 'won' && trackedWin ? 'rescued' : undefined);
         if (!reason || !birdsReasonMatches(resolvedOutcome,reason)) {
           setBirdsFinishReason('');
           setConfirmBirds({id:game.id,outcome:resolvedOutcome,finish:selected=>handleGameEnd(outcome,story,sceneImageUrl,bible,missionConfirmed,selected)});
@@ -357,6 +381,10 @@ const IndexContent = () => {
   const saveReviewedResult = (formData: EndingFormData, nextPhase: "outcome" | "ending") => {
     let game=getCurrentGame();
     if(!game?.result)throw new Error('The current result is unavailable. Keep this page open and retry.');
+    if(game.selection.location===ABBEY && formData.abbeyLoss!==undefined){
+      game=persistAbbeyReview(game,formData.abbeyLoss);
+      if(!game.result)throw new Error('The reviewed result is unavailable.');
+    }
     if(game.selection.location==='USS Konrad'&&formData.konradReview) {
       const entries=summarizePlay(game.playEvents).entries,state=moduleState(entries,'konrad');
       if(konradState(state).fate!==formData.konradReview.fate) {
@@ -370,13 +398,14 @@ const IndexContent = () => {
     if(game.selection.killer==='The Tormentor'&&formData.tormentorReview){const en=summarizePlay(game.playEvents).entries,state=moduleState(en,'tormentor');if(tormentorState(state).loss!==formData.tormentorReview.loss){const action={parent:tormentorParent(en),command:'loss' as const,value:formData.tormentorReview.loss};const changes=resolveTormentorAction(action,state,en);if(!changes||!appendPlayEvent(game.id,newPlayEvent({kind:'module',tormentorAction:action,moduleData:{module:'tormentor',changes}})))throw new Error('The trap ending could not be saved. Please retry.');game=getCurrentGame();if(!game?.result)throw new Error('The reviewed trap ending is unavailable.');}}
     if(game.selection.killer==='Grimlash'&&formData.grimlashReview) {const en=summarizePlay(game.playEvents).entries,state=moduleState(en,'grimlash');if(state.loss!==formData.grimlashReview.loss){const action={parent:grimlashParent(en),command:'loss' as const,value:formData.grimlashReview.loss,correction:true};const changes=resolveGrimlashAction(action,state,en);if(!changes||!appendPlayEvent(game.id,newPlayEvent({kind:'module',grimlashAction:action,moduleData:{module:'grimlash',changes}})))throw new Error('The Madness ending could not be saved. Please retry.');game=getCurrentGame();if(!game?.result)throw new Error('The saved Madness ending is unavailable.');}}
     if(game.selection.location==='Shady Acres'&&formData.childrenOnBoardAtFinish!==undefined){const entries=summarizePlay(game.playEvents).entries,state=moduleState(entries,'shady-acres');if(shadyState(state).finishChildren!==formData.childrenOnBoardAtFinish){const action={parent:shadyParent(entries),command:'finish' as const,value:formData.childrenOnBoardAtFinish};const changes=resolveShadyAction(action,state,entries);if(!changes||!appendPlayEvent(game.id,newPlayEvent({kind:'module',shadyAction:action,moduleData:{module:'shady-acres',changes}})))throw new Error('The Children observation could not be saved. Please retry.');game=getCurrentGame();if(!game?.result)throw new Error('The saved Children observation is unavailable.');}}
-    const {playerHighlight:_playerHighlight,ursulaSaved,razorfaceDefeated,konradReview:_review,childrenOnBoardAtFinish:_children,ratchetManiacCount:_maniacCount,slayerReview,organismLoss:_organismLoss,falconwoodReview:submittedMission,birdsReview:submittedBirds,...fields}=formData;
+    const {abbeyLoss:_abbeyLoss,playerHighlight:_playerHighlight,ursulaSaved,razorfaceDefeated,konradReview:_review,childrenOnBoardAtFinish:_children,ratchetManiacCount:_maniacCount,slayerReview,organismLoss:_organismLoss,falconwoodReview:submittedMission,birdsReview:submittedBirds,...fields}=formData;
     const finishDimension = game.selection.killer === SLAYER ? slayerReview?.finalDimension : undefined;
     const reviewedEntries=summarizePlay(game.playEvents).entries;
     const razorfaceResult = game.selection.killer === RAZORFACE ? razorfaceState(reviewedEntries).result : undefined;
     const berith = game.selection.killer===BERITH ? moduleState(reviewedEntries,'berith') : undefined;
     const fatalBerith = berith && (berith.fate==='lost' || game.selection.location===MALL && mallState(moduleState(reviewedEntries,MALL_MODULE)).savior==='killed');
-    const fatalEnding=fatalBerith||razorfaceResult==='exhausted'||game.selection.killer==='The Tormentor'&&tormentorFatal(tormentorState(moduleState(reviewedEntries,'tormentor')))||game.selection.killer==='Grimlash'&&grimlashFatal(moduleState(reviewedEntries,'grimlash'))||game.selection.location==='USS Konrad'&&konradFatal(moduleState(reviewedEntries,'konrad'));
+    const abbeyEnd=game.selection.location===ABBEY?abbeyLoss(moduleState(reviewedEntries,ABBEY_MODULE)):null;
+    const fatalEnding=abbeyEnd||fatalBerith||razorfaceResult==='exhausted'||game.selection.killer==='The Tormentor'&&tormentorFatal(tormentorState(moduleState(reviewedEntries,'tormentor')))||game.selection.killer==='Grimlash'&&grimlashFatal(moduleState(reviewedEntries,'grimlash'))||game.selection.location==='USS Konrad'&&konradFatal(moduleState(reviewedEntries,'konrad'));
     const outcome = fatalEnding ? 'lost' : formData.outcome ?? game.result.outcome;
     const missionReview = game.selection.location === FALCONWOOD && (game.falconwoodSetupVersion === 1 || submittedMission)
       ? falconwoodReview(falconwoodState(moduleState(reviewedEntries, 'falconwood')), game.selection.mission, submittedMission?.complete)
@@ -397,14 +426,14 @@ const IndexContent = () => {
     if (berith && (berith.fate || outcome==='won')) fields.killerHealth=0;
     let reviewedBirds: BirdsReview | undefined;
     if (game.selection.killer === BIRDS) {
-      if (!isBirdsReason(submittedBirds?.reason) || !birdsReasonMatches(outcome,submittedBirds.reason)) {
+      if ((submittedBirds?.reason==='abbey-loss')!==!!abbeyEnd || !isBirdsReason(submittedBirds?.reason) || !birdsReasonMatches(outcome,submittedBirds.reason)) {
         throw new Error('Confirm the physical Birds result before saving.');
       }
       reviewedBirds = birdsResult(reviewedEntries,submittedBirds.reason,game.selection.birdsRequired);
       game = persistBirdsReview(game,reviewedBirds);
       if (!game.result) throw new Error('The current result is unavailable. Please retry.');
     }
-    const review = { ...formData, outcome,
+    const review = { ...formData, outcome, ...(abbeyEnd&&{abbeyLoss:abbeyEnd}),
       ...(game.selection.killer === RAZORFACE && outcome === 'won' && (razorfaceDefeated || razorfaceResult === 'defeated') && {killerHealth:0}), ...(reviewedBirds && {birdsReview:reviewedBirds}), ...(missionReview && {falconwoodReview:missionReview}) };
     const changed = !sameEndingReview(game.formData, review, game.result.outcome)
       || (game.result.playEvents?.length ?? 0) !== (game.playEvents?.length ?? 0);
@@ -556,7 +585,7 @@ const IndexContent = () => {
               birdsRequired={activeGame.selection.birdsRequired}
               falconwoodFresh={activeGame.falconwoodSetupVersion === 1}
               razorfaceFresh={activeGame.razorfaceSetupVersion === 1}
-              stationFresh={activeGame.stationSetupVersion === 1} mortFresh={activeGame.mortSetupVersion === 1} volkarFresh={activeGame.volkarSetupVersion===1} pesadillaFresh={activeGame.pesadillaSetupVersion===1}
+              stationFresh={activeGame.stationSetupVersion === 1} mortFresh={activeGame.mortSetupVersion === 1} volkarFresh={activeGame.volkarSetupVersion===1} abbeyFresh={activeGame.abbeySetupVersion===1} pesadillaFresh={activeGame.pesadillaSetupVersion===1}
               filmId={gameSelection.filmId}
               key={activeGame.id}
               sessionId={activeGame.id}
@@ -720,6 +749,15 @@ const IndexContent = () => {
 
   return (
     <div className={`app-shell min-h-screen bg-background relative overflow-x-hidden${isGameSession ? ' game-session' : ''}${isNarrationPage ? ' narration-session' : ''}`}>
+      <AlertDialog open={!!confirmAbbey&&confirmAbbey.id===activeGame?.id} onOpenChange={open=>{if(!open)setConfirmAbbey(null);}}>
+        <AlertDialogContent>
+          <AlertDialogHeader><AlertDialogTitle>What ended the game?</AlertDialogTitle>
+          <AlertDialogDescription>Choose an immediate Abbey loss only if it happened at the table.</AlertDialogDescription></AlertDialogHeader>
+          {([['overflow','Another Malice required with all 14 placed'],['sins','Sins of the Past · Three stars'],[null,'Other loss']] as const).map(([cause,label])=>
+            <button type="button" className="min-h-[44px] rounded-md border px-3" key={label} onClick={()=>{setConfirmAbbey(null);confirmAbbey?.finish(cause);}}>{label}</button>)}
+          <AlertDialogCancel>Back</AlertDialogCancel>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={confirmTabletop?.id === activeGame?.id && !!confirmTabletop} onOpenChange={open=>{if(!open)setConfirmTabletop(null);}}>
         <AlertDialogContent>
           <AlertDialogHeader>

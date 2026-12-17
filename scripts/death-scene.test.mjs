@@ -14,6 +14,8 @@ const code = (path) =>
 function moduleAt(path, imports) {
   const ex = {};
   new Function("require", "exports", code(path))((name) => {
+    if(name==='./abbeyCatalog.ts'||name==='./play/abbeyCatalog.ts')return abbeyCatalog;
+    if(name==='./abbey.ts')return abbey;
     if (name === './pesadillaCatalog.ts') return pesadillaCatalog;
     if (name === './pesadilla.ts') return pesadilla;
     if(name==='./berith.ts') return berith;
@@ -48,6 +50,8 @@ const hellscape=moduleAt('../supabase/functions/_shared/play/hellscape.ts',{});
 const berith = moduleAt('../supabase/functions/_shared/play/berith.ts', {});
 const volkar = moduleAt('../supabase/functions/_shared/play/volkar.ts', {});
 const podarchs = moduleAt('../supabase/functions/_shared/play/podarchs.ts', {});
+const abbeyCatalog = moduleAt('../supabase/functions/_shared/play/abbeyCatalog.ts', {});
+const abbey = moduleAt('../supabase/functions/_shared/play/abbey.ts', {});
 const pesadillaCatalog = moduleAt('../supabase/functions/_shared/play/pesadillaCatalog.ts', {});
 const pesadilla = moduleAt('../supabase/functions/_shared/play/pesadilla.ts', {});
 const podarchEvents = moduleAt('../supabase/functions/_shared/play/podarchEvents.ts', {});

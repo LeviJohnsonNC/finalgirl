@@ -1,3 +1,5 @@
+import {ABBEY,ABBEY_MODULE} from '../../supabase/functions/_shared/play/abbeyCatalog';
+import {abbeyOwnsLog} from '../../supabase/functions/_shared/play/abbey';
 import {berithOwnsLog} from './play/berith';
 import { DESTINY, destinyOrder } from '../../supabase/functions/_shared/play/destiny';
 import { pesadillaOwnsLog } from '../../supabase/functions/_shared/play/pesadilla';
@@ -31,6 +33,7 @@ export interface GameSelection {
 export interface EndingFormData {
   /** Unaugmented text from the highlights field on this review. */
   playerHighlight?: string;
+  abbeyLoss?: import('../../supabase/functions/_shared/play/abbey').AbbeyLoss | null;
   birdsReview?: BirdsReview;
   ursulaSaved?: true;
   razorfaceDefeated?: true;
@@ -66,6 +69,7 @@ export interface ActiveGame {
   organismSetupVersion?: 1;
   intrudersSetupVersion?: 1;
   mortSetupVersion?: 1;
+  abbeySetupVersion?: 1;
   pesadillaSetupVersion?: 1;
   mallSetupVersion?:1;
   falconwoodSetupVersion?: 1;
@@ -118,8 +122,13 @@ export function isActiveGame(value: unknown): value is ActiveGame {
   if (Array.isArray(game.playEvents) && (!birdsLogBelongsTo(game.selection?.killer, game.playEvents) ||
       game.playEvents.some(e => e?.moduleData?.module === BIRDS_MODULE && !e.birdsAction &&
         (target === undefined || target !== e.moduleData.changes?.required)))) return false;
+  if(game.formData?.abbeyLoss!=null && (game.selection?.location!==ABBEY || !['sins','overflow'].includes(game.formData.abbeyLoss) || game.formData.outcome!=='lost'))return false;
+  if(game.formData?.birdsReview?.reason==='abbey-loss'&&!game.formData.abbeyLoss)return false;
   if (game.formData?.birdsReview !== undefined &&
       (game.selection?.killer !== BIRDS || !isBirdsReview(game.formData.birdsReview))) return false;
+  if(game.abbeySetupVersion!==undefined&&(game.abbeySetupVersion!==1||game.selection?.location!==ABBEY))return false;
+  if(game.selection && !abbeyOwnsLog({...game.selection,startingEvent:game.selection.startingEvent},Array.isArray(game.playEvents)?game.playEvents:[]))return false;
+  if(game.abbeySetupVersion!==1&&Array.isArray(game.playEvents)&&game.playEvents.some(e=>e?.moduleData?.module===ABBEY_MODULE&&!e.abbeyAction))return false;
   if (game.pesadillaSetupVersion !== undefined && (game.pesadillaSetupVersion !== 1 || game.selection?.location !== PESADILLA)) return false;
   if (Array.isArray(game.playEvents) && !pesadillaOwnsLog({ ...game.selection, startingEvent: game.selection?.startingEvent }, game.playEvents)) return false;
   if (game.pesadillaSetupVersion !== 1 && game.playEvents?.some(e => e?.moduleData?.module === "pesadilla-verde" && !e.pesadillaAction)) return false;

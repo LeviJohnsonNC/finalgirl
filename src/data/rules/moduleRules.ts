@@ -1,3 +1,4 @@
+import {abbeyRules, ABBEY_CONTEXT} from './abbeyRules';
 import {berithRules} from './berithRules';
 import {BERITH,BERITH_STORY,BERITH_VISUAL,BERITH_ACTION} from '@/lib/play/berith';
 import { pesadillaRules, PESADILLA_PROMPT_CONTEXT } from './pesadillaRules';
@@ -420,7 +421,7 @@ const falconwood: EntityRuleModule = {
   ],
 };
 
-export const ENTITY_RULE_MODULES: EntityRuleModule[] = [berithRules,pesadillaRules, volkarRules,destinyRules,podarchRules,razorfaceRules,hellscapeRules,birdsRules,ratchetLadyRules,wolfeRules,stationRules,organismRules,mallRules,hunterRules,tormentorRules,konradRules,evomorphRules,creechRules,poltergeistRules, grovesRules, inkanyambaRules, mapleRules, frightRules, carnivalRules, geppettoRules, hansRules, campRules, billyRules, buddylandRules, grimlash, storybookWoods, bigBadWolfRules, shadyAcres, mortTheTeenageDirtbag, megaBgCon, intruderRules, wingardCottage, falconwood, slayerRules, marrekRules];
+export const ENTITY_RULE_MODULES: EntityRuleModule[] = [berithRules,abbeyRules,pesadillaRules, volkarRules,destinyRules,podarchRules,razorfaceRules,hellscapeRules,birdsRules,ratchetLadyRules,wolfeRules,stationRules,organismRules,mallRules,hunterRules,tormentorRules,konradRules,evomorphRules,creechRules,poltergeistRules, grovesRules, inkanyambaRules, mapleRules, frightRules, carnivalRules, geppettoRules, hansRules, campRules, billyRules, buddylandRules, grimlash, storybookWoods, bigBadWolfRules, shadyAcres, mortTheTeenageDirtbag, megaBgCon, intruderRules, wingardCottage, falconwood, slayerRules, marrekRules];
 
 export interface ModulePromptContext {
   narrativeGuidance: string;
@@ -440,6 +441,7 @@ const MODULE_PROMPT_CONTEXT: Record<string, ModulePromptContext> = {
   "Wolfe Asylum":WOLFE_PROMPT_CONTEXT,
   "Station 2891":STATION_PROMPT_CONTEXT,
  'Sunnydaze Mall':MALL_PROMPT_CONTEXT,
+ "L'Armes Abbey": ABBEY_CONTEXT,
  'Pesadilla Verde':PESADILLA_PROMPT_CONTEXT,
  'The Hunter': HUNTER_PROMPT_CONTEXT,
   Evomorph: EVOMORPH_PROMPT_CONTEXT,

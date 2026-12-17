@@ -1,3 +1,4 @@
+import { ABBEY, ABBEY_EVENTS, ABBEY_LORE, ABBEY_SETUPS } from '../../supabase/functions/_shared/play/abbeyCatalog';
 import { PESADILLA_SETUPS, PESADILLA_EVENTS } from '../../supabase/functions/_shared/play/pesadillaCatalog';
 import { HELLSCAPE, HELLSCAPE_EVENTS, HELLSCAPE_SETUPS, HELLSCAPE_VISUAL } from "../../supabase/functions/_shared/play/hellscape";
 import { CON_EVENTS, CON_SETUPS } from "../../supabase/functions/_shared/play/megabgconCatalog";
@@ -71,6 +72,9 @@ Alois has two loves in this world: Purple Piggy, her M134 mini-gun, and Dutch, h
   },
   's4-demon-shadows': {
     filmId: 's4-demon-shadows',
+    location: { name: ABBEY, description: ABBEY_LORE,
+      setupCards: ABBEY_SETUPS.map(({name,killer,girl,victims})=>({name,description:`Killer at ${killer}. Final Girl at ${girl}. Victims — ${victims}.`})),
+      events: ABBEY_EVENTS.map(({name,effect})=>({name,description:effect})) },
     killer: { name: 'Berith', description: 'Berith the Fallen Angel tempts people to blasphemy and murder. The demon once appeared as a crowned soldier riding a red horse. Now he wears the face of Ursula, a nun whose body he possesses.' },
     finalGirls: [
       {

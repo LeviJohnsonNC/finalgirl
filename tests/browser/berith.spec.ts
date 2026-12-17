@@ -162,7 +162,7 @@ test('Collection shows both app-original biographies and the distinct rescue ins
   await page.goto('/');
   await page.getByRole('button', { name: 'Collection', exact: true }).click();
   const film = page.locator('[data-film-id=s4-demon-shadows]');
-  await expect(film).toContainText('Location pending');
+  await expect(film).toContainText("L'Armes Abbey");
   await film.scrollIntoViewIfNeeded();
   await film
     .locator('img')

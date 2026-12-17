@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useImageSettings } from './useImageSettings';
 
 export interface GenerateImageContext {
+  abbeyLoss?: 'overflow'|'sins';
   birdsReview?: import("../../supabase/functions/_shared/play/birds").BirdsReview;
   slayerReview?: import("@/lib/play/slayer").SlayerReview;
   mallReview?:import('@/lib/play/sunnydaze').MallReview;

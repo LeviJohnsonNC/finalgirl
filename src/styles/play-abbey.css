@@ -1,0 +1,115 @@
+.abbey-play,
+.abbey-play fieldset {
+  min-width: 0;
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: minmax(0, 1fr);
+  color: #e4daca;
+}
+.abbey-track {
+  border: 1px solid #73614e;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: #171519;
+}
+.abbey-track img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4.45;
+  min-height: 116px;
+  object-fit: cover;
+  object-position: center bottom;
+}
+.abbey-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.75rem 0.1rem;
+}
+.abbey-actions + .abbey-actions {
+  padding-top: 0;
+  padding-bottom: 0.25rem;
+}
+.abbey-total {
+  display: grid;
+  margin-right: auto;
+}
+.abbey-total strong,
+.abbey-play summary {
+  font:
+    normal 1.22rem Georgia,
+    serif;
+}
+.abbey-total small {
+  font-size: 0.72rem;
+  color: #d4bb93;
+}
+.abbey-actions :is(button, input) {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 0.45rem;
+  border: 1px solid #90734f;
+  color: #eddcc2;
+  padding: 0.42rem;
+  background: #352627;
+  font-size: 0.9rem;
+}
+.abbey-actions input {
+  width: 4.4rem;
+}
+.abbey-actions button:disabled {
+  opacity: 0.45;
+}
+.abbey-actions button.abbey-quiet {
+  background: none;
+  border: none;
+  text-decoration: underline;
+  font-size: 0.8rem;
+  padding-inline: 0;
+  margin-right: 0.75rem;
+}
+.abbey-play summary {
+  padding: 0.8rem 0.65rem;
+  cursor: pointer;
+  min-height: 44px;
+  border-top: 1px solid #695541;
+}
+.abbey-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.abbey-grid:empty {
+  display: none;
+}
+.play-module-content .abbey-play .module-control-tile {
+  width: 100%;
+  height: auto;
+  min-height: 9rem;
+  max-height: none;
+  aspect-ratio: 16/10;
+}
+.abbey-grid
+  :is([data-state='inactive'], .module-character:is([data-state='unrecorded'], [data-state='left']))
+  > .module-control-tile
+  > .play-module-art {
+  filter: grayscale(1) brightness(0.52);
+}
+.abbey-grid .module-character:is([data-state='saved'], [data-state='killed']) .play-module-art {
+  filter: none;
+}
+.abbey-grid .module-character .module-control-tile:disabled {
+  opacity: 1;
+}
+@media (max-width: 650px) {
+  .abbey-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .abbey-actions {
+    padding-inline: 0.45rem;
+  }
+  .abbey-total strong {
+    font-size: 1rem;
+  }
+}

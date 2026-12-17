@@ -11,6 +11,7 @@ import { BUDDYLAND_VISUALS } from './buddyland';
  */
 
 export const LOCATION_DESCRIPTIONS: Record<string, string> = {
+  "L'Armes Abbey": "A weathered Ursuline abbey in a war-torn, abandoned town. Stone cloisters enclose a fountain between the sanctuary, refectory and dormitory.",
   "Pesadilla Verde": "A humid jungle of dense canopy, tangled vines, isolated clearings and a remote supply depot.",
   "Sacred Groves": GROVES_VISUAL,
   'Buddyland': BUDDYLAND_VISUALS.location,
