@@ -415,3 +415,23 @@ Deno.test("Birds review is bounded and belongs to the matching ending", () => {
   assertEquals(SceneImageRequestSchema.safeParse({...image,sceneType:"beginning",birdsReview}).success,false);
   assertEquals(SceneImageRequestSchema.safeParse({...image,outcome:undefined,birdsReview}).success,false);
 });
+
+Deno.test("Berith keeps the original mixed-location death after expulsion and browser JSON replay", async () => {
+  const selection = {killer:"Berith", finalGirl:"Lindi", location:"Camp Happy Trails"};
+  const death = newPlayEvent({kind:"killed",quantity:1});
+  const log = [
+    newPlayEvent({kind:"start",round:1,saved:0,killed:0}),
+    newPlayEvent({kind:"module",moduleData:{module:"berith",changes:{side:"Hellish",count:2}}}),
+    death,
+  ];
+  const original = deathFacts(selection,log,death.id);
+  assertExists(original);
+  log.push(newPlayEvent({kind:"module",moduleData:{module:"berith",changes:{fate:"expelled"}}}),
+    newPlayEvent({kind:"module",moduleData:{module:"berith",changes:{fate:"lost"}}}));
+  const replay = JSON.parse(JSON.stringify(log));
+  assertEquals(validPlayLog(replay),true);
+  const later = deathFacts(selection,replay,death.id);
+  assertExists(later);
+  assertEquals(await deathSignature(later),await deathSignature(original));
+  assertEquals(deathFacts({...selection,killer:"Hans"},replay,death.id),null);
+});

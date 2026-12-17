@@ -69,6 +69,20 @@ Alois has two loves in this world: Purple Piggy, her M134 mini-gun, and Dutch, h
     location:{name:'Pesadilla Verde',description:'Dense jungle surrounds the supply depot. Bravo Company entered expecting a routine assignment and began losing soldiers in the sudden quiet.',setupCards:PESADILLA_SETUPS.map(name=>({name,description:'Use the matching physical Setup card.'})),events:PESADILLA_EVENTS.map(card=>({name:card.name,description:card.effect}))},
     killer:{name:"The Volk'ar",description:'A cloaked extraterrestrial hunter stalks her prey and keeps trophies. Her refractive armor can leave little more than a ripple in the air.'},
   },
+  's4-demon-shadows': {
+    filmId: 's4-demon-shadows',
+    killer: { name: 'Berith', description: 'Berith the Fallen Angel tempts people to blasphemy and murder. The demon once appeared as a crowned soldier riding a red horse. Now he wears the face of Ursula, a nun whose body he possesses.' },
+    finalGirls: [
+      {
+        name: 'Lindi', backstorySource: 'app-original',
+        backstory: 'When Lindi first took the veil, Ursula taught her to knock twice on the wall between their rooms if she needed company. Even after the screaming started, Lindi could hear two faint taps beneath it. Somewhere inside that terrible voice her friend was still asking for help.',
+      },
+      {
+        name: 'Rita', backstorySource: 'app-original',
+        backstory: 'Rita had spent thirty years directing the parish choir. She could pick one wrong note out of forty voices. Tonight she heard a bass singing beneath Ursula’s soprano, and when she cut the choir off the bass went on singing. Rita sent everyone home and locked herself inside with Ursula.',
+      },
+    ],
+  },
   's4-terror-from-beyond': {
     filmId: 's4-terror-from-beyond', isVignette: true,
     vignetteDescription: 'Familiar faces are going through the motions of everyday life. Strange plants have taken root among them.',

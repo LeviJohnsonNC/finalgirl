@@ -1,0 +1,159 @@
+.berith-controls,
+.berith-objective {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.berith-objective {
+  container-type: inline-size;
+  gap: 8px;
+  color: #f1e5cf;
+}
+.berith-objective h3,
+.berith-sides strong {
+  font:
+    600 clamp(22px, 4cqw, 34px) / 1.1 'Crimson Pro',
+    Georgia,
+    serif;
+}
+.berith-objective small {
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font:
+    600 12px 'Source Sans 3',
+    sans-serif;
+  color: #e6c49b;
+}
+.berith-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.berith-scene,
+.berith-sides button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #9f80545e;
+  border-radius: 7px;
+  text-align: left;
+  background: #100e11;
+}
+.berith-sides button,
+.berith-scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: start;
+  padding: clamp(10px, 3cqw, 28px);
+  min-height: clamp(155px, 26cqw, 238px);
+}
+.berith-objective img,
+.berith-scene:before,
+.berith-sides button:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.berith-sides img {
+  object-position: 62% 38%;
+}
+.berith-scene:before,
+.berith-sides button:before {
+  content: '';
+  background: linear-gradient(0deg, #07060af5, transparent 67%);
+  z-index: -1;
+}
+.berith-scene:before {
+  background: linear-gradient(90deg, #09080dfc 5%, #09080da6 36%, transparent 77%);
+}
+.berith-lost {
+  align-items: flex-end;
+}
+.berith-lost:before {
+  transform: scaleX(-1);
+}
+.berith-track {
+  display: flex;
+  gap: clamp(4px, 1cqw, 10px);
+  margin-top: 14px;
+}
+.berith-track span {
+  display: grid;
+  place-items: center;
+  width: clamp(22px, 5cqw, 34px);
+  aspect-ratio: 1;
+  border: 1px solid #d3b48088;
+  border-radius: 50%;
+  background: #110e14ab;
+}
+.berith-track [data-filled='true'] {
+  color: #f2d4aa;
+  border-color: #e7c195;
+  background: radial-gradient(at 34% 16%, #514452, #100e13 70%);
+  box-shadow:
+    inset 0 0 0 2px #0e0912,
+    0 2px 5px #000;
+}
+.berith-row {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.berith-row span {
+  flex: 1 1 190px;
+  color: #e0cdbb;
+  line-height: 1.32;
+}
+.berith-row button,
+.berith-objective select {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid #a98d6999;
+  background: #261e21;
+  border-radius: 5px;
+  padding: 6px 14px;
+}
+.berith-objective .berith-link {
+  color: #cfbcb6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  justify-self: start;
+  font-size: 14px;
+}
+.berith-objective button:focus-visible,
+.berith-objective select:focus-visible {
+  outline: 2px solid #ffe3aa;
+  outline-offset: 2px;
+}
+.berith-objective button:hover {
+  color: white;
+  border-color: #ffd08c;
+  filter: brightness(1.16);
+}
+@container (max-width:480px) {
+  .berith-scene {
+    min-height: 200px;
+  }
+  .berith-scene:before {
+    background: linear-gradient(0deg, #09080dfc, #100b1580 45%, transparent 86%);
+  }
+  .berith-lost:before {
+    transform: none;
+  }
+  .berith-row span {
+    flex-basis: 100%;
+  }
+  .berith-sides {
+    gap: 6px;
+  }
+}

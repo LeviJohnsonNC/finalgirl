@@ -1172,5 +1172,51 @@
       "height": 512,
       "sha256": "79cd1d31727c0d13671d5fbeac26506d0aebea176ffca69348319eceeb5cfcc2"
     }
+  },
+  {
+    "name": "Lindi",
+    "slug": "lindi",
+    "original": "src/assets/characters/ai/lindi.png",
+    "originalSha256": "b39a559c655c1dfe65a76be232bc11546fde71c46baa958facaa28e3e1067955",
+    "position": "center 36%",
+    "healthy": {
+      "source": "exec-ff6000cb-b99c-43dd-ad76-b8828d225eb9.png",
+      "nativeWidth": 580,
+      "nativeHeight": 870,
+      "width": 512,
+      "height": 768,
+      "sha256": "76c840fa1b7a9fd861baa3c875c1a519879d0d6ae5b5c44515e616066bb04c0b"
+    },
+    "critical": {
+      "source": "exec-ff6000cb-b99c-43dd-ad76-b8828d225eb9.png",
+      "nativeWidth": 580,
+      "nativeHeight": 870,
+      "width": 512,
+      "height": 768,
+      "sha256": "7ca771207f6fb8ce93901952c8e4f4e8a0ed2f18040ed30ed086e7a07c0d1634"
+    }
+  },
+  {
+    "name": "Rita",
+    "slug": "rita",
+    "original": "src/assets/characters/ai/rita.png",
+    "originalSha256": "888aecc66128264ee692bc0e1f7f2bf292a7d7bdb3116ac4d5e1d43cdb95875a",
+    "position": "center 36%",
+    "healthy": {
+      "source": "exec-808be15d-a563-4596-872a-91dd9637664a.png",
+      "nativeWidth": 580,
+      "nativeHeight": 870,
+      "width": 512,
+      "height": 768,
+      "sha256": "8b038d5959577ca0d083fa93ce7958d971ea1727c7cac8806fc92125dd393cd9"
+    },
+    "critical": {
+      "source": "exec-808be15d-a563-4596-872a-91dd9637664a.png",
+      "nativeWidth": 580,
+      "nativeHeight": 870,
+      "width": 512,
+      "height": 768,
+      "sha256": "51586d07faa24f22486de1e34e832d3a8093ba86ed9f4254a6c9daef5fad7d9d"
+    }
   }
 ]

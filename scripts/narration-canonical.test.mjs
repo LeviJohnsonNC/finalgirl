@@ -16,6 +16,7 @@ const load = (path, imports) => {
   new Function('require', 'exports', code(path))((name) => {
     if (name === './pesadillaCatalog.ts') return pesadillaCatalog;
     if (name === './pesadilla.ts') return pesadilla;
+    if(name==='./berith.ts') return berith;
     if(name==='./volkar.ts') return volkar;
     if (name === './podarchs.ts' || name === './play/podarchs.ts') return podarchs;
     if (name === './podarchEvents.ts') return podarchEvents;
@@ -42,6 +43,7 @@ const load = (path, imports) => {
 };
 const razorface=load('../supabase/functions/_shared/play/razorface.ts',{});
 const hellscape=load('../supabase/functions/_shared/play/hellscape.ts',{});
+const berith = load('../supabase/functions/_shared/play/berith.ts', {});
 const volkar = load('../supabase/functions/_shared/play/volkar.ts', {});
 const podarchs = load('../supabase/functions/_shared/play/podarchs.ts', {});
 const pesadillaCatalog = load('../supabase/functions/_shared/play/pesadillaCatalog.ts', {});

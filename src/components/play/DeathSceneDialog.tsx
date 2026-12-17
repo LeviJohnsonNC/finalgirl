@@ -1,3 +1,5 @@
+import {BERITH,BERITH_TERRORS} from '@/lib/play/berith';
+import {berithArt} from './berithArt';
 import { FRIENDS, friendLabel } from '@/lib/play/destiny';
 import { WOLFE, WOLFE_EVENTS, WOLFE_TERRORS } from '../../../supabase/functions/_shared/play/wolfeCatalog';
 import { MORT } from '../../../supabase/functions/_shared/play/mort';
@@ -153,6 +155,7 @@ const {characterImages}=useActiveImages();
   const mortDisguise = showMortDisguise
     ? MORT_DEATH_DISGUISES.find(disguise => disguise.attacker === values.attacker)
     : undefined;
+  const berithTerror = selection.killer===BERITH && BERITH_TERRORS.find(card=>card.death && card.name===values.terrorCard);
   const wolfeTerror=selection.location===WOLFE&&WOLFE_TERRORS.find(card=>card.name===values.terrorCard&&card.death);
   const wolfeEvent=selection.location===WOLFE&&WOLFE_EVENTS.find(card=>card.name===values.eventCard&&card.death);
   const pesadillaCauseArt = (cause: string) => {
@@ -427,6 +430,8 @@ const {characterImages}=useActiveImages();
                 >
                   {pesadillaCauseArt(cause) ? <ModuleArtwork art={pesadillaCauseArt(cause)!} /> : wolfeCauseArt(cause) ? <ModuleArtwork art={wolfeCauseArt(cause)!}/> : stationTerror && cause==='terror' ? <ModuleArtwork art={stationTerrorArt[stationTerror.id]}/> : stationCauseArt && cause===values.cause ? <ModuleArtwork art={stationCauseArt}/> : selection.location===MALL&&cause==='hazard'?<ModuleArtwork art={mallArt('wet-floors')}/>:selection.killer===HUNTER&&cause==='killer'?<ModuleArtwork art={hunterArt(hunterDeathPhoto)}/>:cause==='terror'&&cottageTerror ? <ModuleArtwork art={wingardArt(cottageTerror.id,true)} />
                     :cause==='event'&&cottageEvent ? <ModuleArtwork art={wingardArt(cottageEvent.id,true)} />
+                    :selection.killer===BERITH && cause==='killer' ? <ModuleArtwork art={berithArt('possessed')}/>
+                    :cause==='terror' && berithTerror ? <ModuleArtwork art={berithArt(berithTerror.id)}/>
                     :selection.killer===RATCHET_LADY && cause==='killer' ? <ModuleArtwork art={ratchetLadyArt('banner')}/>
                     :selection.killer===RATCHET_LADY && cause==='minion' ? <ModuleArtwork art={ratchetLadyArt('maniacs-2')}/>
                     :cause==='terror'&&ratchetTerror ? <ModuleArtwork art={ratchetLadyArt(ratchetTerror.id)}/>

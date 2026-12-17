@@ -1,3 +1,4 @@
+import {BERITH, BERITH_MAX} from '@/lib/play/berith';
 import { DESTINY_MAX } from '@/lib/play/destiny';
 import { RAZORFACE, RAZORFACE_MAX_BLOODLUST } from '../../../supabase/functions/_shared/play/razorface';
 import { BIRDS, BIRDS_MAX_BLOODLUST } from '../../../supabase/functions/_shared/play/birds';
@@ -37,6 +38,7 @@ const photographs = [
  * Billy's board remains a documented source gap, so he uses the generic scale.
  */
 export const verifiedBloodlustMaximum: Readonly<Record<string, number>> = {
+  [BERITH]: BERITH_MAX,
   [RAZORFACE]: RAZORFACE_MAX_BLOODLUST,
   [BIRDS]: BIRDS_MAX_BLOODLUST,
   "The Volk'ar": 10,

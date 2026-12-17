@@ -256,7 +256,7 @@ export const COLLECTION_ART: Record<string, CollectionArt> = {
   "s4-demon-shadows": {
     titleFont: "UnifrakturCook",
     titleWeight: 700,
-    scene: "upcoming-shadows",
+    scene: "berith",
     accent: "#b490c1",
     pale: "#e4d2c6",
     lettering: "gothic",

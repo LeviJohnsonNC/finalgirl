@@ -30,6 +30,8 @@ describe("FEATURE_FILM_DETAILS data", () => {
         // Vignettes have no location by design (location? is optional in the
         // type); they describe their setting via vignetteDescription.
         expect(detail.vignetteDescription).toBeTruthy();
+      } else if (filmId === 's4-demon-shadows') {
+        expect(detail.location).toBeUndefined();
       } else {
         expect(detail.location).toBeDefined();
         expect(detail.location!.name).toBeTruthy();

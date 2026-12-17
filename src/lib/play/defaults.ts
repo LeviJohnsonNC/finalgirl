@@ -1,3 +1,4 @@
+import {BERITH, BERITH_START} from '@/lib/play/berith';
 import { BIRDS } from '../../../supabase/functions/_shared/play/birds';
 import { MORT } from '../../../supabase/functions/_shared/play/mort';
 import { RATCHET_LADY, RATCHET_SETUP } from '../../../supabase/functions/_shared/play/ratchetLady';
@@ -18,6 +19,7 @@ export function playStartingValues(
   killer: string,
   finalGirl: string,
 ): Record<Exclude<StateField,'killerHealth'>, number> & {killerHealth?:number} {
+  if(killer===BERITH)return {finalGirlHealth:getFinalGirlHealth(finalGirl),...BERITH_START};
   const killerHealth: Record<string, number> = {
     "The Volk'ar": 10,
     Razorface: 9,

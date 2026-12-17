@@ -1,3 +1,5 @@
+import {BERITH,berithFinish} from '@/lib/play/berith';
+import {MALL,MALL_MODULE,mallState} from '@/lib/play/sunnydaze';
 import { DESTINY, destinyOrder } from '@/lib/play/destiny';
 import { PESADILLA } from '../../supabase/functions/_shared/play/pesadillaCatalog';
 import { BirdsResultFields } from '@/components/BirdsResultFields';
@@ -76,7 +78,7 @@ const IndexContent = () => {
   const { user, isLoading: authLoading } = useAuth();
   const owner = user?.id ?? 'guest';
   const sessionOwner = useRef(owner); sessionOwner.current = owner;
-  const [confirmRazorface, setConfirmRazorface] = useState<{id:string;finish:()=>void}|null>(null);
+  const [confirmTabletop, setConfirmTabletop] = useState<{id:string;fate?:'restored'|'lost';finish:()=>void}|null>(null);
   const [confirmBirds, setConfirmBirds] = useState<{id:string;outcome:'won'|'lost';finish:(reason:BirdsReason)=>void}|null>(null);
   const [birdsFinishReason, setBirdsFinishReason] = useState<BirdsReason|''>('');
   const [confirmMissionWin,setConfirmMissionWin] = useState<{id:string; finish:() => void}|null>(null);
@@ -253,6 +255,14 @@ const IndexContent = () => {
     return current;
   };
 
+  const persistUrsula = (game:ActiveGame, fate:'restored'|'lost') => {
+    const event = newPlayEvent({kind:'module', moduleData:{module:'berith', changes:{fate}}});
+    if (!appendPlayEvent(game.id,event)) throw new Error('Ursula’s fate could not be saved. Please retry.');
+    const current = getCurrentGame();
+    if (!current || current.id !== game.id) throw new Error('Ursula’s saved result is unavailable.');
+    return current;
+  };
+
   const persistRazorfaceVictory = (game: ActiveGame) => {
     const entries = summarizePlay(game.playEvents).entries;
     const action = {kind:'token', result:'defeated', tabletop:true, parent:razorfaceLatest(entries)?.id ?? 'root'};
@@ -263,7 +273,7 @@ const IndexContent = () => {
     return current;
   };
 
-  const handleGameEnd = (outcome: 'won' | 'lost', story?: string, sceneImageUrl?: string, bible?: string, missionConfirmed = false, birdsReason?: BirdsReason, razorfaceConfirmed = false) => {
+  const handleGameEnd = (outcome: 'won' | 'lost', story?: string, sceneImageUrl?: string, bible?: string, missionConfirmed = false, birdsReason?: BirdsReason, tabletopConfirmed = false) => {
     let game = getCurrentGame();
     if (!game || game.id !== activeGame?.id) return;
     try {
@@ -271,7 +281,18 @@ const IndexContent = () => {
       const tormentorLost=game.selection.killer==='The Tormentor'&&tormentorFatal(tormentorState(moduleState(summarizePlay(game.playEvents).entries,'tormentor')));
       const razorfaceEntries = game.selection.killer === RAZORFACE ? summarizePlay(game.playEvents).entries : undefined;
       const razorfaceResult = razorfaceEntries && razorfaceState(razorfaceEntries).result;
-      const resolvedOutcome=tormentorLost||grimlashLost||razorfaceResult==='exhausted'?'lost':game.selection.location==='USS Konrad'&&konradFatal(moduleState(summarizePlay(game.playEvents).entries,'konrad'))?'lost':outcome;
+      const berithEntries = game.selection.killer===BERITH ? summarizePlay(game.playEvents).entries : undefined;
+      const berith = berithEntries && moduleState(berithEntries,'berith');
+      const mallLoss = berithEntries && game.selection.location===MALL && mallState(moduleState(berithEntries,MALL_MODULE)).savior==='killed';
+      const shipLoss = game.selection.location==='USS Konrad' && konradFatal(moduleState(summarizePlay(game.playEvents).entries,'konrad'));
+      const resolvedOutcome = mallLoss || shipLoss || berith?.fate==='lost' || tormentorLost || grimlashLost || razorfaceResult==='exhausted' ? 'lost' : outcome;
+      const confirmation = berith && !game.result && !mallLoss && !shipLoss && berithFinish(berith,resolvedOutcome);
+      if (confirmation === 'empty') throw new Error('A win needs a blessing. Correct the empty sheet in Play first.');
+      if (confirmation && !tabletopConfirmed) {
+        setConfirmTabletop({id:game.id,fate:confirmation,finish:()=>handleGameEnd(outcome,story,sceneImageUrl,bible,missionConfirmed,birdsReason,true)});
+        return;
+      }
+
       let birdsFinish: BirdsReview | undefined;
       if (game.selection.killer === BIRDS) {
         const entries = summarizePlay(game.playEvents).entries;
@@ -287,23 +308,25 @@ const IndexContent = () => {
         birdsFinish = birdsResult(entries,reason,game.selection.birdsRequired);
       }
       if (razorfaceEntries && resolvedOutcome === 'won' && !game.result && razorfaceResult !== 'defeated') {
-        if (!razorfaceConfirmed) {
-          setConfirmRazorface({id:game.id,finish:()=>handleGameEnd(outcome,story,sceneImageUrl,bible,missionConfirmed,birdsReason,true)});
+        if (!tabletopConfirmed) {
+          setConfirmTabletop({id:game.id,finish:()=>handleGameEnd(outcome,story,sceneImageUrl,bible,missionConfirmed,birdsReason,true)});
           return;
         }
-        setConfirmRazorface(null);
+        setConfirmTabletop(null);
       }
       if (game.selection.location === FALCONWOOD && resolvedOutcome === 'won' && !game.result) {
         const fields = moduleState(summarizePlay(game.playEvents).entries, 'falconwood');
         const confirmed = falconwoodState(fields).complete === true || game.formDraft?.missionCompleted === true;
         if (!confirmed && !missionConfirmed) {
-          setConfirmMissionWin({id:game.id,finish:() => handleGameEnd(outcome, story, sceneImageUrl, bible, true, birdsFinish?.reason, razorfaceConfirmed)});
+          if (confirmation) setConfirmTabletop(null);
+          setConfirmMissionWin({id:game.id,finish:() => handleGameEnd(outcome, story, sceneImageUrl, bible, true, birdsFinish?.reason, tabletopConfirmed)});
           return;
         }
         if (!confirmed && !updateFormDraft(game.id, {missionCompleted:true})) return;
       }
-      if (razorfaceConfirmed && razorfaceEntries && resolvedOutcome === 'won' && !game.result && razorfaceResult !== 'defeated')
+      if (tabletopConfirmed && razorfaceEntries && resolvedOutcome === 'won' && !game.result && razorfaceResult !== 'defeated')
         game = persistRazorfaceVictory(game);
+      if (confirmation) game = persistUrsula(game,confirmation);
       if (birdsFinish) game = persistBirdsReview(game,birdsFinish);
       const totals = trackedOutcome(game.playEvents);
       if (birdsFinish || game.selection.killer === 'Destiny') delete totals.killerHealth;
@@ -313,6 +336,7 @@ const IndexContent = () => {
       if (checkpoint(game.id, { phase: 'outcome', result, introStory: story, sceneImageUrl, visualBible: bible,
         ...(birdsFinish && {formDraft:{...game.formDraft,birdsReason:birdsFinish.reason}}) })) {
         setConfirmMissionWin(null);
+        setConfirmTabletop(null);
         setConfirmBirds(null);
         setCurrentPage('outcome');
       }
@@ -346,11 +370,13 @@ const IndexContent = () => {
     if(game.selection.killer==='The Tormentor'&&formData.tormentorReview){const en=summarizePlay(game.playEvents).entries,state=moduleState(en,'tormentor');if(tormentorState(state).loss!==formData.tormentorReview.loss){const action={parent:tormentorParent(en),command:'loss' as const,value:formData.tormentorReview.loss};const changes=resolveTormentorAction(action,state,en);if(!changes||!appendPlayEvent(game.id,newPlayEvent({kind:'module',tormentorAction:action,moduleData:{module:'tormentor',changes}})))throw new Error('The trap ending could not be saved. Please retry.');game=getCurrentGame();if(!game?.result)throw new Error('The reviewed trap ending is unavailable.');}}
     if(game.selection.killer==='Grimlash'&&formData.grimlashReview) {const en=summarizePlay(game.playEvents).entries,state=moduleState(en,'grimlash');if(state.loss!==formData.grimlashReview.loss){const action={parent:grimlashParent(en),command:'loss' as const,value:formData.grimlashReview.loss,correction:true};const changes=resolveGrimlashAction(action,state,en);if(!changes||!appendPlayEvent(game.id,newPlayEvent({kind:'module',grimlashAction:action,moduleData:{module:'grimlash',changes}})))throw new Error('The Madness ending could not be saved. Please retry.');game=getCurrentGame();if(!game?.result)throw new Error('The saved Madness ending is unavailable.');}}
     if(game.selection.location==='Shady Acres'&&formData.childrenOnBoardAtFinish!==undefined){const entries=summarizePlay(game.playEvents).entries,state=moduleState(entries,'shady-acres');if(shadyState(state).finishChildren!==formData.childrenOnBoardAtFinish){const action={parent:shadyParent(entries),command:'finish' as const,value:formData.childrenOnBoardAtFinish};const changes=resolveShadyAction(action,state,entries);if(!changes||!appendPlayEvent(game.id,newPlayEvent({kind:'module',shadyAction:action,moduleData:{module:'shady-acres',changes}})))throw new Error('The Children observation could not be saved. Please retry.');game=getCurrentGame();if(!game?.result)throw new Error('The saved Children observation is unavailable.');}}
-    const {playerHighlight:_playerHighlight,razorfaceDefeated,konradReview:_review,childrenOnBoardAtFinish:_children,ratchetManiacCount:_maniacCount,slayerReview,organismLoss:_organismLoss,falconwoodReview:submittedMission,birdsReview:submittedBirds,...fields}=formData;
+    const {playerHighlight:_playerHighlight,ursulaSaved,razorfaceDefeated,konradReview:_review,childrenOnBoardAtFinish:_children,ratchetManiacCount:_maniacCount,slayerReview,organismLoss:_organismLoss,falconwoodReview:submittedMission,birdsReview:submittedBirds,...fields}=formData;
     const finishDimension = game.selection.killer === SLAYER ? slayerReview?.finalDimension : undefined;
     const reviewedEntries=summarizePlay(game.playEvents).entries;
     const razorfaceResult = game.selection.killer === RAZORFACE ? razorfaceState(reviewedEntries).result : undefined;
-    const fatalEnding=razorfaceResult==='exhausted'||game.selection.killer==='The Tormentor'&&tormentorFatal(tormentorState(moduleState(reviewedEntries,'tormentor')))||game.selection.killer==='Grimlash'&&grimlashFatal(moduleState(reviewedEntries,'grimlash'))||game.selection.location==='USS Konrad'&&konradFatal(moduleState(reviewedEntries,'konrad'));
+    const berith = game.selection.killer===BERITH ? moduleState(reviewedEntries,'berith') : undefined;
+    const fatalBerith = berith && (berith.fate==='lost' || game.selection.location===MALL && mallState(moduleState(reviewedEntries,MALL_MODULE)).savior==='killed');
+    const fatalEnding=fatalBerith||razorfaceResult==='exhausted'||game.selection.killer==='The Tormentor'&&tormentorFatal(tormentorState(moduleState(reviewedEntries,'tormentor')))||game.selection.killer==='Grimlash'&&grimlashFatal(moduleState(reviewedEntries,'grimlash'))||game.selection.location==='USS Konrad'&&konradFatal(moduleState(reviewedEntries,'konrad'));
     const outcome = fatalEnding ? 'lost' : formData.outcome ?? game.result.outcome;
     const missionReview = game.selection.location === FALCONWOOD && (game.falconwoodSetupVersion === 1 || submittedMission)
       ? falconwoodReview(falconwoodState(moduleState(reviewedEntries, 'falconwood')), game.selection.mission, submittedMission?.complete)
@@ -363,6 +389,12 @@ const IndexContent = () => {
       game = persistRazorfaceVictory(game);
       if (!game.result) throw new Error('The reviewed result is unavailable.');
     }
+    if (berith && outcome === 'won' && berith.fate !== 'restored') {
+      if (ursulaSaved !== true || berith.count === 0) throw new Error('Confirm a Health result on the Divine Blessings sheet.');
+      game = persistUrsula(game,'restored');
+      if (!game.result) throw new Error('The reviewed result is unavailable.');
+    }
+    if (berith && (berith.fate || outcome==='won')) fields.killerHealth=0;
     let reviewedBirds: BirdsReview | undefined;
     if (game.selection.killer === BIRDS) {
       if (!isBirdsReason(submittedBirds?.reason) || !birdsReasonMatches(outcome,submittedBirds.reason)) {
@@ -688,15 +720,18 @@ const IndexContent = () => {
 
   return (
     <div className={`app-shell min-h-screen bg-background relative overflow-x-hidden${isGameSession ? ' game-session' : ''}${isNarrationPage ? ' narration-session' : ''}`}>
-      <AlertDialog open={confirmRazorface?.id === activeGame?.id && !!confirmRazorface} onOpenChange={open=>{if(!open)setConfirmRazorface(null);}}>
+      <AlertDialog open={confirmTabletop?.id === activeGame?.id && !!confirmTabletop} onOpenChange={open=>{if(!open)setConfirmTabletop(null);}}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirm Razorface’s defeat</AlertDialogTitle>
-            <AlertDialogDescription>Confirm that you cleared all Afflictions and defeated Razorface at the table.</AlertDialogDescription>
+            <AlertDialogTitle>{confirmTabletop?.fate ? 'Confirm Ursula’s fate' : 'Confirm Razorface’s defeat'}</AlertDialogTitle>
+            <AlertDialogDescription>{confirmTabletop?.fate === 'restored'
+              ? 'After Berith was expelled, did at least one Divine Blessings token show Health?'
+              : confirmTabletop?.fate === 'lost' ? 'After expulsion, did the sheet fail to restore Ursula?'
+              : 'Confirm that you cleared all Afflictions and defeated Razorface at the table.'}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Back to Play</AlertDialogCancel>
-            <button type="button" className="min-h-[44px] rounded-md bg-primary px-4 text-primary-foreground" onClick={()=>confirmRazorface?.finish()}>Confirm tabletop win</button>
+            <button type="button" className="min-h-[44px] rounded-md bg-primary px-4 text-primary-foreground" onClick={()=>confirmTabletop?.finish()}>{confirmTabletop?.fate==='lost' ? 'Ursula lost' : confirmTabletop?.fate ? 'Ursula restored' : 'Confirm tabletop win'}</button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

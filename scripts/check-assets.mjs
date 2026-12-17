@@ -686,3 +686,27 @@ for (const name of destinyPhotos) {
   destinyHashes.add(hash);
 }
 console.log('Verified 29 Destiny photographs and 23 derivatives.');
+
+const berithDir = 'src/assets/play/photos/berith';
+const berithChoices = ['lamb','alive','rejecting','satanic','spiritual','earth','wants','legions','curse','blasphemy'];
+const berithPhotos = ['banner','possessed','heavenly','hellish','expelled','restored','lost',
+  'leave','hell','belong','exorcism','die','mother','liar','serpents','god','name','expel',
+  'lindi-ultimate','rita-ultimate',...berithChoices,...berithChoices.map(id=>'thumbs/'+id)];
+const berithHashes = new Set();
+for (const name of berithPhotos) {
+  const bytes = readFileSync(join(berithDir,name+'.webp'));
+  const [width,height] = konradWebpDimensions(bytes);
+  const thumb = name.startsWith('thumbs/');
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  if (width!==(thumb?288:617) || height!==(thumb?162:408) || bytes.length>(thumb?24:96)*1024 || berithHashes.has(hash))
+    throw Error('Invalid Berith asset or duplicate '+name);
+  berithHashes.add(hash);
+}
+const trusted = JSON.parse(readFileSync('supabase/functions/_shared/openingReferenceManifest.ts','utf8').match(/ = (\{[\s\S]*\});/)[1]);
+for (const name of ['Berith','Lindi','Rita']) {
+  const slug=name.toLowerCase();
+  const digest=createHash('sha256').update(readFileSync('supabase/reference-assets/'+slug+'.jpg')).digest('hex');
+  if (trusted[name]?.sha256!==digest || trusted[name]?.path!==slug+'-'+digest.slice(0,16)+'.jpg')
+    throw Error('Opening reference mismatch for '+name);
+}
+console.log('Verified 30 Berith photographs, 10 derivatives and three opening identities.');
