@@ -54,6 +54,9 @@
 // dakota.png SHA-256: aba1b1ebd5881ee38b003ba05f412c7fefc85628fcec0ed06c44a8e757e83b73
 // alois.png SHA-256: 83b2e3734e854d3c722fbfc88b8d45be89ccd70ead8ac0916f521b6dbd9b6cd2
 // volkar.png SHA-256: 607565c0b0d85a11ccc7b6f12e2954304c664d0eac143e0f8cf11f7fa74e6645
+// rita.png SHA-256: 888aecc66128264ee692bc0e1f7f2bf292a7d7bdb3116ac4d5e1d43cdb95875a
+// lindi.png SHA-256: b39a559c655c1dfe65a76be232bc11546fde71c46baa958facaa28e3e1067955
+// berith.png SHA-256: c550211de5e59c5d183a515d23561cc6a6acb6043e92a9faaccc7d66d98ac0f9
 export const OPENING_REFERENCE_MANIFEST: Record<string, { path: string; sha256: string }> = {
   "Billy the Bear": {
     "path": "billy-the-bear.jpg",
@@ -266,5 +269,17 @@ export const OPENING_REFERENCE_MANIFEST: Record<string, { path: string; sha256: 
   "The Volk'ar": {
     "path": "the-volk-ar-df671d64ca445ab5.jpg",
     "sha256": "df671d64ca445ab508af684aa1a0e16f4b2a3bcf825eb565d2f34f3b1bc44c1f"
+  },
+  "Rita": {
+    "path": "rita-b615a069691301eb.jpg",
+    "sha256": "b615a069691301eb175fafb85f48a6384521d9849d278e7094e4e9529b251a22"
+  },
+  "Lindi": {
+    "path": "lindi-0dd9cd42d5a2e4bc.jpg",
+    "sha256": "0dd9cd42d5a2e4bc1c67cfc77cb4af89dc9f034a63d85f6197b694d838ad9960"
+  },
+  "Berith": {
+    "path": "berith-b91b4f936d6e74bd.jpg",
+    "sha256": "b91b4f936d6e74bd3664ba5b67a7b19bf4b811675cc3b62c69c1423e6cdfdcf6"
   }
 };

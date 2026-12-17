@@ -248,6 +248,9 @@ const CastingRoom = ({ onStartGame, onGoToArchive, initialSelection }: CastingRo
               shuffleKey={shuffleKey}
             />
           </div>
+          {!ownedContent.locations.length && ownedContent.killers.includes('Berith') && (
+            <p className="text-center text-sm">Add a film with a playable location in Collection to complete your cast.</p>
+          )}
         </div>
 
         <section className="casting-console" aria-label="Scenario and playback">

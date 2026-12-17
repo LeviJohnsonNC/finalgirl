@@ -1,6 +1,4 @@
 import type { ModuleArt } from "./ModuleArtwork";
-import dakotaUltimate from "@/assets/characters/dakota-ultimate.png";
-import aloisUltimate from "@/assets/characters/alois-ultimate.png";
 
 const photos = import.meta.glob<string>(
   "../../assets/play/photos/volkar/*.webp",
@@ -40,12 +38,4 @@ export function huntArt(state: unknown) {
 export function huntPanorama(state: unknown) {
   const scene = state === "concealed" || state === "hit" || state === "ambush" ? state : "visible";
   return { ...volkarArt("hunt-" + scene), position: "50% 25%" };
-}
-export function ultimatePortrait(name: string, photographic: boolean) {
-  if (name !== "Dakota" && name !== "Alois") return undefined;
-  return photographic
-    ? volkarArt(name.toLowerCase() + "-ultimate").src
-    : name === "Dakota"
-      ? dakotaUltimate
-      : aloisUltimate;
 }

@@ -1,3 +1,4 @@
+import {BERITH, BERITH_POWERS, BERITH_FINALES, berithLabel, berithFacts, validBerithChange} from './berith.ts';
 import { PESADILLA, PESADILLA_MODULE, PESADILLA_ITEMS } from './pesadillaCatalog.ts';
 import { pesadillaFacts, validPesadillaField } from './pesadilla.ts';
 import { isVolkar, VOLKAR_MINORS, VOLKAR_POWERS, VOLKAR_FINALES, validVolkarField, huntLabel } from './volkar.ts';
@@ -81,7 +82,7 @@ import {
 
 export type ModuleValue = string | number | boolean | null;
 export interface ModuleObservation {
-  module: typeof PESADILLA_MODULE | "volkar" | typeof DESTINY_MODULE | typeof PODARCH_MODULE | typeof HELLSCAPE_MODULE | typeof RAZORFACE_MODULE | typeof BIRDS_MODULE | typeof MEGABGCON_MODULE | typeof MORT_MODULE | typeof WOLFE_MODULE | typeof RATCHET_MODULE | typeof STATION_MODULE | typeof ORGANISM_MODULE | typeof FALCONWOOD_MODULE | typeof SLAYER_MODULE | typeof MALL_MODULE | "hunter" | typeof WINGARD_MODULE | "intruders" | "storybook-woods" | "big-bad-wolf" | "marrek" | "tormentor" | "shady-acres" | "grimlash" | "konrad" | "evomorph" | "creech" | "poltergeist" | "groves" | "inkanyamba" | "billy" | "buddyland" | "hans" | "camp" | "geppetto" | "carnival" | "fright" | "maple";
+  module: "berith" | typeof PESADILLA_MODULE | "volkar" | typeof DESTINY_MODULE | typeof PODARCH_MODULE | typeof HELLSCAPE_MODULE | typeof RAZORFACE_MODULE | typeof BIRDS_MODULE | typeof MEGABGCON_MODULE | typeof MORT_MODULE | typeof WOLFE_MODULE | typeof RATCHET_MODULE | typeof STATION_MODULE | typeof ORGANISM_MODULE | typeof FALCONWOOD_MODULE | typeof SLAYER_MODULE | typeof MALL_MODULE | "hunter" | typeof WINGARD_MODULE | "intruders" | "storybook-woods" | "big-bad-wolf" | "marrek" | "tormentor" | "shady-acres" | "grimlash" | "konrad" | "evomorph" | "creech" | "poltergeist" | "groves" | "inkanyamba" | "billy" | "buddyland" | "hans" | "camp" | "geppetto" | "carnival" | "fright" | "maple";
   changes: Record<string, ModuleValue>;
 }
 type ObservedEvent = {
@@ -109,6 +110,7 @@ type ObservedEvent = {
 
 /** Only owner-verified catalogs. Other killers can still record an unnamed reveal. */
 export function killerMomentCards(killer: string, type: string) {
+  if (killer===BERITH) return type==='dark-power'?BERITH_POWERS:type==='finale'?BERITH_FINALES:[];
   if (isVolkar(killer)) return type==='dark-power' ? VOLKAR_POWERS : type==='finale' ? VOLKAR_FINALES : [];
   if (killer === DESTINY) return type==='dark-power' ? DESTINY_POWERS : [];
   if (killer === PODARCHS) return type === 'dark-power' ? PODARCH_POWERS : type === 'finale' ? PODARCH_FINALES : [];
@@ -348,7 +350,7 @@ export function validModuleObservation(
   if (!input || typeof input !== "object" || Array.isArray(input)) return false;
   const m = input as ModuleObservation;
   if (
-    ![PESADILLA_MODULE, "volkar", DESTINY_MODULE, PODARCH_MODULE, HELLSCAPE_MODULE, RAZORFACE_MODULE, BIRDS_MODULE, MEGABGCON_MODULE, MORT_MODULE, WOLFE_MODULE, RATCHET_MODULE, STATION_MODULE, ORGANISM_MODULE, FALCONWOOD_MODULE, SLAYER_MODULE, MALL_MODULE, HUNTER_MODULE, WINGARD_MODULE, "intruders", "storybook-woods", "big-bad-wolf", "marrek", "tormentor", "shady-acres", "grimlash", "konrad", "evomorph", "creech", "poltergeist", "groves", "inkanyamba", "billy", "buddyland", "hans", "camp", "geppetto", "carnival", "fright", "maple"].includes(
+    !["berith", PESADILLA_MODULE, "volkar", DESTINY_MODULE, PODARCH_MODULE, HELLSCAPE_MODULE, RAZORFACE_MODULE, BIRDS_MODULE, MEGABGCON_MODULE, MORT_MODULE, WOLFE_MODULE, RATCHET_MODULE, STATION_MODULE, ORGANISM_MODULE, FALCONWOOD_MODULE, SLAYER_MODULE, MALL_MODULE, HUNTER_MODULE, WINGARD_MODULE, "intruders", "storybook-woods", "big-bad-wolf", "marrek", "tormentor", "shady-acres", "grimlash", "konrad", "evomorph", "creech", "poltergeist", "groves", "inkanyamba", "billy", "buddyland", "hans", "camp", "geppetto", "carnival", "fright", "maple"].includes(
       m.module,
     ) ||
     !m.changes ||
@@ -357,6 +359,7 @@ export function validModuleObservation(
   )
     return false;
   const entries = Object.entries(m.changes);
+  if(m.module==='berith') return validBerithChange(m.changes);
   if (m.module === HELLSCAPE_MODULE) return validHellscapeObservation(m.changes);
   if (m.module === RAZORFACE_MODULE) return entries.length === 1 && parseRazorfaceAction(m.changes.action) !== null;
   if (m.module === MEGABGCON_MODULE) return entries.length === 1 && m.changes.recorded === true;
@@ -614,6 +617,13 @@ export function describeModule(observation: ModuleObservation) {
     return hellscapeFacts(observation.changes) ||
       `${hellscapePerson(Object.keys(observation.changes)[0])?.name ?? HELLSCAPE} record cleared`;
   }
+  if(observation.module==='berith'){
+    const c=observation.changes;
+    if(c.revived)return 'Possessed Ursula revived with '+c.revived+' Health';
+    if(c.count!==undefined && !c.side)return 'Divine Blessings · '+c.count+'/7';
+    if(c.fate || c.side)return berithLabel(c);
+    return berithFacts(c) || 'Minor Power record cleared';
+  }
   if (observation.module === RAZORFACE_MODULE) {
     const action = parseRazorfaceAction(observation.changes.action);
     return action ? describeRazorface(action) : 'Razorface observation';
@@ -643,6 +653,10 @@ export function moduleContext(
   includeWolfe = true,
 ) {
   const context: Record<string, ModuleState> = {};
+  if(selection.killer===BERITH){
+    const facts=berithFacts(moduleState(entries,'berith'));
+    if(facts)context.berith={facts};
+  }
   if (isVolkar(selection.killer)) {
     const state=moduleState(entries,'volkar');
     for(const reveal of entries.filter(e=>e.kind==='moment' && e.killerCard && ['dark-power','finale'].includes(e.momentType ?? ''))) {
@@ -810,6 +824,15 @@ export function moduleStoryBeats(
     const place = moduleStoryBeats({...selection, killer: ""}, entries);
     return [threat, fitStoryText(place, 895 - threat.length)].filter(Boolean).join("\n");
   }
+  if (selection.killer===BERITH) {
+    const cards = ['dark-power','finale'].map(type=>{
+      const name = entries.find(e=>e.kind==='moment' && e.momentType===type)?.killerCard;
+      return killerMomentCards(BERITH,type).find(card=>card.name===name)?.name;
+    });
+    const threat = [berithFacts(moduleState(entries,'berith')),...cards].filter(Boolean).join(' ');
+    const place = moduleStoryBeats({...selection,killer:''},entries);
+    return [threat,fitStoryText(place,895-threat.length)].filter(Boolean).join('\n');
+  }
   if (isVolkar(selection.killer)) {
     const state=moduleState(entries,'volkar');
     const finale=entries.find(e=>e.momentType==='finale')?.killerCard;
@@ -916,6 +939,7 @@ export function moduleStoryBeats(
       .join("\n");
   }
   const lines: string[] = [];
+
   if (typeof context.razorface?.facts === 'string') lines.push(context.razorface.facts);
   if(context.evomorph) {const s=context.evomorph;lines.push(`Evomorph ${s.stage??'stage unknown'}, ${s.presence??'presence unknown'}${s.ambushId?`; Ambush face ${s.ambushFace??'unknown'} / ${s.ambushId}`:''}.`);lines.push(evomorphFacts(s,entries));}
   if (context.destiny) lines.push(destinyFacts(context.destiny));
@@ -1069,6 +1093,7 @@ export function buddylandReferences(
     if (context?.[MEGABGCON_MODULE]?.facts) refs.push({ name: "Observed convention events", effect: String(context[MEGABGCON_MODULE].facts).slice(0, 500) });
   }
   if(selection.location==='Marrek Warehouse'){refs.push({name:'Marrek Warehouse',effect:MARREK_VISUAL});if(context?.marrek)refs.push({name:'Warehouse observations',effect:marrekFacts(marrekState(context.marrek)).join(' ')});}
+  if(selection.killer===BERITH && typeof context?.berith?.facts==='string')refs.push({name:'Ursula',effect:context.berith.facts});
   if(isVolkar(selection.killer) && context?.volkar) {
     const state=context.volkar;
     if(state.hunt) refs.push({name:'Observed hunt',effect:huntLabel(state.hunt)+'. This alone establishes no injury or casualty.'});

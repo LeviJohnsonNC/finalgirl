@@ -1,4 +1,4 @@
-import {ultimatePortrait} from './play/volkarArt';
+import {ultimatePortrait} from './play/ultimatePortrait';
 import { FinalGirlReference } from "@/components/FinalGirlReference";
 import { Crown, Info } from "lucide-react";
 import {

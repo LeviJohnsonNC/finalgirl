@@ -1,3 +1,6 @@
+import {BerithControls} from './BerithControls';
+import {berithArt} from './berithArt';
+import {BERITH,berithLabel} from '@/lib/play/berith';
 import { PesadillaControls } from './PesadillaControls';
 import { pesadillaArt } from './pesadillaArt';
 import { PESADILLA, PESADILLA_MODULE } from '../../../supabase/functions/_shared/play/pesadillaCatalog';
@@ -140,7 +143,7 @@ export type SharedControlCapability =
   | "minor-power";
 interface Definition {
   capabilities: readonly SharedControlCapability[];
-  id: typeof PESADILLA_MODULE | 'volkar' | 'destiny' | 'podarchs' | typeof HELLSCAPE_MODULE | typeof RAZORFACE_MODULE | typeof BIRDS_MODULE | typeof MEGABGCON_MODULE | typeof MORT_MODULE | typeof WOLFE_MODULE | typeof RATCHET_MODULE | typeof STATION_MODULE | typeof ORGANISM_MODULE | typeof FALCONWOOD_MODULE | typeof SLAYER_MODULE | typeof MALL_MODULE | "hunter" | typeof WINGARD_MODULE | "intruders" | "storybook-woods" | "big-bad-wolf" | "marrek" | "tormentor" | "shady-acres" | "grimlash" | "konrad" | "evomorph" | "creech" | "poltergeist" | "groves" | "inkanyamba" | "billy" | "hans" | "buddyland" | "camp" | "geppetto" | "carnival" | "fright" | "maple";
+  id: 'berith' | typeof PESADILLA_MODULE | 'volkar' | 'destiny' | 'podarchs' | typeof HELLSCAPE_MODULE | typeof RAZORFACE_MODULE | typeof BIRDS_MODULE | typeof MEGABGCON_MODULE | typeof MORT_MODULE | typeof WOLFE_MODULE | typeof RATCHET_MODULE | typeof STATION_MODULE | typeof ORGANISM_MODULE | typeof FALCONWOOD_MODULE | typeof SLAYER_MODULE | typeof MALL_MODULE | "hunter" | typeof WINGARD_MODULE | "intruders" | "storybook-woods" | "big-bad-wolf" | "marrek" | "tormentor" | "shady-acres" | "grimlash" | "konrad" | "evomorph" | "creech" | "poltergeist" | "groves" | "inkanyamba" | "billy" | "hans" | "buddyland" | "camp" | "geppetto" | "carnival" | "fright" | "maple";
   owner: "killer" | "location";
   match: string;
   title: string;
@@ -181,6 +184,7 @@ export const moduleDefinitions: Definition[] = [
     if (state.result === 'exhausted') return 'Affliction deck exhausted';
     return state.active === undefined ? 'Afflictions unrecorded' : state.active.length ? `${state.active.length} Afflictions in play` : 'Afflictions cleared';
   }},
+ {id:'berith',owner:'killer',match:BERITH,title:'Berith · The Fallen Angel',art:berithArt('banner'),capabilities:['objective','reveals','minor-power'],Controls:BerithControls,summary:berithLabel},
  {id:'volkar',owner:'killer',match:VOLKAR,title:VOLKAR,art:volkarArt('banner'),capabilities:['reveals','minor-power'],Controls:VolkarControls,summary:(state,props)=>huntLabel(state.hunt ?? (props?.volkarFresh && !props.events.length ? "concealed" : undefined))},
  {id:'destiny',owner:'killer',match:DESTINY,title:DESTINY,art:destinyArt('banner'),
   capabilities:['character','minor-effect','reveals'],Controls:DestinyControls,

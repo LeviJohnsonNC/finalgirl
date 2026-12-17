@@ -1,3 +1,4 @@
+import {BERITH, BERITH_START} from '@/lib/play/berith';
 import { SLAYER_SETUP } from "@/lib/play/slayer";
 /**
  * Killer health (HP) data for Final Girl.
@@ -41,6 +42,7 @@ const KILLER_MAX_HP: Record<string, number> = {
 
   // Season 4
   "The Volk'ar": 10,
+  [BERITH]: BERITH_START.killerHealth,
   'Grimlash': 10,
   'Billy the Bear': 8,
 };

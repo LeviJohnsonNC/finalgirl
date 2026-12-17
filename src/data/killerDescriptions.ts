@@ -78,6 +78,7 @@ They appear as a weathered, decaying tide of humanity, functioning as a singular
 
   // Season 3 - Terror From Destiny (Vignette)
   "The Volk'ar": 'A four-armed alien trophy hunter with violet skin, a horned, tusked face, yellow eyes, a skull pauldron, crescent blades and a refractive cloak.',
+  Berith: 'Possessed Ursula in a torn black veil, white wimple and pleated collar, belted black habit and glowing orange eyes.',
   'The Podarchs': 'A quiet cluster of eerily ordinary townspeople, standing around a fibrous alien seed pod. Replacements retain their human faces and memories.',
   'Destiny': `Ultra-realistic 1980s film photograph, shot on 35mm with natural grain and slight color fade. Nighttime or late dusk. Practical lighting only (streetlights, lamps, headlights), creating deep shadows and warm highlights. Scene suggests a strange accident or near-miss, but the cause is unclear. Everyday objects slightly out of place—a fallen ladder, spilled groceries, a swinging door, a flickering light, a stopped clock, rain on pavement reflecting light. No visible attacker. No supernatural glow. Just eerie coincidence.
 

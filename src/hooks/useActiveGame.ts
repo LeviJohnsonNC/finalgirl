@@ -1,3 +1,4 @@
+import {BERITH, BERITH_MAX, berithOwnsLog} from '@/lib/play/berith';
 import { freshPesadilla, pesadillaOwnsLog, pesadillaParent, resolvePesadilla } from '../../supabase/functions/_shared/play/pesadilla';
 import { PESADILLA, PESADILLA_MODULE } from '../../supabase/functions/_shared/play/pesadillaCatalog';
 import {volkarOwnsLog} from '../../supabase/functions/_shared/play/volkar';
@@ -91,6 +92,16 @@ export function useActiveGame() {
         event.kind==='moment' && (event.momentType==='finale' || event.momentType==='killer-revived')
       )) return previous;
       const firstPlayWrite = isBirds ? log.every(e => e.birdsAction?.command === 'review') : log.length === 0;
+      const isBerith=previous.selection.killer===BERITH;
+      if(!berithOwnsLog(previous.selection.killer,[event]))return previous;
+      if(isBerith && event.kind==='state' && event.field==='killerHealth' && moduleState(summarizePlay(log).entries,'berith').fate)return previous;
+      if(isBerith && (event.momentType==='killer-revived'||event.field==='bloodlust' && typeof event.value==='number' && event.value>BERITH_MAX))return previous;
+      if(isBerith && event.moduleData?.module==='berith' && event.moduleData.changes.fate && !summarizePlay(log).tracked){
+        const next=[...log,event];
+        if(!validPlayLog(next))return previous;
+        applied=true;
+        return {...previous,playEvents:next};
+      }
       const isRazorface = previous.selection.killer === RAZORFACE;
       if (event.moduleData?.module === RAZORFACE_MODULE && !isRazorface) return previous;
       if (isRazorface && event.kind === 'state' && event.field === 'bloodlust' &&
@@ -455,7 +466,7 @@ export function useActiveGame() {
       if (previous.selection.location === MEGABGCON && !validPlayLog([...log, ...additions])) return previous;
       if (previous.selection.location===WOLFE && !validPlayLog([...log,...additions])) return previous;
       if (isStation && !validPlayLog([...log,...additions])) return previous;
-      if (isRazorface && !validPlayLog([...log,...additions])) return previous;
+      if ((isBerith || isRazorface) && !validPlayLog([...log,...additions])) return previous;
       if ((isBirds || destiny) && !validPlayLog([...log,...additions])) return previous;
       if (isMort && !validPlayLog([...log,...additions])) return previous;
       if (isRatchetLady && !validPlayLog([...log,...additions])) return previous;

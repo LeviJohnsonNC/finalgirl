@@ -1,3 +1,4 @@
+import {berithArt} from '../play/berithArt';
 import { destinyArt } from '@/components/play/destinyArt';
 import { HellscapeUpkeepGuide } from "./HellscapeUpkeepGuide";
 import { podarchArt } from '../play/podarchArt';
@@ -103,8 +104,9 @@ export const RuleBlock = ({ block, glossary, onJumpTo, jumpId, inModal }: RuleBl
   switch (block.type) {
     case "hellscape-upkeep": return <HellscapeUpkeepGuide />;
     case 'destiny-photos':
+    case 'berith-photos':
     case 'podarch-photos': return <div className="podarch-rule-stills">{block.photos.map(p=><figure key={p.id}>
-      <img src={block.type==='destiny-photos'?destinyArt(p.id).src:podarchArt(p.id).src} loading="lazy" decoding="async" alt="" width="508" height="252"/><figcaption>{p.label}</figcaption></figure>)}</div>;
+      <img src={block.type==='berith-photos'?berithArt(p.id).src:block.type==='destiny-photos'?destinyArt(p.id).src:podarchArt(p.id).src} loading="lazy" decoding="async" alt="" width="508" height="252"/><figcaption>{p.label}</figcaption></figure>)}</div>;
     case "wolfe-setups": return <WolfeSetupReference/>;
     case "groves-setup": return <GrovesBoard setup={block.setup}/>;
     case 'link': return <a className="underline underline-offset-4" href={block.url} target="_blank" rel="noreferrer">{block.text}</a>;

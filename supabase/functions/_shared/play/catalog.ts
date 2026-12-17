@@ -1,3 +1,4 @@
+import {BERITH, BERITH_SOURCE, BERITH_TERRORS} from './berith.ts';
 import { PESADILLA, PESADILLA_TERRORS, PESADILLA_EVENTS, PESADILLA_ITEMS, PESADILLA_PEOPLE, PESADILLA_SOURCE, PESADILLA_SPACES } from './pesadillaCatalog.ts';
 import { pesadillaPersonEvents } from './pesadilla.ts';
 import { VOLKAR, VOLKAR_TERRORS, VOLKAR_SOURCE } from './volkar.ts';
@@ -70,6 +71,7 @@ export const PLAY_CARDS: readonly PlayCard[] = [
   ...WOLFE_TERRORS.map(card=>({...card,kind:'terror' as const,location:WOLFE,source:WOLFE_SOURCE})),
   ...MORT_TERRORS.map(card => ({...card, kind:'terror' as const, killer:MORT, source:'Shriek · Mort Terror cards'})),
   ...VOLKAR_TERRORS.map(c=>({...c,kind:"terror" as const,killer:VOLKAR,source:VOLKAR_SOURCE})),
+  ...BERITH_TERRORS.map(c=>({...c,kind:'terror' as const,killer:BERITH,source:BERITH_SOURCE})),
   ...PODARCH_TERRORS.map(c => ({ ...c, kind:'terror' as const, killer:PODARCHS, source:PODARCH_SOURCE })),
   ...RATCHET_TERRORS.map(card => ({...card, kind:'terror' as const, killer:RATCHET_LADY, source:RATCHET_SOURCE})),
  ...FALCONWOOD_TERRORS.map(card => ({...card,kind:"terror" as const,location:FALCONWOOD,source:FALCONWOOD_SOURCE})),
@@ -177,6 +179,7 @@ export function suggestedDeathCards(selection: {killer:string;location:string;mi
     if (card.location === HELLSCAPE) return kind === "event"
       ? card.name === "Masochistic Peon"
       : HELLSCAPE_TERRORS.some(terror => terror.name === card.name && terror.death);
+    if (card.killer===BERITH)return BERITH_TERRORS.some(t=>t.name===card.name && t.death);
     if (card.killer === RAZORFACE) return RAZORFACE_TERRORS.some(terror => terror.name === card.name && 'death' in terror && terror.death);
     if (card.killer===DESTINY) return DESTINY_CARDS.some(c=>c.name===card.name && c.death);
     if (card.killer===PODARCHS) return false;

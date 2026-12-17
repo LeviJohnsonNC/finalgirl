@@ -1,3 +1,5 @@
+import {BERITH,BERITH_POWERS,BERITH_FINALES} from '@/lib/play/berith';
+import {berithArt} from './berithArt';
 import { isVolkar, VOLKAR_POWERS, VOLKAR_FINALES } from '../../../supabase/functions/_shared/play/volkar';
 import {volkarArt} from './volkarArt';
 import { DESTINY, DESTINY_POWERS } from '@/lib/play/destiny';
@@ -84,6 +86,7 @@ export function illustratedKillerCards(
   type: "dark-power" | "finale",
 ): IllustratedKillerCard[] {
   const power = type === "dark-power";
+  if(killer===BERITH)return (power?BERITH_POWERS:BERITH_FINALES).map(card=>({...card,epic:'epic' in card && card.epic===true,art:berithArt(card.id,true),heroArt:berithArt(card.id)})).sort((a,b)=>a.name.localeCompare(b.name));
   if (killer === RAZORFACE) return [...(power ? RAZORFACE_POWERS : RAZORFACE_FINALES)]
     .map(card => ({...card, epic:"epic" in card && card.epic === true, art:razorfaceArt(card.id,true), heroArt:razorfaceArt(card.id)}));
   if (killer === BIRDS) return (power ? BIRDS_POWERS : BIRDS_FINALES).map(card=>({...card,art:birdsArt(card.id)})).sort((a,b)=>a.name.localeCompare(b.name));

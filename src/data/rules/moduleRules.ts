@@ -1,3 +1,5 @@
+import {berithRules} from './berithRules';
+import {BERITH,BERITH_STORY,BERITH_VISUAL,BERITH_ACTION} from '@/lib/play/berith';
 import { pesadillaRules, PESADILLA_PROMPT_CONTEXT } from './pesadillaRules';
 import { volkarRules } from './volkarRules';
 import { destinyRules } from './destinyRules';
@@ -418,7 +420,7 @@ const falconwood: EntityRuleModule = {
   ],
 };
 
-export const ENTITY_RULE_MODULES: EntityRuleModule[] = [pesadillaRules, volkarRules,destinyRules,podarchRules,razorfaceRules,hellscapeRules,birdsRules,ratchetLadyRules,wolfeRules,stationRules,organismRules,mallRules,hunterRules,tormentorRules,konradRules,evomorphRules,creechRules,poltergeistRules, grovesRules, inkanyambaRules, mapleRules, frightRules, carnivalRules, geppettoRules, hansRules, campRules, billyRules, buddylandRules, grimlash, storybookWoods, bigBadWolfRules, shadyAcres, mortTheTeenageDirtbag, megaBgCon, intruderRules, wingardCottage, falconwood, slayerRules, marrekRules];
+export const ENTITY_RULE_MODULES: EntityRuleModule[] = [berithRules,pesadillaRules, volkarRules,destinyRules,podarchRules,razorfaceRules,hellscapeRules,birdsRules,ratchetLadyRules,wolfeRules,stationRules,organismRules,mallRules,hunterRules,tormentorRules,konradRules,evomorphRules,creechRules,poltergeistRules, grovesRules, inkanyambaRules, mapleRules, frightRules, carnivalRules, geppettoRules, hansRules, campRules, billyRules, buddylandRules, grimlash, storybookWoods, bigBadWolfRules, shadyAcres, mortTheTeenageDirtbag, megaBgCon, intruderRules, wingardCottage, falconwood, slayerRules, marrekRules];
 
 export interface ModulePromptContext {
   narrativeGuidance: string;
@@ -431,6 +433,7 @@ const MODULE_PROMPT_CONTEXT: Record<string, ModulePromptContext> = {
   Birds:BIRDS_PROMPT_CONTEXT,
   "The Volk'ar": { narrativeGuidance: 'The cloaked hunter stalks prey at the selected location. A reveal or ambush alone establishes no death or injury.', visualGuidance: 'A four-armed hunter in horned armor with yellow eyes and refractive cloaking technology. Respect the observed visibility.', rulesSummary: 'Build the hidden Path with physical Movement cards. Resolve it to locate the hunter.' },
   [DESTINY]: { narrativeGuidance: DESTINY_GUIDANCE, visualGuidance: DESTINY_VISUAL, rulesSummary: 'Save Fated Victims in order. Survive the occupied Consequences after the last Terror. There is no Finale.' },
+  [BERITH]: { narrativeGuidance: BERITH_STORY, visualGuidance: BERITH_VISUAL, rulesSummary: BERITH_ACTION + ' Place black tokens in order on Divine Blessings. Win by defeating possessed Ursula and restoring her life.' },
   [PODARCHS]: { narrativeGuidance: PODARCH_STORY, visualGuidance: PODARCH_VISUAL, rulesSummary: "Evolution precedes the Killer phase. Persuade Victims before rescuing them. Follow the selected Finale or pre-Finale victory." },
   "The Organism":ORGANISM_PROMPT_CONTEXT,
   "Ratchet Lady":RATCHET_PROMPT_CONTEXT,

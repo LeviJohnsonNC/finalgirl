@@ -24,6 +24,8 @@ export const REVIEWED_FINAL_GIRL_IDENTITIES: Readonly<Record<string, string>> = 
   Jenette: 'A Black woman with deep brown skin, strong cheekbones and black hair swept up in a high pompadour with cropped sides. She wears an olive tank top and a red cloth tied around her upper arm.',
   Dakota: 'A woman with long straight dark hair, gold earrings and a sleeveless olive field shirt. Her Ultimate face has a narrow marking across her eye.',
   Alois: 'A woman with a swept white mohawk, dark shaved undercut, camouflage tank and shoulder tattoo. Her Ultimate face has broad dark paint across her eyes.',
+  Lindi: 'Adult nun with vivid green eyes, dark brows and dark hair tucked under a white veil. She wears a white habit and a gold cross necklace.',
+  Rita: 'Older woman with short swept silver hair, violet drop earrings, a white lace collar and a rust-red blazer.',
   Joan: 'An adult woman with dark eyes and dark wavy hair pinned up with a swept fringe. She wears a dark red ribbed turtleneck and a small round gold pendant.',
   Joy: 'A fair-skinned young woman with light blond hair parted in the middle and braided into two long pigtails. She wears green plaid flannel with blue denim overalls.',
   Julie: 'A young woman with wavy, shoulder-length dark hair, voluminous layers and brow-length bangs. She wears a light-wash denim jacket with a grey T-shirt beneath it.',

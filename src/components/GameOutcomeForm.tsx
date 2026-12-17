@@ -1,3 +1,4 @@
+import {BERITH,berithLabel,berithFinish} from '@/lib/play/berith';
 import { VOLKAR,VOLKAR_WIN } from '../../supabase/functions/_shared/play/volkar';
 import { RAZORFACE, razorfaceState } from '../../supabase/functions/_shared/play/razorface';
 import { MORT, MORT_MAX_HEALTH, MORT_SUSPECTS, mortState } from '../../supabase/functions/_shared/play/mort';
@@ -106,7 +107,8 @@ export const GameOutcomeForm = ({
   const razorfaceResult = result.killer === RAZORFACE ? razorfaceState(entries).result : undefined;
   const fatalRazorface = razorfaceResult === 'exhausted';
   const [razorfaceDefeated,setRazorfaceDefeated] = useDraftField<boolean>('razorfaceDefeated',false,initialDraft,onDraftChange);
-  const fatalEnding=fatalMall||fatalGrim||fatalShip||fatalTormentor||fatalRazorface;
+  const berith = result.killer===BERITH ? moduleState(entries,'berith') : undefined;
+  const fatalEnding=berith?.fate==='lost'||fatalMall||fatalGrim||fatalShip||fatalTormentor||fatalRazorface;
   const isWin = !fatalEnding && reviewedOutcome === 'won';
   const needsRazorfaceReview = result.killer === RAZORFACE && isWin && result.outcome !== 'won' && razorfaceResult !== 'defeated';
   const billyState = observed.billy;
@@ -136,8 +138,8 @@ export const GameOutcomeForm = ({
   const isIntruders = result.killer === 'The Intruders';
   const isBilly = result.killer === 'Billy the Bear';
   const isGrimlash = result.killer === 'Grimlash';
-  const isBerith =
-    result.killer === 'Berith';
+  const isBerith = !!berith;
+  const needsUrsulaReview = isBerith && isWin && !!berithFinish(berith,'won');
   const isAbbey = result.location === "L'Armes Abbey";
   const isShriek =
     result.killer === 'Mort the Teenage Dirtbag';
@@ -147,7 +149,7 @@ export const GameOutcomeForm = ({
   const [volkarLoss,setVolkarLoss]=useDraftField('volkarLoss','',initialDraft,onDraftChange);
   const [podarchOutcome,setPodarchOutcome] = useDraftField('podarchOutcome','',initialDraft,onDraftChange);
   const podarchOutcomes = podarchFinishOptions(isWin, entries.find(entry => entry.momentType === 'finale'));
-  const hasKillerDetails = result.killer === PODARCHS || (isWin && (isPoltergeist || isBerith)) || (!isWin && isOrganism)
+  const hasKillerDetails = result.killer === PODARCHS || (isWin && isPoltergeist) || isBerith || (!isWin && isOrganism)
     || result.killer==='The Hunter' || isEvomorph || isRatchetLady || isBigBadWolf || isIntruders || isBilly || isGrimlash
     || isShriek || isSlayer || result.killer === 'The Tormentor';
   const hasLocationDetails = result.location===MALL || result.location === 'USS Konrad' || result.location === 'Shady Acres' || isFalconwood || isAbbey;
@@ -286,6 +288,7 @@ export const GameOutcomeForm = ({
     initialDraft,
     onDraftChange,
   );
+  const awaitingUrsula = needsUrsulaReview && (!ursulaSaved || berith.count===0);
   const [abbeyInfluence, setAbbeyInfluence] = useDraftField<
     '' | 'Blessings Dominated' | 'Curses Dominated' | 'Balanced'
   >('abbeyInfluence', '', initialDraft, onDraftChange);
@@ -390,7 +393,8 @@ export const GameOutcomeForm = ({
     if(isGrimlash){const facts=[typeof reviewedGrimState.position==='number'?`Harvest Madness position ${reviewedGrimState.position}, ${harvestLevel(reviewedGrimState.position)===4?'Skull':`Level ${harvestLevel(reviewedGrimState.position)}`}`:'',typeof reviewedGrimState.peak==='number'?`Recorded Madness peak position ${reviewedGrimState.peak}`:'',grimLoss==='skull'||grimLoss==='telluric'?`Game lost: ${grimLoss}`:'',harvestMadnessPeaked?'Legacy Madness peaked observation; exact position unknown':''];highlights=[highlights,...facts].filter(Boolean).join('. ');}
     if (isBerith) {
       const demonParts: string[] = [];
-      if (isWin && ursulaSaved) demonParts.push('Ursula saved');
+      if (berith.fate==='restored' || isWin && ursulaSaved) demonParts.push('Ursula saved');
+      if (berith.fate==='lost') demonParts.push('Ursula lost');
       highlights = [highlights, ...demonParts].filter(Boolean).join('. ');
     }
     if (isAbbey && abbeyInfluence) highlights = [highlights, `L'Armes Abbey influence: ${abbeyInfluence}`].filter(Boolean).join('. ');
@@ -415,6 +419,7 @@ export const GameOutcomeForm = ({
       highlights = [highlights, ...falconParts].filter(Boolean).join('. ');
     }
     const formData: EndingFormData = {
+      ...(isBerith && isWin && (ursulaSaved || berith.fate==='restored') && {ursulaSaved:true as const}),
       ...(needsRazorfaceReview && razorfaceDefeated && {razorfaceDefeated:true as const}),
       ...(isBirds && isBirdsReason(birdsReason) && {birdsReview:birdsResult(entries,birdsReason,savedBirdsReview?.required ?? undefined)}),
       ...(isFalconwood && {falconwoodReview:falconwoodReview(recordedMission,result.mission,missionCompleted)}),
@@ -429,7 +434,7 @@ export const GameOutcomeForm = ({
       outcome: isWin ? 'won' : 'lost',
       finalHorrorLevel,
       finalGirlHealth,
-      killerHealth: isIntruders || isOrganism ? result.killerHealth ?? null : killerIsUnkillable || isShriek && recordedMort?.known && !mortDisguise ? null : killerHealth,
+      killerHealth: isBerith && (berith.fate || isWin) ? 0 : isIntruders || isOrganism ? result.killerHealth ?? null : killerIsUnkillable || isShriek && recordedMort?.known && !mortDisguise ? null : killerHealth,
       weaponUsed: weaponUsed || '',
       victimsSaved,
       victimsKilled,
@@ -472,7 +477,7 @@ export const GameOutcomeForm = ({
           if (isBirds && !birdsReasonMatches(value as 'won'|'lost',birdsReason)) setBirdsReason('');
           setReviewedOutcome(value as 'won' | 'lost');
         }}>
-          <option value="won" disabled={fatalEnding}>{selfDestruct ? VOLKAR_WIN : 'Won'}</option>
+          <option value="won" disabled={fatalEnding || berith?.count===0}>{selfDestruct ? VOLKAR_WIN : 'Won'}</option>
           <option value="lost">Lost</option>
         </OutcomeSelect>
         {selfDestruct && !isWin && <OutcomeSelect label="Self-Destruct loss" value={volkarLoss} onValueChange={setVolkarLoss}>
@@ -484,7 +489,7 @@ export const GameOutcomeForm = ({
           I cleared all Afflictions and defeated Razorface at the table.
         </label>}
         {fatalEnding && <p role="status">Recorded {[
-          fatalRazorface && 'Affliction deck exhaustion', fatalMall && 'Savior death', fatalShip && 'ship fate', fatalTormentor && 'trap outcome', fatalGrim && 'Harvest Madness',
+          berith?.fate==='lost' && 'Ursula lost', fatalRazorface && 'Affliction deck exhaustion', fatalMall && 'Savior death', fatalShip && 'ship fate', fatalTormentor && 'trap outcome', fatalGrim && 'Harvest Madness',
         ].filter(Boolean).join(' and ')} requires a loss. Health and victim totals stay as recorded.</p>}
       </section>
       <div className="outcome-counters" aria-label="Final game totals">
@@ -537,7 +542,7 @@ export const GameOutcomeForm = ({
               preserveObservedExcess={isGrimlash}
               variant={finalGirlHealth === 0 ? "killed" : "saved"}
             />
-            {!killerIsUnkillable && (!isShriek || !recordedMort?.known || !!mortDisguise) && !isIntruders && !isOrganism && (result.killer!=='The Hunter'||hunterState(moduleState(entries,'hunter')).phase==='mark-x') && (
+            {!killerIsUnkillable && !(isBerith && (berith.fate || isWin)) && (!isShriek || !recordedMort?.known || !!mortDisguise) && !isIntruders && !isOrganism && (result.killer!=='The Hunter'||hunterState(moduleState(entries,'hunter')).phase==='mark-x') && (
               <OutcomeNumberField
                 label={isRatchetLady ? "Killer health" : `Killer health (0–${maxKillerHealth})`}
                 accessibleLabel="Killer Health"
@@ -764,12 +769,14 @@ export const GameOutcomeForm = ({
           </section>}
 
           {/* Section: Berith / A Demon in the Shadows */}
-          {isBerith && isWin && (
+          {isBerith && (
             <div className="outcome-panel outcome-module space-y-3">
               <h3 className="font-display text-xs tracking-[0.15em] uppercase text-muted-foreground border-b border-border/50 pb-1.5">
-                The Demon
+                Divine Blessings
               </h3>
-              {isWin && (
+              {berith.fate && <p>{berithLabel(berith)} · Killer Health 0</p>}
+              {!berith.fate && !isWin && <p>Ursula’s fate unrecorded</p>}
+              {needsUrsulaReview && (
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -778,7 +785,7 @@ export const GameOutcomeForm = ({
                     className="w-4 h-4 accent-secondary"
                   />
                   <span className="type-label text-foreground">
-                    Ursula Saved
+                    Berith was expelled and a token on the sheet restored Ursula.
                   </span>
                 </label>
               )}
@@ -926,14 +933,14 @@ export const GameOutcomeForm = ({
       <div className="outcome-actions">
         <button
           type="button"
-          disabled={needsRazorfaceReview && !razorfaceDefeated || isFalconwood && isWin && missionCompleted !== true || isBirds && !birdsReasonMatches(isWin?'won':'lost',birdsReason)}
+          disabled={awaitingUrsula || needsRazorfaceReview && !razorfaceDefeated || isFalconwood && isWin && missionCompleted !== true || isBirds && !birdsReasonMatches(isWin?'won':'lost',birdsReason)}
           onClick={handleContinue}
           className="outcome-continue"
         >
           Generate ending <ArrowRight size={21} aria-hidden="true" />
         </button>
         {onSaveResult && (
-          <button type="button" className="outcome-save-only" disabled={needsRazorfaceReview && !razorfaceDefeated || isFalconwood && isWin && missionCompleted !== true || isBirds && !birdsReasonMatches(isWin?'won':'lost',birdsReason)} onClick={() => {
+          <button type="button" className="outcome-save-only" disabled={awaitingUrsula || needsRazorfaceReview && !razorfaceDefeated || isFalconwood && isWin && missionCompleted !== true || isBirds && !birdsReasonMatches(isWin?'won':'lost',birdsReason)} onClick={() => {
             if (textDraft.flush()) onSaveResult(buildFormData());
           }}>Save record only</button>
         )}

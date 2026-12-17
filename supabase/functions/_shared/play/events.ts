@@ -1,3 +1,4 @@
+import {BERITH,validBerithHistory} from './berith.ts';
 import { podarchMinorNames } from './podarchs.ts';
 import { PESADILLA_MODULE } from './pesadillaCatalog.ts';
 import { describePesadilla, freshPesadilla, pesadillaParent, resolvePesadilla, samePesadillaFields, validPesadillaAction, type PesadillaAction } from './pesadilla.ts';
@@ -152,7 +153,7 @@ export interface PlayEvent extends PlayDetails {
   poltergeistAction?: PoltergeistAction;
   destinyAction?: DestinyAction;
   birdsAction?: BirdsAction;
-  ultimateFace?: 'Dakota' | 'Alois';
+  ultimateFace?: 'Dakota' | 'Alois' | 'Lindi' | 'Rita';
   volkarCard?: true;
   linkedModule?: ModuleObservation;
   /** Provenance for newly recorded Inkanyamba card facts; legacy death hashes stay unchanged. */
@@ -233,7 +234,8 @@ export function isPlayEvent(input: unknown): input is PlayEvent {
       } else if (e.kind !== 'module') return false;
     }
   }
-  if(e.ultimateFace!==undefined && (!['Dakota','Alois'].includes(e.ultimateFace) || e.kind!=='moment' || e.momentType!=='ultimate-unlocked')) return false;
+  if(e.ultimateFace!==undefined && (!['Dakota','Alois','Lindi','Rita'].includes(e.ultimateFace) || e.kind!=='moment' || e.momentType!=='ultimate-unlocked')) return false;
+  if(e.linkedModule?.module==='berith' || e.moduleData?.module==='berith' && (e.kind!=='module'||!validModuleObservation(e.moduleData)))return false;
   if(e.volkarCard!==undefined && (e.volkarCard!==true || !(e.kind==='details' && typeof e.killerCard==='string' || e.kind==='moment' && ['dark-power','finale'].includes(e.momentType??'')))) return false;
   if(e.moduleData?.module==='volkar' && (e.kind!=='module' || !validModuleObservation(e.moduleData) || Object.keys(e.moduleData.changes).length!==1)) return false;
   if(e.moduleData?.module==='volkar' && 'countdown' in e.moduleData.changes && (!e.target || !uuid.test(e.target))) return false;
@@ -402,7 +404,7 @@ export function validPlayLog(log: unknown): log is PlayEvent[] {
     log.length <= 1000 &&
     log.every(isPlayEvent) &&
     validConHistory(log) && validMortHistory(log) && validWolfeHistory(log) && validRatchetHistory(log) && validStationHistory(log) && validFalconwoodHistory(log) && validMallHistory(log) && validSlayerHistory(log) && validHunterHistory(log) && validOrganismHistory(log) && validIntruderHistory(log) && validWoodsHistory(log) && validWingardHistory(log) && validMarrekHistory(log) && validTormentorHistory(log) && validEvomorphHistory(log) && validKonradHistory(log) && validGrimlashHistory(log) && validShadyHistory(log) &&
-    validPesadillaHistory(log) && validDestinyHistory(log) && validBirdsHistory(log) && validRazorfaceHistory(log) && new Set(log.map((e) => e.id)).size === log.length
+    validBerithHistory(log) && validPesadillaHistory(log) && validDestinyHistory(log) && validBirdsHistory(log) && validRazorfaceHistory(log) && new Set(log.map((e) => e.id)).size === log.length
   );
 }
 export function canUndoPesadilla(log: readonly PlayEvent[], event: PlayEvent, restore = false) {
@@ -1139,7 +1141,7 @@ export function summarizePlay(log: readonly PlayEvent[] = []): PlaySummary {
     }
     if (!summary.tracked) {
       const result = razorfaceEntry(e);
-      if (result?.kind === 'token' && result.result === 'defeated') {
+      if (result?.kind === 'token' && result.result === 'defeated' || e.moduleData?.module==='berith' && e.moduleData.changes.fate) {
         summary.killerHealth = 0;
         summary.entries.push(e);
       } else if (e.birdsAction?.command === 'review') summary.entries.push(e);
@@ -1148,6 +1150,11 @@ export function summarizePlay(log: readonly PlayEvent[] = []): PlaySummary {
     if (isPermanentMoment(e)) {
       if (e.permanent && milestones.has(e.momentType!)) continue;
       milestones.add(e.momentType!);
+    }
+    if(e.moduleData?.module==='berith'){
+      const {revived,fate}=e.moduleData.changes;
+      if(typeof revived==='number')summary.killerHealth=revived;
+      if(fate)summary.killerHealth=0;
     }
     const razorfaceAction = razorfaceEntry(e);
     if (razorfaceAction?.kind === 'purge') {
@@ -1344,7 +1351,7 @@ export function playStoryBeats(
   selection?: ModuleSelection,
 ): string {
   const s = summarizePlay(log);
-  if (!s.tracked) return "";
+  if (!s.tracked) return selection?.killer===BERITH ? moduleStoryBeats(selection,s.entries) : "";
   if (selection?.killer==='Destiny') {
     // Portrait corrections supersede earlier names. Keep the actual counters separate.
     s.entries=s.entries.filter(e=>e.field!=='killerHealth' && e.momentType!=='finale' && e.momentType!=='killer-revived');

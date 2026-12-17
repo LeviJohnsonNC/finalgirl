@@ -17,6 +17,7 @@ Sources are original generation filenames; row order is top to bottom. Three-row
 | `hellscape`, `warehouse`, `utopia` | `exec-5eaa0f62-920e-427c-979c-52066de1e8e0.png` |
 | `destiny`, `convention`, `harvest` | `exec-b4725f85-76b7-46f5-b83e-15cfe80e63ca.png` |
 | `podarchs` | [Terror From Beyond art ledger](../play/photos/podarchs/README.md) |
+| `berith` | [A Demon in the Shadows art ledger](../play/photos/berith/README.md) |
 | `upcoming-shadows`, `upcoming-green` | `exec-b97cbcf9-5608-47f7-9b47-83f941f08a2e.png` |
 
 `src/data/collectionArt.ts` maps stable film IDs to scenes, colors, and authored live-text title line breaks/scales. Every catalog entry must be covered; unit tests check names and uniqueness. Each film now uses a distinct real title face from the art manifest. See `../fonts/collection/README.md` for the twenty new display faces, supporting Source Sans 3 and their bundled licenses; Caveat, Barlow Condensed and IM Fell each remain assigned to one film. Never bake controls or text into an illustration.

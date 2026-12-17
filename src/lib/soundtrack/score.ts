@@ -77,6 +77,7 @@ const themes: Record<string, Theme> = {
   Razorface: { voice: 'metal', beat: 0.47, notes: [0, 6, 13, 6, 0, 7] },
   'The Tormentor': { voice: 'machine', beat: 0.54, notes: [0, 7, 3, 13, 7] },
   'The Eyeless': { voice: 'strings', beat: 0.64, notes: [7, 12, 7, 1, 0] },
+  Berith: { voice: 'glass', beat: 0.68, notes: [12, 7, 6, 3, 7, 1, 0] },
   'The Podarchs': { voice: 'strings', beat: 0.49, notes: [0, 7, 12, 13, 7] },
   'Mort the Teenage Dirtbag': { voice: 'machine', beat: 0.40, notes: [0, 12, 7, 10, 3, 7] },
   'Billy the Bear': { voice: 'glass', beat: 0.53, notes: [12, 7, 15, 12, 7, 13] },
