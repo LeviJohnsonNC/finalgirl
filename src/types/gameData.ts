@@ -189,6 +189,7 @@ const CHARACTER_FILES: Record<string, string> = {
 };
 
 const LOCATION_FILES: Record<string, string> = {
+  "L'Armes Abbey": 'larmes-abbey.png',
   'Pesadilla Verde': 'pesadilla-verde.png',
   'Buddyland': 'buddyland.png',
   'Camp Happy Trails': 'camp-happy-trails.png',
@@ -274,7 +275,6 @@ export interface FeatureFilm {
   finalGirls: [string, string] | [string]; // Vignettes have single final girl
   boxArt?: string;
   boxArtAi?: string;
-  locationPending?: boolean;
   isVignette?: boolean; // Vignettes have no location
 }
 
@@ -323,7 +323,7 @@ const BASE_FEATURE_FILMS: Omit<FeatureFilm, 'boxArt' | 'boxArtAi'>[] = [
   // Season 4
   { id: 's4-terror-from-beyond', name: 'Terror From Beyond', season: 4, killer: 'The Podarchs', location: '', finalGirls: ['Joan'], isVignette: true },
   { id: 's4-shriek', name: 'Shriek', season: 4, killer: 'Mort the Teenage Dirtbag', location: 'MegaBGCon', finalGirls: ['Adrianne', 'Maureen'] },
-  { id: 's4-demon-shadows', name: 'A Demon in the Shadows', season: 4, killer: 'Berith', location: '', locationPending: true, finalGirls: ['Lindi', 'Rita'] },
+  { id: 's4-demon-shadows', name: 'A Demon in the Shadows', season: 4, killer: 'Berith', location: "L'Armes Abbey", finalGirls: ['Lindi', 'Rita'] },
   { id: 's4-buddyland', name: 'Bad Times at Buddyland', season: 4, killer: 'Billy the Bear', location: 'Buddyland', finalGirls: ['Rena', 'Gwynn'] },
   { id: 's4-rotten-harvest', name: 'A Rotten Harvest', season: 4, killer: 'Grimlash', location: 'Shady Acres', finalGirls: ['Joy', 'Vicky'] },
   { id: 's4-green-terror', name: 'The Green Terror', season: 4, killer: "The Volk'ar", location: 'Pesadilla Verde', finalGirls: ['Dakota', 'Alois'] },

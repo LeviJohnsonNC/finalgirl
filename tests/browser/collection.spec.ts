@@ -163,7 +163,7 @@ test("illustrated shelf covers the catalog and opens truthful character details"
   const demon = page.locator('[data-film-id="s4-demon-shadows"]');
   await expect(demon.getByRole("switch")).toBeEnabled();
   await expect(demon.locator(".collection-girl-link")).toHaveCount(2);
-  await expect(demon).toContainText("Location pending");
+  await expect(demon).toContainText("L'Armes Abbey");
   const vignette = page.locator('[data-film-id="s1-terror-from-above"]');
   await expect(vignette.locator(".collection-girl-link")).toHaveCount(1);
   await expect(vignette).toContainText("Your choice");

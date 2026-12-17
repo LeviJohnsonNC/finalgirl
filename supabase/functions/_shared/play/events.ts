@@ -1,3 +1,5 @@
+import {ABBEY_MODULE,ABBEY_EVENTS} from './abbeyCatalog.ts';
+import {type AbbeyAction, validAbbeyAction, abbeyLoss, describeAbbey, resolveAbbey, freshAbbey, abbeyParent, sameAbbeyFields} from './abbey.ts';
 import {BERITH,validBerithHistory} from './berith.ts';
 import { podarchMinorNames } from './podarchs.ts';
 import { PESADILLA_MODULE } from './pesadillaCatalog.ts';
@@ -79,6 +81,7 @@ export const isPermanentMoment = (e: Pick<PlayEvent, "kind" | "momentType">): bo
 export const isLockedPlayEvent = (e: PlayEvent): boolean =>
   (isPermanentMoment(e) && e.permanent === true && !e.volkarCard && !e.ultimateFace) ||
   (e.moduleData?.module === BIRDS_MODULE && (!e.birdsAction || e.birdsAction.command === 'review')) ||
+  (e.kind==='module' && e.moduleData?.module===ABBEY_MODULE && !e.abbeyAction) ||
   (e.kind === 'module' && e.moduleData?.module === PESADILLA_MODULE && !e.pesadillaAction) ||
   (e.kind === "module" && e.moduleData?.module === FALCONWOOD_MODULE && !e.falconwoodAction) ||
   (e.kind === "module" && e.moduleData?.module === STATION_MODULE && !e.stationAction) ||
@@ -166,6 +169,7 @@ export interface PlayEvent extends PlayDetails {
   id: string;
   at: number;
   kind: PlayKind;
+  abbeyAction?: AbbeyAction;
   pesadillaAction?: PesadillaAction;
   quantity?: number;
   delta?: number;
@@ -222,6 +226,11 @@ export function validPlayDetails(input: unknown): input is PlayDetails {
 export function isPlayEvent(input: unknown): input is PlayEvent {
   if (!validPlayDetails(input)) return false;
   const e = input as PlayEvent;
+  if (e.linkedModule?.module === ABBEY_MODULE) return false;
+  if (e.abbeyAction !== undefined || e.moduleData?.module===ABBEY_MODULE) {
+    if(e.kind!=='module'||e.moduleData?.module!==ABBEY_MODULE||!validModuleObservation(e.moduleData))return false;
+    if(e.abbeyAction===undefined ? e.moduleData.changes.initialized!==true : !validAbbeyAction(e.abbeyAction))return false;
+  }
   if (e.pesadillaAction !== undefined || e.moduleData?.module === PESADILLA_MODULE) {
     if (e.moduleData?.module !== PESADILLA_MODULE || !validModuleObservation(e.moduleData)) return false;
     const action = e.pesadillaAction;
@@ -404,9 +413,36 @@ export function validPlayLog(log: unknown): log is PlayEvent[] {
     log.length <= 1000 &&
     log.every(isPlayEvent) &&
     validConHistory(log) && validMortHistory(log) && validWolfeHistory(log) && validRatchetHistory(log) && validStationHistory(log) && validFalconwoodHistory(log) && validMallHistory(log) && validSlayerHistory(log) && validHunterHistory(log) && validOrganismHistory(log) && validIntruderHistory(log) && validWoodsHistory(log) && validWingardHistory(log) && validMarrekHistory(log) && validTormentorHistory(log) && validEvomorphHistory(log) && validKonradHistory(log) && validGrimlashHistory(log) && validShadyHistory(log) &&
-    validBerithHistory(log) && validPesadillaHistory(log) && validDestinyHistory(log) && validBirdsHistory(log) && validRazorfaceHistory(log) && new Set(log.map((e) => e.id)).size === log.length
+    validBerithHistory(log) && validAbbeyHistory(log) && validPesadillaHistory(log) && validDestinyHistory(log) && validBirdsHistory(log) && validRazorfaceHistory(log) && new Set(log.map((e) => e.id)).size === log.length
   );
 }
+export function canUndoAbbey(log: readonly PlayEvent[], event: PlayEvent, restore = false) {
+  const action = event.abbeyAction;
+  if (!action) return false;
+  const summary = summarizePlay(log);
+  return restore
+    ? summary.inactive.has(event.id) && abbeyParent(summary.entries) === action.parent
+    : !summary.inactive.has(event.id) && abbeyParent(summary.entries) === event.id;
+}
+
+function validAbbeyHistory(log: readonly PlayEvent[]) {
+  const observations = new Map<string, PlayEvent>();
+  return log.every((event, index) => {
+    if (event.moduleData?.module === ABBEY_MODULE) {
+      const a = event.abbeyAction;
+      const {entries,finalHorrorLevel} = summarizePlay(log.slice(0,index));
+      const changes = a && resolveAbbey(a, moduleState(entries, ABBEY_MODULE), finalHorrorLevel);
+      if (a?.command !== 'review' && !entries.some(e => e.kind === 'start')) return false;
+      if (a && (a.parent !== abbeyParent(entries) || !changes || !sameAbbeyFields(changes,event.moduleData.changes))) return false;
+      if (!a && (observations.size || ![null,...ABBEY_EVENTS.map(c=>c.name)].some(name=>sameAbbeyFields(freshAbbey(null,name),event.moduleData!.changes)))) return false;
+      observations.set(event.id,event);
+    }
+    const target = event.target && observations.get(event.target);
+    if (target && (event.kind === 'undo' || event.kind === 'restore')) return canUndoAbbey(log.slice(0,index),target,event.kind==='restore');
+    return true;
+  });
+}
+
 export function canUndoPesadilla(log: readonly PlayEvent[], event: PlayEvent, restore = false) {
   const action = event.pesadillaAction;
   if (!action) return false;
@@ -518,6 +554,7 @@ function validBirdsHistory(log: readonly PlayEvent[]) {
       return true;
     }
     const {entries, tracked} = summarizePlay(log.slice(0, index));
+    if (event.birdsAction.command === 'review' && (event.birdsAction.review.reason === 'abbey-loss') !== !!abbeyLoss(moduleState(entries, ABBEY_MODULE))) return false;
     const changes = resolveBirdsAction(event.birdsAction, entries);
     return Boolean((tracked || event.birdsAction.command === 'review') && changes && sameBirdsChanges(changes, event.moduleData.changes));
   });
@@ -1144,7 +1181,7 @@ export function summarizePlay(log: readonly PlayEvent[] = []): PlaySummary {
       if (result?.kind === 'token' && result.result === 'defeated' || e.moduleData?.module==='berith' && e.moduleData.changes.fate) {
         summary.killerHealth = 0;
         summary.entries.push(e);
-      } else if (e.birdsAction?.command === 'review') summary.entries.push(e);
+      } else if (e.birdsAction?.command === 'review' || e.abbeyAction?.command === 'review') summary.entries.push(e);
       continue;
     }
     if (isPermanentMoment(e)) {
@@ -1177,6 +1214,7 @@ export function summarizePlay(log: readonly PlayEvent[] = []): PlaySummary {
     if (deltas.has(e.id)) summary.killed = Math.max(0, Math.min(999, summary.killed! + deltas.get(e.id)!));
     if (e.kind === "round")
       summary.round = Math.min(999, (summary.round ?? 0) + 1);
+    if(e.abbeyAction?.command==='person' && e.abbeyAction.fromHorror!==undefined && summary.finalHorrorLevel===e.abbeyAction.fromHorror)summary.finalHorrorLevel+=3;
     const pesadilla = e.pesadillaAction;
     if (pesadilla?.command === 'person' && pesadilla.id === 'weathers' && pesadilla.resolve &&
         pesadilla.status === 'killed' && summary.finalHorrorLevel !== undefined && summary.finalHorrorLevel <= 5) {
@@ -1285,6 +1323,8 @@ export function describeEvent(e: PlayEvent): string {
     return prefix+destinyFacts(e.moduleData.changes);
   }
   if(e.mortAction) return describeMort(e.mortAction);
+  if(e.abbeyAction) return describeAbbey(e.abbeyAction,e.moduleData!.changes);
+  if(e.moduleData?.module===ABBEY_MODULE) return "L’Armes Abbey setup · 4 Malice";
   if (e.pesadillaAction) return describePesadilla(e.pesadillaAction,e.quantity);
   if (e.moduleData?.module === PESADILLA_MODULE) return 'Pesadilla Verde starting observations';
   if (e.megabgconAction) return conDescription(e.megabgconAction);

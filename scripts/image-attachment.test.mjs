@@ -31,9 +31,11 @@ function openingWith(entries) {
 }
 new Function('require', 'exports', compile('../supabase/functions/_shared/openingReferences.ts'))(
   name => { if (name === './openingReferenceManifest.ts') return manifest; throw new Error('Unexpected opening import: ' + name); }, opening);
-const hellscape = {}, birds = {};
+const hellscape = {}, birds = {}, abbeyCatalog={};
+new Function('exports',compile('../supabase/functions/_shared/play/abbeyCatalog.ts'))(abbeyCatalog);
 new Function('exports', compile('../supabase/functions/_shared/play/hellscape.ts'))(hellscape);
 new Function('require', 'exports', compile('../supabase/functions/_shared/play/birds.ts'))(name => {
+  if(name==='./abbeyCatalog.ts')return abbeyCatalog;
   assert.equal(name, './hellscape.ts');
   return hellscape;
 }, birds);

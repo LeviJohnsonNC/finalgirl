@@ -25,6 +25,7 @@ function blockToText(block: RuleBlock): string {
     case "destiny-photos":
     case "berith-photos":
     case "podarch-photos": return block.photos.map(p=>p.label).join(" ");
+    case "abbey-donkey": return "Donkey in the Cloister · Padlock Key";
     case "wolfe-setups": return WOLFE_SETUPS.join(" ");
     case "groves-setup": return block.setup;
     case 'link':

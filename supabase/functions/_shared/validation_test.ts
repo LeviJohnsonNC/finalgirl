@@ -402,6 +402,19 @@ Deno.test('both Ratchet Lady endings accept uncapped observed Health within stor
   assertEquals(EndingRequestSchema.safeParse({ ...prose, killer: { name: 'Hans' }, killerHealth: 21 }).success, false);
 });
 
+Deno.test('Abbey loss must agree with the film, outcome and Birds review',()=>{
+  const introStory='The last bell rang out across the silent cloister of the ruined Abbey.';
+  const location="L'Armes Abbey";
+  const birdsReview={reason:'abbey-loss',required:2,rescued:1};
+  const ending={introStory,location:{name:location},outcome:'lost',finalGirl:{name:'Rita'},killer:{name:'Birds'},birdsReview,abbeyLoss:'sins'};
+  const image={story:introStory,sceneType:'ending',outcome:'lost',location,killer:'Berith',finalGirl:'Lindi',abbeyLoss:'overflow'};
+  assertEquals(EndingRequestSchema.safeParse(ending).success,true);
+  assertEquals(SceneImageRequestSchema.safeParse(image).success,true);
+  for(const abbeyLoss of [undefined,'unknown'])assertEquals(EndingRequestSchema.safeParse({...ending,abbeyLoss}).success,false);
+  assertEquals(EndingRequestSchema.safeParse({...ending,birdsReview:{...birdsReview,reason:'overrun'}}).success,false);
+  for(const patch of [{sceneType:'beginning'},{location:'Creech Manor'},{outcome:'won'}])assertEquals(SceneImageRequestSchema.safeParse({...image,...patch}).success,false);
+});
+
 Deno.test("Birds review is bounded and belongs to the matching ending", () => {
   const introStory = "Melanie looked up at the dark sky as birds gathered above the empty houses.";
   const ending = { introStory, outcome: "lost", killer:{name:"Birds"}, location:{name:"Camp Happy Trails"}, finalGirl:{name:"Melanie"} };

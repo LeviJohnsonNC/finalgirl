@@ -710,3 +710,24 @@ for (const name of ['Berith','Lindi','Rita']) {
     throw Error('Opening reference mismatch for '+name);
 }
 console.log('Verified 30 Berith photographs, 10 derivatives and three opening identities.');
+
+const abbeyPhotos = new Set();
+function checkAbbeyPhoto(file, width, height) {
+  const bytes = readFileSync('src/assets/' + file + '.webp');
+  const [w, h] = konradWebpDimensions(bytes);
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  if (w !== width || h !== height || bytes.length > 160 * 1024 || abbeyPhotos.has(hash))
+    throw Error('Invalid or duplicate Abbey photograph ' + file);
+  abbeyPhotos.add(hash);
+}
+checkAbbeyPhoto('play/banners/larmes-abbey', 1024, 380);
+for (const number of [1, 2, 3])
+  checkAbbeyPhoto('loaders/film/l-armes-abbey/l-armes-abbey-0' + number, 606, 370);
+for (const stage of [0, 1, 2, 3, 4])
+  checkAbbeyPhoto('play/photos/abbey/malice-' + stage, 1106, 248);
+for (const name of ['damian', 'quebecer', 'abbess'])
+  for (const variant of ['', '-saved', '-killed'])
+    checkAbbeyPhoto('play/photos/abbey/' + name + variant, 504, 330);
+for (const id of ['mass','crocodile','chain','sins','greed','sloth','envy','wrath'])
+  checkAbbeyPhoto('play/photos/abbey/' + id, 500, 370);
+console.log('Verified 22 Abbey Play photographs, banner and three loader stills.');

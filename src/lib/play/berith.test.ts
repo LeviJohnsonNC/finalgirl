@@ -30,14 +30,14 @@ const restored = entry({ fate: 'restored' });
 const lost = entry({ fate: 'lost' });
 
 describe('A Demon in the Shadows', () => {
-  it('adds a feature film without fabricating a location or changing legacy Health', () => {
+  it('adds a feature film with its location without changing legacy Health', () => {
     const id = 's4-demon-shadows';
     expect(getOwnedContent([id])).toEqual({
       killers: ['Berith'],
-      locations: [],
+      locations: ["L'Armes Abbey"],
       finalGirls: ['Lindi', 'Rita'],
     });
-    expect(getOwnedContent([id, 's4-buddyland']).locations).toEqual(['Buddyland']);
+    expect(getOwnedContent([id, 's4-buddyland']).locations).toEqual(expect.arrayContaining(['Buddyland', "L'Armes Abbey"]));
     const film = FEATURE_FILMS.find((f) => f.id === id)!;
     expect(film.boxArt).toMatch(/a-demon-in-the-shadows.png$/);
     expect(film.boxArtAi).toBeUndefined();

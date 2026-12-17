@@ -16,6 +16,7 @@ export function characterFate(health?: number): 'survived' | 'died' | 'unknown' 
 }
 
 export function endingFacts(facts: {
+  abbeyLoss?: 'overflow'|'sins';
   birdsReview?: BirdsReview;
   mallReview?:MallReview;
   falconwoodReview?:FalconwoodReview;
@@ -28,9 +29,10 @@ export function endingFacts(facts: {
   const birds = killer === BIRDS ? facts.birdsReview : undefined;
   const girlFate = killer==='Destiny' && facts.outcome==='won' ? 'survived' : killer === BIRDS
     ? birds?.reason === 'overrun-alive' ? 'survived' : birds?.reason === 'died' ? 'died'
-      : birds?.reason === 'rescued' && (facts.finalGirlHealth ?? 0)>0 ? 'survived' : 'unknown'
+      : (birds?.reason === 'rescued' || birds?.reason === 'abbey-loss') && (facts.finalGirlHealth ?? 0)>0 ? 'survived' : 'unknown'
     : reviewedCharacterFate(facts.finalGirlHealth,facts.konradReview,facts.tormentorReview);
   return [
+    ...(facts.abbeyLoss ? [facts.abbeyLoss==='sins'?'Three stars on Sins of the Past immediately ended the game at the Abbey.':'Malice overflow ended the game at the Abbey when another placement was required beyond fourteen.', 'The location defeat establishes no death, rescue or fate for Ursula.'] : []),
     ...(birds ? [`Reviewed Terror From Above result: ${birdsReviewText(birds)} This review takes precedence over earlier progress or stale health. The fate of the flock beyond the result is unrecorded.`] : []),
     ...(facts.falconwoodReview ? [`Reviewed Falconwood mission at finish: ${falconwoodReviewText(facts.falconwoodReview)} Use this result over earlier progress. A completed mission does not establish how it was completed, the Final Girl's survival, or how the Killer was defeated.`] : []),
     ...(facts.mallReview?[`Reviewed Sunnydaze Savior: ${facts.mallReview.savior}; Health ${facts.mallReview.health??'unrecorded'}; Trust position ${facts.mallReview.trust??'unrecorded'} (0 bottom, 3 highest). Exit reward ${facts.mallReview.exitReward??'unrecorded'}. He is a separate male Ally, never the selected Final Girl or an ordinary Victim. His death means immediate game loss, not the Final Girl’s death. An exited Savior is safe from subsequent on-board effects; his escape does not itself defeat the Killer. Unknown is not absence or death.`]:[]),

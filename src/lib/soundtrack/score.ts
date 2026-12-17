@@ -56,6 +56,7 @@ const scenes: Record<string, Scene> = {
   MegaBGCon: { title: 'After hours', texture: 'halls', air: 740, bells: [26, 27, 34, 31] },
   Buddyland: { title: 'Midway', texture: 'fair', air: 790, bells: [36, 39, 31, 29] },
   'Shady Acres': { title: 'Corn silk', texture: 'woods', air: 380, bells: [31, 26, 27, 19] },
+  "L'Armes Abbey": { title: 'Vespers', texture: 'rain', air: 920, bells: [26, 33, 38, 27] },
   'Pesadilla Verde': { title: 'Canopy', texture: 'rain', air: 1450, bells: [24, 31, 38, 26] },
 };
 const themes: Record<string, Theme> = {

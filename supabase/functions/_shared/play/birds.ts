@@ -1,3 +1,4 @@
+import {ABBEY, ABBEY_PEOPLE} from './abbeyCatalog.ts';
 import { HELLSCAPE, HELLSCAPE_PEOPLE } from "./hellscape.ts";
 import type { PlayEvent } from './events.ts';
 import type { ModuleState } from './modules.ts';
@@ -36,7 +37,7 @@ export const BIRDS_GUIDANCE = 'The Birds are a flock of usually stationary Minio
 export function birdsEventIncompatible(killer: string | null, location: string | null, event?: string | null) {
   if (killer !== BIRDS || !event) return false;
   const name = event.trim().toLowerCase();
-  return (location === 'Creech Manor' && name === 'ghost hunters') ||
+  return (location===ABBEY&&Object.values(ABBEY_PEOPLE).some(n=>n.toLowerCase()===name)) || (location === 'Creech Manor' && name === 'ghost hunters') ||
     (location === HELLSCAPE && HELLSCAPE_PEOPLE.some(person => person.name.toLowerCase() === name));
 }
 
@@ -49,11 +50,11 @@ export const BIRDS_LOSS_CHOICES = [
   {value:'unrecorded',label:'Cause unrecorded'},
 ] as const;
 type BirdsLoss = typeof BIRDS_LOSS_CHOICES[number]['value'];
-export type BirdsReason = 'rescued' | BirdsLoss;
+export type BirdsReason = 'rescued' | 'abbey-loss' | BirdsLoss;
 export type BirdsReview = {reason: BirdsReason; required: BirdsTarget | null; rescued: number | null};
 const validArrival = (value: unknown): value is BirdsArrival => BIRDS_ARRIVALS.some(choice => choice === value);
 export function isBirdsReason(value: unknown): value is BirdsReason {
-  return value === 'rescued' || BIRDS_LOSS_CHOICES.some(choice => choice.value === value);
+  return value === 'rescued' || value==='abbey-loss' || BIRDS_LOSS_CHOICES.some(choice => choice.value === value);
 }
 export function birdsReasonMatches(outcome:'won'|'lost', reason:unknown) {
   return isBirdsReason(reason) && (outcome === 'won') === (reason === 'rescued');
@@ -176,6 +177,7 @@ export function birdsReviewText(review: BirdsReview) {
   const progress = review.rescued !== null && review.required !== null ? `${review.rescued} of ${review.required} Special Victims rescued. ` : '';
   switch (review.reason) {
     case 'rescued': return progress || 'All required Special Victims were rescued. The count was unrecorded.';
+    case 'abbey-loss': return progress + 'The Abbey ended the game. No overrun or death is implied.';
     case 'overrun-alive': return progress + 'The board was overrun by Birds. The Final Girl was alive at the loss.';
     case 'overrun': return progress + 'The board was overrun by Birds. The Final Girl’s fate was unrecorded.';
     case 'died': return progress + 'The Final Girl died.';

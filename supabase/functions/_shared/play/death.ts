@@ -1,3 +1,5 @@
+import {ABBEY} from './abbeyCatalog.ts';
+import {abbeyOwnsLog} from './abbey.ts';
 import {BERITH,berithOwnsLog} from './berith.ts';
 import { DESTINY, FRIENDS } from './destiny.ts';
 import { PESADILLA } from './pesadillaCatalog.ts';
@@ -51,6 +53,7 @@ export function deathFacts(
   events: PlayEvent[],
   eventId: string,
 ) {
+  if(!abbeyOwnsLog(selection,events))return null;
   if (!pesadillaOwnsLog(selection,events)) return null;
   if ((selection.location !== HELLSCAPE || selection.killer === BIRDS) && events.some(event => event.moduleData?.module === HELLSCAPE_MODULE)) return null;
   if (selection.killer !== DESTINY && events.some(e=>e.destinyAction)) return null;
@@ -93,12 +96,12 @@ export function deathFacts(
   const ratchetDeath = selection.killer === RATCHET_LADY && e.ratchetReference;
   const wolfeDeath = selection.location === WOLFE && e.wolfeReference;
   const conDeath = selection.location === MEGABGCON && e.megabgconReference;
-  const historical = selection.killer===BERITH || selection.location === PESADILLA || selection.killer === "The Volk'ar" || selection.killer === PODARCHS || conDeath || mortDeath || wolfeDeath || ratchetDeath || stationDeath || falconwoodDeath || slayerDeath || mallDeath || hunterDeath || woodsDeath || wolfDeath || intruderDeath || wingardDeath || organismDeath
+  const historical = selection.killer===BERITH || selection.location === ABBEY || selection.location === PESADILLA || selection.killer === "The Volk'ar" || selection.killer === PODARCHS || conDeath || mortDeath || wolfeDeath || ratchetDeath || stationDeath || falconwoodDeath || slayerDeath || mallDeath || hunterDeath || woodsDeath || wolfDeath || intruderDeath || wingardDeath || organismDeath
     ? summarizePlay(events.slice(0, events.findIndex(event => event.id === eventId) + 1)).entries
     : [];
   // The death's own fields reflect deliberate edits. Only the surrounding
   // context is frozen for newly recorded Woods deaths.
-  const contextEntries = selection.killer===BERITH || selection.location === PESADILLA || selection.killer === "The Volk'ar" || selection.killer === PODARCHS || woodsDeath || wolfeDeath
+  const contextEntries = selection.killer===BERITH || selection.location === ABBEY || selection.location === PESADILLA || selection.killer === "The Volk'ar" || selection.killer === PODARCHS || woodsDeath || wolfeDeath
     ? historical : entries.slice(0, entries.indexOf(e) + 1);
   let context = moduleContext(
     selection,

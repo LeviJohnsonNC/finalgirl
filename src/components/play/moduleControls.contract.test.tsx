@@ -1,3 +1,5 @@
+import { AbbeyControls } from './AbbeyControls';
+import { ABBEY } from '../../../supabase/functions/_shared/play/abbeyCatalog';
 import {
   cleanup,
   fireEvent,
@@ -78,6 +80,23 @@ describe("registered modules use their declared shared interactions", () => {
       ).size,
     ).toBe(moduleDefinitions.length);
   });
+});
+
+describe("Abbey mixed casting", () => {
+  it.each(moduleDefinitions.filter(module => module.owner === "killer").map(module => module.match))(
+    "%s opens with four Malice and only eligible people without writing",
+    killer => {
+      const onEvent = vi.fn(() => true);
+      const { container } = render(<AbbeyControls killer={killer} location={ABBEY} finalGirl="Rita"
+        abbeyFresh startingEvent="Black Mass" events={[]} onEvent={onEvent} />);
+      expect(screen.getByText("Malice 4 / 14")).toBeVisible();
+      expect(screen.getByRole("button", {name:/Black Mass/})).toHaveAttribute("aria-pressed","true");
+      expect(container.querySelectorAll('[data-module-control="character"]')).toHaveLength(
+        killer === "Birds" || killer === "The Podarchs" ? 0 : 3
+      );
+      expect(onEvent).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("Pesadilla Verde mixed casting", () => {

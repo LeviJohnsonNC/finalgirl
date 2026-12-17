@@ -1,3 +1,5 @@
+import { ABBEY, ABBEY_MODULE, ABBEY_ITEMS } from './abbeyCatalog.ts';
+import {validAbbeyField,abbeyFacts} from './abbey.ts';
 import {BERITH, BERITH_POWERS, BERITH_FINALES, berithLabel, berithFacts, validBerithChange} from './berith.ts';
 import { PESADILLA, PESADILLA_MODULE, PESADILLA_ITEMS } from './pesadillaCatalog.ts';
 import { pesadillaFacts, validPesadillaField } from './pesadilla.ts';
@@ -82,7 +84,7 @@ import {
 
 export type ModuleValue = string | number | boolean | null;
 export interface ModuleObservation {
-  module: "berith" | typeof PESADILLA_MODULE | "volkar" | typeof DESTINY_MODULE | typeof PODARCH_MODULE | typeof HELLSCAPE_MODULE | typeof RAZORFACE_MODULE | typeof BIRDS_MODULE | typeof MEGABGCON_MODULE | typeof MORT_MODULE | typeof WOLFE_MODULE | typeof RATCHET_MODULE | typeof STATION_MODULE | typeof ORGANISM_MODULE | typeof FALCONWOOD_MODULE | typeof SLAYER_MODULE | typeof MALL_MODULE | "hunter" | typeof WINGARD_MODULE | "intruders" | "storybook-woods" | "big-bad-wolf" | "marrek" | "tormentor" | "shady-acres" | "grimlash" | "konrad" | "evomorph" | "creech" | "poltergeist" | "groves" | "inkanyamba" | "billy" | "buddyland" | "hans" | "camp" | "geppetto" | "carnival" | "fright" | "maple";
+  module: typeof ABBEY_MODULE | "berith" | typeof PESADILLA_MODULE | "volkar" | typeof DESTINY_MODULE | typeof PODARCH_MODULE | typeof HELLSCAPE_MODULE | typeof RAZORFACE_MODULE | typeof BIRDS_MODULE | typeof MEGABGCON_MODULE | typeof MORT_MODULE | typeof WOLFE_MODULE | typeof RATCHET_MODULE | typeof STATION_MODULE | typeof ORGANISM_MODULE | typeof FALCONWOOD_MODULE | typeof SLAYER_MODULE | typeof MALL_MODULE | "hunter" | typeof WINGARD_MODULE | "intruders" | "storybook-woods" | "big-bad-wolf" | "marrek" | "tormentor" | "shady-acres" | "grimlash" | "konrad" | "evomorph" | "creech" | "poltergeist" | "groves" | "inkanyamba" | "billy" | "buddyland" | "hans" | "camp" | "geppetto" | "carnival" | "fright" | "maple";
   changes: Record<string, ModuleValue>;
 }
 type ObservedEvent = {
@@ -216,6 +218,7 @@ function validField(
   if (module === DESTINY_MODULE) return validDestinyField(key,value);
   if (module === PODARCH_MODULE) return validPodarchField(key,value);
   if (module === RATCHET_MODULE) return validRatchetField(key,value);
+  if (module === ABBEY_MODULE) return validAbbeyField(key,value);
   if (module === PESADILLA_MODULE) return validPesadillaField(key, value);
   if (module === MALL_MODULE) return validMallField(key,value);
   if (module === FALCONWOOD_MODULE) return validFalconwoodField(key, value);
@@ -350,7 +353,7 @@ export function validModuleObservation(
   if (!input || typeof input !== "object" || Array.isArray(input)) return false;
   const m = input as ModuleObservation;
   if (
-    !["berith", PESADILLA_MODULE, "volkar", DESTINY_MODULE, PODARCH_MODULE, HELLSCAPE_MODULE, RAZORFACE_MODULE, BIRDS_MODULE, MEGABGCON_MODULE, MORT_MODULE, WOLFE_MODULE, RATCHET_MODULE, STATION_MODULE, ORGANISM_MODULE, FALCONWOOD_MODULE, SLAYER_MODULE, MALL_MODULE, HUNTER_MODULE, WINGARD_MODULE, "intruders", "storybook-woods", "big-bad-wolf", "marrek", "tormentor", "shady-acres", "grimlash", "konrad", "evomorph", "creech", "poltergeist", "groves", "inkanyamba", "billy", "buddyland", "hans", "camp", "geppetto", "carnival", "fright", "maple"].includes(
+    ![ABBEY_MODULE, "berith", PESADILLA_MODULE, "volkar", DESTINY_MODULE, PODARCH_MODULE, HELLSCAPE_MODULE, RAZORFACE_MODULE, BIRDS_MODULE, MEGABGCON_MODULE, MORT_MODULE, WOLFE_MODULE, RATCHET_MODULE, STATION_MODULE, ORGANISM_MODULE, FALCONWOOD_MODULE, SLAYER_MODULE, MALL_MODULE, HUNTER_MODULE, WINGARD_MODULE, "intruders", "storybook-woods", "big-bad-wolf", "marrek", "tormentor", "shady-acres", "grimlash", "konrad", "evomorph", "creech", "poltergeist", "groves", "inkanyamba", "billy", "buddyland", "hans", "camp", "geppetto", "carnival", "fright", "maple"].includes(
       m.module,
     ) ||
     !m.changes ||
@@ -592,6 +595,7 @@ export function describeModule(observation: ModuleObservation) {
   }
   if (observation.module === FALCONWOOD_MODULE) return falconwoodFacts(falconwoodState(observation.changes)) || "Falconwood updated";
   if (observation.module === SLAYER_MODULE) return slayerFacts(observation.changes) || "Dimension Tracker recorded";
+  if (observation.module === ABBEY_MODULE) return abbeyFacts(observation.changes);
   if (observation.module === PESADILLA_MODULE) return pesadillaFacts(observation.changes);
   if (observation.module === MALL_MODULE) return mallFacts(observation.changes);
   if (observation.module === HUNTER_MODULE) {
@@ -680,6 +684,7 @@ export function moduleContext(
     const facts=wolfeFacts(moduleState(entries,WOLFE_MODULE));
     if(facts) context[WOLFE_MODULE]={facts};
   }
+  if (selection.location===ABBEY && entries.some(e=>e.moduleData?.module===ABBEY_MODULE)) context[ABBEY_MODULE]={facts:abbeyFacts(moduleState(entries,ABBEY_MODULE))};
   if (selection.location===PESADILLA && entries.some(e=>e.moduleData?.module===PESADILLA_MODULE)) context[PESADILLA_MODULE]={facts:pesadillaFacts(moduleState(entries,PESADILLA_MODULE))};
   if (selection.location===MALL && entries.some(e=>e.moduleData?.module===MALL_MODULE)) context[MALL_MODULE]={facts:mallFacts(moduleState(entries,MALL_MODULE))};
   if (selection.killer === MORT && mortFacts(entries)) context.mort = {facts:mortFacts(entries)};
@@ -801,6 +806,7 @@ export function moduleStoryBeats(
     const town = falconwoodFacts(falconwoodState(moduleState(entries,FALCONWOOD_MODULE)));
     return [fitStoryText(town,threat ? 510 : 895), fitStoryText(threat,town ? 375 : 895)].filter(Boolean).join("\n");
   }
+  if(selection.location===ABBEY){const threat=moduleStoryBeats({...selection,location:""},entries);const place=abbeyFacts(moduleState(entries,ABBEY_MODULE));return [fitStoryText(place,threat?500:890),fitStoryText(threat,380)].filter(Boolean).join("\n");}
   if(selection.location===PESADILLA){const threat=moduleStoryBeats({...selection,location:""},entries);const place=pesadillaFacts(moduleState(entries,PESADILLA_MODULE));return [fitStoryText(place,threat?500:890),fitStoryText(threat,380)].filter(Boolean).join("\n");}
   if(selection.location===MALL){const threat=moduleStoryBeats({...selection,location:''},entries);const place=mallFacts(moduleState(entries,MALL_MODULE));return [fitStoryText(place,threat?520:895),fitStoryText(threat,370)].filter(Boolean).join('\n');}
   if(selection.killer===HUNTER) {
@@ -1081,6 +1087,7 @@ export function buddylandReferences(
     const state = context?.[WOODS_MODULE];
     if (state) refs.push({name:"Storybook Woods observations",effect:woodsFacts(woodsState(state)).join(" ")});
   }
+  if(selection.location===ABBEY){refs.push({name:ABBEY,effect:"Cloister, courtyard and sanctuary. Malice alone establishes no death. A revealed Event alone establishes no exposure, victim identity or cause of death."}); const facts=context?.[ABBEY_MODULE]?.facts; if(typeof facts==="string" && facts) refs.push({name:"Location observations",effect:facts});}
   if(selection.location===PESADILLA){refs.push({name:PESADILLA,effect:"Humid forest and isolated river reaches. A revealed Event alone establishes no exposure, victim identity or cause of death."}); const facts=context?.[PESADILLA_MODULE]?.facts; if(typeof facts==="string" && facts) refs.push({name:"Location observations",effect:facts});}
   if(selection.location===MALL){refs.push({name:MALL,effect:MALL_VISUAL});if(typeof context?.[MALL_MODULE]?.facts==='string')refs.push({name:'Mall observations',effect:context[MALL_MODULE].facts as string});}
   if(selection.location===WINGARD) refs.push({name:WINGARD,effect:WINGARD_VISUAL});
@@ -1349,7 +1356,7 @@ export function moduleItemBeats(
   entries: readonly ObservedEvent[],
 ) {
   const locationCatalog =
-    selection.location === PESADILLA ? PESADILLA_ITEMS : selection.location === MEGABGCON ? CON_ITEMS : selection.location === WOLFE ? WOLFE_ITEMS : selection.location === MALL ? MALL_ITEMS : selection.location === WINGARD ? WINGARD_ITEMS : selection.location === "Marrek Warehouse" ? MARREK_ITEMS : selection.location === "Shady Acres" ? SHADY_ITEMS : selection.location === "USS Konrad" ? KONRAD_ITEMS : selection.location === "Creech Manor" ? CREECH_ITEMS : selection.location === "Sacred Groves" ? GROVES_ITEMS : selection.location === "Maple Lane" ? MAPLE_ITEMS : selection.location === "Camp Happy Trails"
+    selection.location === ABBEY ? ABBEY_ITEMS : selection.location === PESADILLA ? PESADILLA_ITEMS : selection.location === MEGABGCON ? CON_ITEMS : selection.location === WOLFE ? WOLFE_ITEMS : selection.location === MALL ? MALL_ITEMS : selection.location === WINGARD ? WINGARD_ITEMS : selection.location === "Marrek Warehouse" ? MARREK_ITEMS : selection.location === "Shady Acres" ? SHADY_ITEMS : selection.location === "USS Konrad" ? KONRAD_ITEMS : selection.location === "Creech Manor" ? CREECH_ITEMS : selection.location === "Sacred Groves" ? GROVES_ITEMS : selection.location === "Maple Lane" ? MAPLE_ITEMS : selection.location === "Camp Happy Trails"
       ? CAMP_ITEMS
       : selection.location === "Carnival of Blood"
         ? CARNIVAL_ITEMS

@@ -71,6 +71,7 @@ interface NowPlayingProps {
   birdsRequired?: BirdsTarget;
   stationFresh?: boolean;
   volkarFresh?: boolean;
+  abbeyFresh?: boolean;
   pesadillaFresh?: boolean;
   mortFresh?: boolean;
   razorfaceFresh?: boolean;
@@ -94,7 +95,7 @@ const NowPlaying = ({
   falconwoodFresh,
   birdsRequired,
   stationFresh,
-  volkarFresh, mortFresh, pesadillaFresh,
+  volkarFresh, mortFresh, abbeyFresh, pesadillaFresh,
   razorfaceFresh,
   filmId,
   onBack,
@@ -358,7 +359,7 @@ const NowPlaying = ({
     onNarrate={handleNarrate} narrationBusy={isNarrating} narrationPlaying={isPlaying || isPaused} hasStory={Boolean(story)}
     showDeathDetails={showDeathPanel} onShowDeathDetails={enabled => onCheckpoint({showDeathPanel: enabled})}
     drafts={playDrafts} onDraft={saveDraft}
-    moduleControls={<ModuleControls destinyOrder={destinyOrder} birdsRequired={birdsRequired} mission={mission} falconwoodFresh={falconwoodFresh} stationFresh={stationFresh} pesadillaFresh={pesadillaFresh} razorfaceFresh={razorfaceFresh} volkarFresh={volkarFresh} mortFresh={mortFresh} setupScenario={setupScenario} startingEvent={startingEvent} sessionId={sessionId} killer={killer} location={location} finalGirl={finalGirl} finalGirlStartingHealth={finalGirlStartingHealth} events={playEvents} onEvent={recordPlayEvent} onDeath={event=>setDeathEventId(event.id)} blocked={playSyncBlocked} />}
+    moduleControls={<ModuleControls onAbbeyFinish={() => finishPlay('lost')} destinyOrder={destinyOrder} birdsRequired={birdsRequired} mission={mission} falconwoodFresh={falconwoodFresh} stationFresh={stationFresh} abbeyFresh={abbeyFresh} pesadillaFresh={pesadillaFresh} razorfaceFresh={razorfaceFresh} volkarFresh={volkarFresh} mortFresh={mortFresh} setupScenario={setupScenario} startingEvent={startingEvent} sessionId={sessionId} killer={killer} location={location} finalGirl={finalGirl} finalGirlStartingHealth={finalGirlStartingHealth} events={playEvents} onEvent={recordPlayEvent} onDeath={event=>setDeathEventId(event.id)} blocked={playSyncBlocked} />}
     deathPanel={deathEventId && syncPlayNow ? <DeathSceneDialog key={deathEventId} sessionId={sessionId} selection={{killer,location,finalGirl,mission}} events={playEvents} getEvents={getPlayEvents} eventId={deathEventId} draft={playDrafts[deathEventId]} onDraft={saveDraft} onClose={()=>setDeathEventId(null)} onEvent={onPlayEvent} syncNow={syncPlayNow}/> : undefined}
     onDeath={event=>setDeathEventId(event.id)}/>;
 

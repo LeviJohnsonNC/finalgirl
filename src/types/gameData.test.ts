@@ -29,10 +29,7 @@ describe("FEATURE_FILMS data", () => {
         expect(film.location).toBe('');
         expect(film.finalGirls).toHaveLength(1);
       } else {
-        if (film.id === 's4-demon-shadows') {
-          expect(film.locationPending).toBe(true);
-          expect(film.location).toBe('');
-        } else expect(film.location).toBeTruthy();
+        expect(film.location).toBeTruthy();
         expect(film.finalGirls).toHaveLength(2);
       }
     }
