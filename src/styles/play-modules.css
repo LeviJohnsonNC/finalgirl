@@ -134,29 +134,45 @@
   .play-module-panel[data-module] .play-module-summary {font-size:11px}
 }
 
-/* Keep the rulebook a sibling of the disclosure, accessible while collapsed. */
+/* The separate Rules target stays available with the module closed. */
 .play-module-entry {
-  --rules-width: 84px;
+  --module-actions-width: 64px;
+  --module-actions-inset: 14px;
   min-width: 0;
   position: relative;
 }
 .play-module-rules {
   position: absolute;
-  top: 14px;
-  right: 39px;
+  top: 12px;
+  right: var(--module-actions-inset);
   z-index: 1;
-  width: var(--rules-width);
+  display: grid;
+  place-items: center;
+  width: var(--module-actions-width);
+  min-height: 44px;
+  color: #efe7d8;
+}
+.play-module-rules-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border: 1px solid #e1b49c55;
+  border-radius: 4px;
+  background: #18100fdd;
+  font: 600 12px/1.25 Georgia, serif;
+  white-space: nowrap;
+}
+.play-module-rules:hover .play-module-rules-label,
+.play-module-rules:focus-visible .play-module-rules-label {
+  border-color: #e1b49c;
+  background: #291b18;
+}
+.play-module-rules + .play-module-panel[data-module] > summary {
+  padding-right: calc(var(--module-actions-inset) - 1px);
 }
 .play-module-rules + .play-module-panel > summary .play-module-disclosure {
   align-self: flex-start;
-  margin-top: 40px;
-  margin-inline: calc((var(--rules-width) - var(--disclosure-size)) / 2);
-}
-@media (max-width: 639px) {
-  .play-module-entry { --rules-width: 68px; }
-  .play-module-rules { right: 24px; }
-  .play-module-entry:has([data-module="intruders"]) .play-module-rules { right: 12px; }
-}
-@media (max-width: 359px) {
-  .play-module-entry { --rules-width: 64px; }
+  margin-top: 34px;
+  margin-inline: calc((var(--module-actions-width) - var(--disclosure-size)) / 2);
 }

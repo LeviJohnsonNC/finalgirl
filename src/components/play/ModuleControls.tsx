@@ -28,8 +28,10 @@ export function ModuleControls({
               <SpecialRulesModal killer={props.killer} location={props.location} playOwner={module.owner}>
                 <button type="button" className="play-module-rules" aria-label={`Rules for ${module.match}`}
                   onPointerDown={event => event.currentTarget.focus({ preventScroll: true })}>
-                  <BookOpen size={17} aria-hidden="true" />
-                  Rules
+                  <span className="play-module-rules-label">
+                    <BookOpen size={13} aria-hidden="true" />
+                    Rules
+                  </span>
                 </button>
               </SpecialRulesModal>
               <ModulePanel
