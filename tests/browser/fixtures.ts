@@ -3,7 +3,10 @@ import {deathFacts,deathSignature,isCompleteDeathText} from '../../src/lib/play/
 import type {PlayEvent} from '../../src/lib/play/events';
 import type {DeathScene} from '../../src/lib/play/death';
 import { test as base, expect, Page } from '@playwright/test';
+import { loadEnv } from 'vite';
 
+const archiveUrl = new URL(loadEnv('production', process.cwd(), 'VITE_SUPABASE_URL').VITE_SUPABASE_URL);
+const authStorageKey = `sb-${archiveUrl.hostname.split('.')[0]}-auth-token`;
 export const userId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const user = { id: userId, aud: 'authenticated', role: 'authenticated', email: 'qa@example.test', app_metadata: { provider: 'email' }, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const session = { access_token: 'test.access.token', refresh_token: 'test-refresh', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer', user };
@@ -59,18 +62,20 @@ export class ArchiveMock {
   releaseImage: (() => void) | null = null;
 
   async install(page: Page, { signedIn = true, draft = null as unknown } = {}) {
-    await page.addInitScript(({ session, signedIn, draft, userId }) => {
+    await page.addInitScript(({ session, signedIn, draft, userId, authStorageKey }) => {
       if (sessionStorage.getItem('qa-seeded')) return;
-      if (signedIn) localStorage.setItem('sb-cdyvccecrovyjkabfcnx-auth-token', JSON.stringify(session));
+      if (signedIn) localStorage.setItem(authStorageKey, JSON.stringify(session));
       if (draft) localStorage.setItem('final-girl-active-game-v1:' + (signedIn ? userId : 'guest'), JSON.stringify(draft));
       sessionStorage.setItem('qa-seeded', 'yes');
-    }, { session, signedIn, draft, userId });
+    }, { session, signedIn, draft, userId, authStorageKey });
 
     // No real user, provider or production requests are allowed from these tests.
     await page.route('**/*', async route => {
       const request = route.request(); const url = new URL(request.url());
-      if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
-      if (!url.hostname.endsWith('.supabase.co')) return route.abort();
+      if (url.origin !== archiveUrl.origin) {
+        if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
+        return route.abort();
+      }
       const path = url.pathname;
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
       const json = (body: unknown, status = 200) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });

@@ -105,6 +105,17 @@
   gap: 6px 14px;
   flex-wrap: wrap;
 }
+.berith-final-health {
+  min-width: 0;
+}
+.play-moments .berith-final-health {
+  margin-top: 16px;
+}
+@media (max-width: 639px) {
+  .play-moments .berith-final-health .berith-row span {
+    flex-basis: 100%;
+  }
+}
 .berith-row span {
   flex: 1 1 190px;
   color: #e0cdbb;
@@ -119,7 +130,8 @@
   border-radius: 5px;
   padding: 6px 14px;
 }
-.berith-objective .berith-link {
+.berith-objective .berith-link,
+.berith-final-health .berith-link {
   color: #cfbcb6;
   text-decoration: underline;
   text-underline-offset: 4px;

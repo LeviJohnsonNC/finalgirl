@@ -351,7 +351,7 @@ const NowPlaying = ({
   };
   if (playMode && onPlayEvent) return <PlayScreen volkarFresh={volkarFresh} mortFresh={mortFresh} killer={killer} location={location} finalGirl={finalGirl} finalGirlStartingHealth={finalGirlStartingHealth}
     playHidden={playHidden} lastRescue={lastRescue}
-    imageUrl={sceneImageUrl || bgImage} events={playEvents} onEvent={recordPlayEvent}
+    imageUrl={sceneImageUrl || bgImage} events={playEvents} onEvent={recordPlayEvent} playSyncBlocked={playSyncBlocked}
     onExit={() => onCheckpoint({ playMode: false })}
     onFinish={finishPlay}
     onDiscard={onDiscard}

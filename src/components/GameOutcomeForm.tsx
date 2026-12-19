@@ -114,7 +114,12 @@ export const GameOutcomeForm = ({
   const fatalRazorface = razorfaceResult === 'exhausted';
   const [razorfaceDefeated,setRazorfaceDefeated] = useDraftField<boolean>('razorfaceDefeated',false,initialDraft,onDraftChange);
   const berith = result.killer===BERITH ? moduleState(entries,'berith') : undefined;
-  const fatalEnding=!!abbeyEnd||berith?.fate==='lost'||fatalMall||fatalGrim||fatalShip||fatalTormentor||fatalRazorface;
+  const [ursulaFate, setUrsulaFate] = useDraftField('ursulaFate', '', initialDraft, onDraftChange);
+  const canReportUrsulaLoss = !!berith && (!berith.fate || berith.fate === 'expelled');
+  const reportedUrsulaLoss = berith?.fate === 'lost'
+    || (canReportUrsulaLoss && ursulaFate === 'lost');
+  const ursulaDefeated = Boolean(berith?.fate) || reportedUrsulaLoss;
+  const fatalEnding=!!abbeyEnd||reportedUrsulaLoss||fatalMall||fatalGrim||fatalShip||fatalTormentor||fatalRazorface;
   const isWin = !fatalEnding && reviewedOutcome === 'won';
   const needsRazorfaceReview = result.killer === RAZORFACE && isWin && result.outcome !== 'won' && razorfaceResult !== 'defeated';
   const billyState = observed.billy;
@@ -400,7 +405,7 @@ export const GameOutcomeForm = ({
     if (isBerith) {
       const demonParts: string[] = [];
       if (berith.fate==='restored' || isWin && ursulaSaved) demonParts.push('Ursula saved');
-      if (berith.fate==='lost') demonParts.push('Ursula lost');
+      if (reportedUrsulaLoss) demonParts.push('Ursula lost');
       highlights = [highlights, ...demonParts].filter(Boolean).join('. ');
     }
     if(abbeyEnd) highlights=[highlights,'Abbey loss — '+abbeyLossNames[abbeyEnd]].filter(Boolean).join('. ');
@@ -427,6 +432,7 @@ export const GameOutcomeForm = ({
     }
     const formData: EndingFormData = {
       ...(isBerith && isWin && (ursulaSaved || berith.fate==='restored') && {ursulaSaved:true as const}),
+      ...(reportedUrsulaLoss && { ursulaLost: true as const }),
       ...(needsRazorfaceReview && razorfaceDefeated && {razorfaceDefeated:true as const}),
       ...(isAbbey&&{abbeyLoss:abbeyEnd}),
       ...(isBirds && isBirdsReason(birdsReason) && {birdsReview:birdsResult(entries,birdsReason,savedBirdsReview?.required ?? undefined)}),
@@ -442,7 +448,7 @@ export const GameOutcomeForm = ({
       outcome: isWin ? 'won' : 'lost',
       finalHorrorLevel,
       finalGirlHealth,
-      killerHealth: isBerith && (berith.fate || isWin) ? 0 : isIntruders || isOrganism ? result.killerHealth ?? null : killerIsUnkillable || isShriek && recordedMort?.known && !mortDisguise ? null : killerHealth,
+      killerHealth: isBerith && (ursulaDefeated || isWin) ? 0 : isIntruders || isOrganism ? result.killerHealth ?? null : killerIsUnkillable || isShriek && recordedMort?.known && !mortDisguise ? null : killerHealth,
       weaponUsed: weaponUsed || '',
       victimsSaved,
       victimsKilled,
@@ -488,6 +494,10 @@ export const GameOutcomeForm = ({
           <option value="won" disabled={fatalEnding || berith?.count===0}>{selfDestruct ? VOLKAR_WIN : 'Won'}</option>
           <option value="lost">Lost</option>
         </OutcomeSelect>
+        {canReportUrsulaLoss && !isWin && (
+          <OutcomeChoices label="Ursula’s fate" value={reportedUrsulaLoss ? 'lost' : ''} onChange={setUrsulaFate}
+            options={[['lost', 'Berith defeated · Ursula died without recovering Health']]} />
+        )}
         {selfDestruct && !isWin && <OutcomeSelect label="Self-Destruct loss" value={volkarLoss} onValueChange={setVolkarLoss}>
           <option value="">Cause unrecorded</option><option value="The Countdown expired">The Countdown expired</option><option value="Lost for another reason">Lost for another reason</option>
         </OutcomeSelect>}
@@ -502,8 +512,8 @@ export const GameOutcomeForm = ({
           I cleared all Afflictions and defeated Razorface at the table.
         </label>}
         {fatalEnding && <p role="status">Recorded {[
-          abbeyEnd&&abbeyLossNames[abbeyEnd], berith?.fate==='lost' && 'Ursula lost', fatalRazorface && 'Affliction deck exhaustion', fatalMall && 'Savior death', fatalShip && 'ship fate', fatalTormentor && 'trap outcome', fatalGrim && 'Harvest Madness',
-        ].filter(Boolean).join(' and ')} requires a loss. Health and victim totals stay as recorded.</p>}
+          abbeyEnd&&abbeyLossNames[abbeyEnd], reportedUrsulaLoss && 'Ursula lost', fatalRazorface && 'Affliction deck exhaustion', fatalMall && 'Savior death', fatalShip && 'ship fate', fatalTormentor && 'trap outcome', fatalGrim && 'Harvest Madness',
+        ].filter(Boolean).join(' and ')} requires a loss. Final Girl Health and Victim totals stay as recorded.</p>}
       </section>
       <div className="outcome-counters" aria-label="Final game totals">
         <OutcomeNumberField
@@ -555,7 +565,7 @@ export const GameOutcomeForm = ({
               preserveObservedExcess={isGrimlash}
               variant={finalGirlHealth === 0 ? "killed" : "saved"}
             />
-            {!killerIsUnkillable && !(isBerith && (berith.fate || isWin)) && (!isShriek || !recordedMort?.known || !!mortDisguise) && !isIntruders && !isOrganism && (result.killer!=='The Hunter'||hunterState(moduleState(entries,'hunter')).phase==='mark-x') && (
+            {!killerIsUnkillable && !(isBerith && (ursulaDefeated || isWin)) && (!isShriek || !recordedMort?.known || !!mortDisguise) && !isIntruders && !isOrganism && (result.killer!=='The Hunter'||hunterState(moduleState(entries,'hunter')).phase==='mark-x') && (
               <OutcomeNumberField
                 label={isRatchetLady ? "Killer health" : `Killer health (0–${maxKillerHealth})`}
                 accessibleLabel="Killer Health"
@@ -787,8 +797,8 @@ export const GameOutcomeForm = ({
               <h3 className="font-display text-xs tracking-[0.15em] uppercase text-muted-foreground border-b border-border/50 pb-1.5">
                 Divine Blessings
               </h3>
-              {berith.fate && <p>{berithLabel(berith)} · Killer Health 0</p>}
-              {!berith.fate && !isWin && <p>Ursula’s fate unrecorded</p>}
+              {ursulaDefeated && <p>{reportedUrsulaLoss ? 'Ursula lost' : berithLabel(berith)} · Killer Health 0</p>}
+              {!ursulaDefeated && !isWin && <p>Ursula’s fate unrecorded</p>}
               {needsUrsulaReview && (
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input

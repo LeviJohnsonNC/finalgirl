@@ -1,6 +1,8 @@
 import {ABBEY,ABBEY_MODULE} from '../../../supabase/functions/_shared/play/abbeyCatalog';
 import {abbeyLoss,abbeyLossNames} from '../../../supabase/functions/_shared/play/abbey';
-import {BERITH,BERITH_MAX,BERITH_BOARD} from '@/lib/play/berith';
+import {BERITH,BERITH_MAX,BERITH_BOARD,berithFinalHealthStatus} from '@/lib/play/berith';
+import { BerithFinalHealthChoices } from './BerithControls';
+import { berithArt } from './berithArt';
 import { PlayNavigation } from "./PlayNavigation";
 import { VOLKAR, VOLKAR_WIN, volkarAttack } from '../../../supabase/functions/_shared/play/volkar';
 import {huntArt} from './volkarArt';
@@ -111,6 +113,7 @@ export interface PlayScreenProps {
   imageUrl: string;
   events: PlayEvent[];
   onEvent: (event: PlayEvent) => boolean;
+  playSyncBlocked?: boolean;
   onExit: () => void;
   onFinish: (outcome: "won" | "lost") => void;
   onDiscard?: () => void;
@@ -243,6 +246,9 @@ export function PlayScreen(props: PlayScreenProps) {
   const destiny = killer === 'Destiny';
   const abbeyEnd=location===ABBEY?abbeyLoss(moduleState(summary.entries,ABBEY_MODULE)):null;
   const berith=killer===BERITH ? moduleState(summary.entries,'berith') : undefined;
+  const berithFinalHealth = berith
+    ? berithFinalHealthStatus(berith, Boolean(recordedMoment('killer-revived')))
+    : undefined;
   const podarchGame = killer === PODARCHS;
   const podarchFields = podarchGame ? moduleState(summary.entries,'podarchs') : {};
   const removableMinors = Object.keys(podarchMinorNames).filter(id=>podarchFields[id] === 'active');
@@ -262,6 +268,7 @@ export function PlayScreen(props: PlayScreenProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [mortMoment,setMortMoment]=useState<"finale"|"dark-power"|null>(null);
   const [hunterRevealOpen,setHunterRevealOpen]=useState<"dark-power"|"finale"|null>(null);
+  const [berithReturnOpen, setBerithReturnOpen] = useState(false);
   const [momentId, setMomentId] = useState<string | null>(null);
   const [editingState, setEditingState] = useState<StateField | null>(null);
   const [stateValue, setStateValue] = useState("");
@@ -325,6 +332,12 @@ export function PlayScreen(props: PlayScreenProps) {
   const pickMoment = (choice: (typeof moments)[number]) => {
     if (!saveMoment()) return;
     setHunterRevealOpen(null);
+    const isBerithRevival = Boolean(berith && choice.type === 'killer-revived');
+    setBerithReturnOpen(isBerithRevival && !berithReturnOpen);
+    if (isBerithRevival) {
+      setMomentId(null);
+      return;
+    }
     if(killer===VOLKAR && (choice.type==='dark-power' || choice.type==='finale')) {
       setMomentId(null); setHunterRevealOpen(choice.type); return;
     }
@@ -656,19 +669,34 @@ export function PlayScreen(props: PlayScreenProps) {
           Remember this <span>The moments that made your night</span>
         </h2>
         <div className="play-moment-choices">
-          {orderedMoments.filter(choice=>!(berith && (choice.type==="killer-revived" || choice.type==="girl-revived" && berith.count===7 && berith.side==="Hellish"))&&!(destiny && ['finale','killer-revived'].includes(choice.type))&&!(killer===ORGANISM&&["dark-power","killer-revived"].includes(choice.type))&&(!(podarchGame||killer==='Poltergeist'||killer===BIRDS||killer===INTRUDERS||killer===RAZORFACE)||choice.type!=='killer-revived')&&!(mort&&!mortProgress.reveal&&choice.type==='killer-revived')&&!(killer==='The Hunter'&&['mark-v','countdown'].includes(hunter.phase)&&choice.type==='killer-revived')).map((choice) => {
+          {orderedMoments.filter(choice=>!(berith && choice.type==="girl-revived" && berith.count===7 && berith.side==="Hellish")&&!(destiny && ['finale','killer-revived'].includes(choice.type))&&!(killer===ORGANISM&&["dark-power","killer-revived"].includes(choice.type))&&(!(podarchGame||killer==='Poltergeist'||killer===BIRDS||killer===INTRUDERS||killer===RAZORFACE)||choice.type!=='killer-revived')&&!(mort&&!mortProgress.reveal&&choice.type==='killer-revived')&&!(killer==='The Hunter'&&['mark-v','countdown'].includes(hunter.phase)&&choice.type==='killer-revived')).map((choice) => {
             const revealed = recordedMoment(choice.type);
-            const active = momentActive(choice.type);
-            const selectedArt = active && (choice.type === 'dark-power' || choice.type === 'finale')
-              ? illustratedKillerCards(killer, choice.type).find(card => card.name === revealed?.killerCard)?.art : undefined;
+            const berithRevival = choice.type === 'killer-revived' && berithFinalHealth !== undefined;
+            const active = momentActive(choice.type) || (berithRevival && Boolean(berith?.revived));
+            const subtitle = berithRevival
+              ? { available: 'Record revival', white: 'White token · No revival', returned: 'Black token spent', expelled: 'Berith expelled' }[berithFinalHealth]
+              : choice.subtitle;
+            const selectedArt = berithRevival
+              ? berithArt('possessed')
+              : active && (choice.type === 'dark-power' || choice.type === 'finale')
+                ? illustratedKillerCards(killer, choice.type).find(card => card.name === revealed?.killerCard)?.art
+                : undefined;
             const ultimate = choice.type === "ultimate-unlocked";
-            return <button key={choice.type} aria-label={choice.title} disabled={ultimate && active} data-recorded={active || undefined} aria-pressed={PERMANENT_MOMENTS.includes(choice.type) ? active : undefined} onClick={() => pickMoment(choice)}>
+            return <button key={choice.type} aria-label={choice.title}
+              aria-description={berithRevival ? subtitle : undefined}
+              aria-expanded={berithRevival ? berithReturnOpen && berithFinalHealth === 'available' : undefined}
+              disabled={ultimate && active || berithRevival && (props.playSyncBlocked || berithFinalHealth !== 'available')}
+              data-recorded={active || undefined} aria-pressed={PERMANENT_MOMENTS.includes(choice.type) ? active : undefined} onClick={() => pickMoment(choice)}>
               {selectedArt ? <ModuleArtwork art={selectedArt} /> : <img src={(ultimate && (active ? ultimatePortrait(finalGirl,aiEnabled) : ['Dakota','Alois','Lindi','Rita'].includes(finalGirl) && characterImages[finalGirl])) || (active ? choice.activeImage ?? choice.image : choice.image)} alt="" loading="lazy" />}
               {(active || ultimate) && <small className="play-moment-seal">{ultimate ? active ? "Unlocked" : "Locked" : choice.type === "dark-power" || choice.type === "finale" ? "Revealed" : "Returned"}</small>}
-              <span><strong>{ultimate ? "Ultimate" : choice.title}</strong>{choice.subtitle && <small>{choice.subtitle}</small>}</span>
+              <span><strong>{ultimate ? "Ultimate" : choice.title}</strong>{subtitle && <small>{subtitle}</small>}</span>
             </button>;
           })}
         </div>
+        {berithReturnOpen && berithFinalHealth === 'available' && (
+          <BerithFinalHealthChoices events={events} onEvent={onEvent} blocked={props.playSyncBlocked}
+            onClose={() => setBerithReturnOpen(false)} canRevive />
+        )}
         {mortMoment==='finale'&&<MortRevealEntry events={events} onEvent={onEvent} onClose={()=>setMortMoment(null)} fresh={props.mortFresh}/>}
         {mortMoment === 'dark-power' && (
           <div className="play-moment-editor">
