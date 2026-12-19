@@ -111,6 +111,11 @@
 .play-moments .berith-final-health {
   margin-top: 16px;
 }
+@media (max-width: 639px) {
+  .play-moments .berith-final-health .berith-row span {
+    flex-basis: 100%;
+  }
+}
 .berith-row span {
   flex: 1 1 190px;
   color: #e0cdbb;

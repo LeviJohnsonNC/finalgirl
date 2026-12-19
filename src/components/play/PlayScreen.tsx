@@ -2,6 +2,7 @@ import {ABBEY,ABBEY_MODULE} from '../../../supabase/functions/_shared/play/abbey
 import {abbeyLoss,abbeyLossNames} from '../../../supabase/functions/_shared/play/abbey';
 import {BERITH,BERITH_MAX,BERITH_BOARD,berithFinalHealthStatus} from '@/lib/play/berith';
 import { BerithFinalHealthChoices } from './BerithControls';
+import { berithArt } from './berithArt';
 import { PlayNavigation } from "./PlayNavigation";
 import { VOLKAR, VOLKAR_WIN, volkarAttack } from '../../../supabase/functions/_shared/play/volkar';
 import {huntArt} from './volkarArt';
@@ -675,8 +676,11 @@ export function PlayScreen(props: PlayScreenProps) {
             const subtitle = berithRevival
               ? { available: 'Record revival', white: 'White token · No revival', returned: 'Black token spent', expelled: 'Berith expelled' }[berithFinalHealth]
               : choice.subtitle;
-            const selectedArt = active && (choice.type === 'dark-power' || choice.type === 'finale')
-              ? illustratedKillerCards(killer, choice.type).find(card => card.name === revealed?.killerCard)?.art : undefined;
+            const selectedArt = berithRevival
+              ? berithArt('possessed')
+              : active && (choice.type === 'dark-power' || choice.type === 'finale')
+                ? illustratedKillerCards(killer, choice.type).find(card => card.name === revealed?.killerCard)?.art
+                : undefined;
             const ultimate = choice.type === "ultimate-unlocked";
             return <button key={choice.type} aria-label={choice.title}
               aria-description={berithRevival ? subtitle : undefined}
