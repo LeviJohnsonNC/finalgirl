@@ -18,6 +18,7 @@ const selection = {
 };
 const draft = { ...activeGame, selection, playMode: true, coreTrackersVersion: 1 };
 test('Divine Blessings and the two Final Health checks', async ({ page, archive }, info) => {
+  if (process.env.BERITH_SHOTS) test.setTimeout(90000);
   archive.films.push('s4-demon-shadows');
   await archive.install(page, {
     draft: {
@@ -60,11 +61,47 @@ test('Divine Blessings and the two Final Health checks', async ({ page, archive 
     await page.setViewportSize({ width: 1440, height: 900 });
     await shot('wide');
   }
+  const moments = page.getByRole('region', { name: 'Remember this' });
+  const back = moments.getByRole('button', { name: 'Back from the dead', exact: true });
+  const tracker = page.getByRole('group', { name: 'Killer Health tracker', exact: true });
+  const readLog = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).playEvents, key);
   await click('Record Final Health');
-  await click('Revived with 3 Health');
+  await expect(panel.getByRole('button', { name: 'Revived with 3 Health' })).toBeVisible();
+  await click('Cancel');
+  await panel.locator(':scope > summary').click();
+  const beforeRevival = await readLog();
+  await back.click();
+  const revival = moments.getByRole('group', { name: 'Possessed Ursula’s Final Health' });
+  await expect(revival).toBeVisible();
+  expect(await readLog()).toEqual(beforeRevival);
+  if (process.env.BERITH_SHOTS) {
+    await moments.screenshot({
+      scale: 'css',
+      style: '.app-footer, [data-sonner-toaster] {visibility:hidden}',
+      path: process.env.BERITH_SHOTS + '/' + info.project.name + '-revival.png',
+    });
+  }
+  await revival.getByRole('button', { name: 'Revived with 3 Health' }).click();
+  await expect(tracker.getByRole('button', { name: 'Set Killer health' })).toHaveText('3');
+  await expect(back).toBeDisabled();
+  await expect(back).toContainText('Returned');
+  expect(await readLog()).toEqual([...beforeRevival, expect.objectContaining({
+    kind: 'module',
+    moduleData: { module: 'berith', changes: { revived: 3 } },
+  })]);
   await expect(panel).not.toContainText('Ursula restored');
   await undoLatestObservation(page);
-  await click('Record Final Health');
+  await expect(tracker.getByRole('button', { name: 'Set Killer health' })).toHaveText('1');
+  await expect(back).toBeEnabled();
+  await openModule(page, 'berith');
+  await click('Correct sheet');
+  await statusPick(page, panel.getByRole('combobox', { name: 'Tokens already on the sheet' }), '7');
+  await panel.getByRole('button', { name: /Heavenly/ }).click();
+  await expect(back).toBeDisabled();
+  await expect(back).toContainText('White token');
+  await expect(moments.getByRole('button', { name: 'Second wind' })).toBeEnabled();
+  await click('Record defeat');
+  await expect(panel.getByRole('button', { name: 'Revived with 3 Health' })).toHaveCount(0);
   await click('Berith expelled');
   await click('Ursula restored');
   await shot('saved');
@@ -108,6 +145,9 @@ test('Hellish, rejected write, full sheet, both Minors and Epic reveals', async 
   await expect(panel).toContainText('Hellish · 6/7');
   await click('Add Fear of the Lord');
   await expect(panel).toContainText('Hellish · 7/7');
+  const moments = page.getByRole('region', { name: 'Remember this' });
+  await expect(moments.getByRole('button', { name: 'Back from the dead' })).toBeEnabled();
+  await expect(moments.getByRole('button', { name: 'Second wind' })).toHaveCount(0);
   await expect(panel.locator('.berith-add')).toHaveCount(0);
   await openMinorPowers(panel);
   await click('Reveal Blasphemy');

@@ -1,7 +1,7 @@
 import { PlaySelect } from './PlaySelect';
 import { useState } from 'react';
 import { Feather } from 'lucide-react';
-import { BERITH, BERITH_MINORS, BLESSINGS, berithLabel, sides } from '@/lib/play/berith';
+import { BERITH, BERITH_MINORS, BLESSINGS, berithFinalHealthStatus, berithLabel, sides } from '@/lib/play/berith';
 import { newPlayEvent, summarizePlay } from '@/lib/play/events';
 import { moduleState, type ModuleObservation } from '@/lib/play/modules';
 import { KillerCards } from './KillerCards';
@@ -12,6 +12,46 @@ import { berithArt } from './berithArt';
 import type { ControlsProps } from './moduleDefinitions';
 import '@/styles/play-berith.css';
 
+export function BerithFinalHealthChoices({
+  events, onEvent, blocked, onClose, canRevive, canExpel,
+}: Pick<ControlsProps, 'events' | 'onEvent' | 'blocked'> & {
+  onClose: () => void;
+  canRevive: boolean;
+  canExpel?: boolean;
+}) {
+  const { record, message } = useModuleRecord(events, onEvent);
+  const recordResult = (changes: ModuleObservation['changes']) => {
+    if (record(newPlayEvent({ kind: 'module', moduleData: { module: 'berith', changes } }))) {
+      onClose();
+    }
+  };
+  return (
+    <fieldset className="berith-final-health" disabled={blocked}>
+      <legend className="sr-only">Possessed Ursula’s Final Health</legend>
+      <div className="berith-row">
+        {canRevive && (
+          <>
+            <span>If the black token brought Ursula back, record her total Health including the white token.</span>
+            {[2, 3, 4].map((n) => (
+              <button key={n} type="button" aria-label={'Revived with ' + n + ' Health'}
+                onClick={() => recordResult({ revived: n })}>
+                {n}
+              </button>
+            ))}
+          </>
+        )}
+        {canExpel && (
+          <button type="button" onClick={() => recordResult({ fate: 'expelled' })}>
+            Berith expelled
+          </button>
+        )}
+        <button type="button" className="berith-link" onClick={onClose}>Cancel</button>
+      </div>
+      {message && <p role="alert">{message}</p>}
+    </fieldset>
+  );
+}
+
 export function BerithControls({ events, onEvent, blocked }: ControlsProps) {
   const { entries, killerHealth } = summarizePlay(events);
   const state = moduleState(entries, 'berith');
@@ -21,13 +61,12 @@ export function BerithControls({ events, onEvent, blocked }: ControlsProps) {
   const count = typeof state.count === 'number' ? state.count : undefined;
   const side = sides.find((s) => s === state.side);
   const next = count === undefined ? undefined : BLESSINGS[count];
-  const { fate, revived } = state;
+  const { fate } = state;
   const pending = fate === 'expelled';
   const done = fate === 'restored' || fate === 'lost';
-  const white =
-    !!revived ||
-    entries.some((e) => e.momentType === 'killer-revived') ||
-    (count === 7 && side === 'Heavenly');
+  const canRevive = berithFinalHealthStatus(
+    state, entries.some((entry) => entry.momentType === 'killer-revived'),
+  ) === 'available';
   const image = done ? String(fate) : pending ? 'expelled' : side?.toLowerCase();
   const send = (changes: ModuleObservation['changes']) => {
     if (record(newPlayEvent({ kind: 'module', moduleData: { module: 'berith', changes } })))
@@ -100,28 +139,9 @@ export function BerithControls({ events, onEvent, blocked }: ControlsProps) {
             {chooseSide}
             {cancel}
           </>
-        ) : panel === 'token' ? (
-          <div className="berith-row">
-            {!white && (
-              <>
-                <span>Revived · total Health including white token</span>
-                {[2, 3, 4].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    aria-label={'Revived with ' + n + ' Health'}
-                    onClick={() => send({ revived: n })}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </>
-            )}
-            <button type="button" onClick={() => send({ fate: 'expelled' })}>
-              Berith expelled
-            </button>
-            {cancel}
-          </div>
+        ) : panel === 'token' && !fate ? (
+          <BerithFinalHealthChoices events={events} onEvent={onEvent} blocked={blocked}
+            onClose={() => setPanel(undefined)} canRevive={canRevive} canExpel />
         ) : pending ? (
           <div className="berith-row">
             <span>
@@ -186,7 +206,7 @@ export function BerithControls({ events, onEvent, blocked }: ControlsProps) {
                 </button>
                 {(killerHealth === undefined || killerHealth <= 1) && (
                   <button type="button" onClick={() => setPanel('token')}>
-                    {white ? 'Record defeat' : 'Record Final Health'}
+                    {canRevive ? 'Record Final Health' : 'Record defeat'}
                   </button>
                 )}
               </div>
