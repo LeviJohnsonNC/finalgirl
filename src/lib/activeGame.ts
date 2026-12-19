@@ -1,6 +1,6 @@
 import {ABBEY,ABBEY_MODULE} from '../../supabase/functions/_shared/play/abbeyCatalog';
 import {abbeyOwnsLog} from '../../supabase/functions/_shared/play/abbey';
-import {berithOwnsLog} from './play/berith';
+import {BERITH,berithOwnsLog} from './play/berith';
 import { DESTINY, destinyOrder } from '../../supabase/functions/_shared/play/destiny';
 import { pesadillaOwnsLog } from '../../supabase/functions/_shared/play/pesadilla';
 import { PESADILLA } from '../../supabase/functions/_shared/play/pesadillaCatalog';
@@ -36,6 +36,7 @@ export interface EndingFormData {
   abbeyLoss?: import('../../supabase/functions/_shared/play/abbey').AbbeyLoss | null;
   birdsReview?: BirdsReview;
   ursulaSaved?: true;
+  ursulaLost?: true;
   razorfaceDefeated?: true;
   falconwoodReview?: import("../../supabase/functions/_shared/play/falconwood").FalconwoodReview;
   slayerReview?: import("./play/slayer").SlayerReview;
@@ -123,6 +124,8 @@ export function isActiveGame(value: unknown): value is ActiveGame {
       game.playEvents.some(e => e?.moduleData?.module === BIRDS_MODULE && !e.birdsAction &&
         (target === undefined || target !== e.moduleData.changes?.required)))) return false;
   if(game.formData?.abbeyLoss!=null && (game.selection?.location!==ABBEY || !['sins','overflow'].includes(game.formData.abbeyLoss) || game.formData.outcome!=='lost'))return false;
+  if (game.formData?.ursulaLost !== undefined &&
+    (game.selection?.killer !== BERITH || game.formData.ursulaLost !== true || game.formData.outcome !== 'lost')) return false;
   if(game.formData?.birdsReview?.reason==='abbey-loss'&&!game.formData.abbeyLoss)return false;
   if (game.formData?.birdsReview !== undefined &&
       (game.selection?.killer !== BIRDS || !isBirdsReview(game.formData.birdsReview))) return false;

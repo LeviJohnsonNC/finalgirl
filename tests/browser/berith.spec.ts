@@ -249,7 +249,9 @@ test('searchable Rules include the opening attack and illustrated reference', as
   await expect(rules.locator('.podarch-rule-stills img')).toHaveCount(21);
 });
 
-test('empty sheet and confirmed loss cannot be changed into a win', async ({ page, archive }) => {
+const failedRescue = 'Berith defeated · Ursula died without recovering Health';
+
+test('the defeat review can record that the sheet failed to restore Ursula', async ({ page, archive }, info) => {
   await archive.install(page, {
     draft: {
       ...draft,
@@ -269,12 +271,21 @@ test('empty sheet and confirmed loss cannot be changed into a win', async ({ pag
   await click('Record Final Health');
   await click('Berith expelled');
   await expect(panel.getByRole('button', { name: 'Ursula restored' })).toHaveCount(0);
-  await click('Ursula lost');
   await click('Finish game');
   await expect(page.getByRole('button', { name: 'Won', exact: true })).toBeDisabled();
   await click('Lost');
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await page.getByText(failedRescue, { exact: true }).click();
+  await expect(page.getByRole('radio', { name: failedRescue })).toBeChecked();
   await expect(page.getByRole('combobox', { name: 'Game result' })).toHaveText('Lost');
   await expect(page.getByText('Ursula lost · Killer Health 0')).toBeVisible();
+  if (process.env.BERITH_SHOTS) {
+    await page.getByRole('region', { name: 'Game result' }).screenshot({
+      scale: 'css',
+      style: '.app-footer, [data-sonner-toaster] {visibility:hidden}',
+      path: process.env.BERITH_SHOTS + '/' + info.project.name + '-ursula-loss.png',
+    });
+  }
   await click('Generate ending');
   await expect
     .poll(() => archive.generationRequests.find((r) => r.name === 'generate-ending')?.body.playSummary)
@@ -288,4 +299,32 @@ test('empty sheet and confirmed loss cannot be changed into a win', async ({ pag
       killer_health: 0,
       final_girl_health: 3,
     });
+  expect(archive.history[0].play_events).toEqual(expect.arrayContaining([
+    expect.objectContaining({ moduleData: { module: 'berith', changes: { fate: 'lost' } } }),
+  ]));
+});
+
+test('an untracked defeat can record Ursula’s death without seeding Play', async ({ page, archive }) => {
+  await archive.install(page, { draft: { ...draft, playMode: false } });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'RESUME GAME', exact: true }).click();
+  await page.getByRole('button', { name: 'LOST', exact: true }).click();
+  const fate = page.getByRole('group', { name: 'Ursula’s fate' });
+  await expect(fate.getByRole('radio', { name: 'Not recorded' })).toBeChecked();
+  await fate.getByText(failedRescue, { exact: true }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'RESUME GAME', exact: true }).click();
+  await expect(fate.getByRole('radio', { name: failedRescue })).toBeChecked();
+  await saveResultOnly(page);
+  await expect.poll(() => archive.history[0]).toMatchObject({
+    outcome: 'lost',
+    killer_health: 0,
+    final_girl_health: null,
+    victims_saved: null,
+    victims_killed: null,
+    play_events: [
+      expect.objectContaining({ moduleData: { module: 'berith', changes: { fate: 'lost' } } }),
+    ],
+  });
+  expect(archive.history).toHaveLength(1);
 });
